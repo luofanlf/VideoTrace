@@ -1,0 +1,44 @@
+[
+  {
+    "index": 0,
+    "startSeconds": 0,
+    "endSeconds": 600,
+    "title": "序列到序列与语音翻译",
+    "summary": "从语音辨识与文字翻译解释不定长输出，再用台语语音和中文字幕展示直接翻译的训练与误差。",
+    "keywords": [
+      "Seq2Seq",
+      "语音辨识",
+      "语音翻译",
+      "台语"
+    ]
+  },
+  {
+    "index": 1,
+    "startSeconds": 600,
+    "endSeconds": 1500,
+    "title": "序列模型的应用与编码器、解码器",
+    "summary": "从语音合成、聊天机器人和问答谈到文法剖析、多标签分类与目标检测，最后介绍 Transformer 的两个组成部分。",
+    "keywords": [
+      "语音合成",
+      "问答",
+      "文法剖析",
+      "多标签分类",
+      "Encoder",
+      "Decoder"
+    ]
+  },
+  {
+    "index": 2,
+    "startSeconds": 1500,
+    "endSeconds": 1968,
+    "title": "Transformer 编码器的内部结构",
+    "summary": "逐层解释自注意力、前馈网络、残差连接和层归一化，比较归一化的位置与替代方法。",
+    "keywords": [
+      "Transformer",
+      "self-attention",
+      "前馈网络",
+      "残差连接",
+      "layer normalization"
+    ]
+  }
+]

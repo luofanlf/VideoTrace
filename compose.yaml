@@ -1,0 +1,99 @@
+name: videotrace
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.18.2
+    profiles: [retrieval]
+    ports:
+      - "127.0.0.1:${VT_QDRANT_PORT:-16333}:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
+  ollama:
+    image: ollama/ollama:0.11.10
+    profiles: [embedding]
+    ports:
+      - "127.0.0.1:${VT_OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+  mysql:
+    image: mysql:8.0
+    ports:
+      - "127.0.0.1:${VT_MYSQL_PORT:-13317}:3306"
+    environment:
+      MYSQL_DATABASE: videotrace
+      MYSQL_USER: videotrace
+      MYSQL_PASSWORD: ${VT_DB_PASSWORD:?run scripts/init-env.sh}
+      MYSQL_ROOT_PASSWORD: ${VT_MYSQL_ROOT_PASSWORD:?run scripts/init-env.sh}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u videotrace videotrace -e "SELECT 1" >/dev/null']
+      interval: 3s
+      timeout: 4s
+      retries: 35
+      start_period: 15s
+  redis:
+    image: redis:7.4-alpine
+    environment:
+      REDIS_PASSWORD: ${VT_REDIS_PASSWORD:?run scripts/init-env.sh}
+    command: ["sh", "-c", 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    ports:
+      - "127.0.0.1:${VT_REDIS_PORT:-16389}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  minio:
+    image: ${VT_MINIO_IMAGE:-quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z}
+    command: ["server", "/data", "--console-address", ":9001"]
+    ports:
+      - "127.0.0.1:${VT_MINIO_PORT:-19000}:9000"
+      - "127.0.0.1:${VT_MINIO_CONSOLE_PORT:-19001}:9001"
+    environment:
+      MINIO_ROOT_USER: videotrace
+      MINIO_ROOT_PASSWORD: ${VT_MINIO_PASSWORD:?run scripts/init-env.sh}
+    volumes:
+      - minio-data:/data
+  namesrv:
+    image: apache/rocketmq:5.3.4
+    command: sh mqnamesrv
+    environment:
+      JAVA_OPT_EXT: -Xms128m -Xmx128m -Xmn64m
+    ports:
+      - "127.0.0.1:${VT_MQ_NAMESRV_PORT:-29876}:9876"
+  broker-storage:
+    image: apache/rocketmq:5.3.4
+    user: "0:0"
+    entrypoint: ["chown", "rocketmq:rocketmq", "/mnt/store"]
+    volumes:
+      - rocketmq-store:/mnt/store
+  broker:
+    image: apache/rocketmq:5.3.4
+    depends_on:
+      namesrv:
+        condition: service_started
+      broker-storage:
+        condition: service_completed_successfully
+    command: sh mqbroker -n namesrv:9876 -c /home/rocketmq/broker.conf
+    environment:
+      JAVA_OPT_EXT: -Xms256m -Xmx256m -Xmn128m
+    ports:
+      - "127.0.0.1:11911:11911"
+      - "127.0.0.1:11909:11909"
+    volumes:
+      - ./rocketmq/broker.conf:/home/rocketmq/broker.conf:ro
+      - rocketmq-store:/home/rocketmq/store
+    healthcheck:
+      test: ["CMD", "bash", "-c", "true >/dev/tcp/127.0.0.1/11911"]
+      interval: 4s
+      timeout: 3s
+      retries: 20
+volumes:
+  mysql-data:
+  redis-data:
+  minio-data:
+  rocketmq-store:
+  qdrant-data:
+  ollama-data:

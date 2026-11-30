@@ -1,0 +1,32 @@
+.env
+.DS_Store
+.idea/
+*.iml
+client/dist/
+client/node_modules/
+server/target/
+__pycache__/
+.local/
+
+# Local environment overrides (templates contain placeholders only)
+.env.*
+!.env.example
+
+# Private keys and credential stores
+*.key
+*.pem
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.kdbx
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+
+# Runtime logs, including rotated logs
+logs/
+*.log
+*.log.*

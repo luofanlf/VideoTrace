@@ -1,0 +1,56 @@
+{
+  "model": {
+    "model": "BAAI/bge-m3",
+    "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "device": "mps",
+    "dtype": "torch.float16",
+    "dimension": 1024,
+    "same_topic_cosine": 0.7299733456256453,
+    "unrelated_cosine": 0.2762103325429385,
+    "cold_probe_s": 3.2585,
+    "weights_sha256": "b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38",
+    "api_batch": 3,
+    "api_seconds": 0.2068,
+    "api_relevant_cosine": 0.6085738123358597,
+    "api_unrelated_cosine": 0.32203639581349147
+  },
+  "qdrant": "1.18.2",
+  "lucene": "9.11.1",
+  "applicationJarSha256": "ef3d556ecb8c3ee4355a50e4d16543bde712201e4c8a576357f0e4250a28c096",
+  "sourceHashes": {
+    "cues-zh-CN.json": "ebf7de8c21ab81ebd91b8a71b9b0d500ba422381b3264b3ac5efe81d0f3d8c88",
+    "rows-zh-CN.json": "ed2ae3ee53cb2598765d434093d04067052bfefbc4d0defebded86e39292adb8",
+    "chapters.json": "ab2b7edec901ce90b239fc06e9959714820d9e1a84a6124074e34bac7e4383ad",
+    "frozen-source.json": "0a721cd8e92e616b76d73707c605adbc7a30cc00231fd5fe0e9c7b94d9547dff"
+  },
+  "artifactSha256": {
+    "questions.jsonl": "9f4f2a12f5fc436dfbaded7aaa29fd187242bafea0b1e502559ff0394024e77a",
+    "chapters.json": "ab2b7edec901ce90b239fc06e9959714820d9e1a84a6124074e34bac7e4383ad",
+    "results.json": "a80699c2c056abbfba83b62689b5087598402ce1d0d31554b86f2b5584176ae6",
+    "trace.json": "5d7a347ae6047c956032e16ed622878a2ce273f9de132200ec0ab06c5da8a9b0"
+  },
+  "index": {
+    "timelinePoints": 66,
+    "chapterPoints": 3,
+    "dimension": 1024,
+    "distance": "Cosine",
+    "indexedVectorsCount": 0
+  },
+  "parameters": {
+    "chapterThreshold": 0.4,
+    "maxChapters": 2,
+    "rrfK": 60,
+    "perChannelK": 12,
+    "coreRows": 8,
+    "maxContextRows": 12,
+    "bm25K1": 1.2,
+    "bm25B": 0.75,
+    "indexEmbeddingBatchSize": 4
+  },
+  "expectedCounts": {
+    "ranked": 16,
+    "explicit_time": 2,
+    "unanswerable": 2,
+    "goldRankedSpans": 23
+  }
+}
