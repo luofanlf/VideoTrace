@@ -111,4 +111,6 @@ python3 scripts/make-parse-fixtures.py /tmp/videotrace-fixtures
 
 从项目根目录运行 `python3 scripts/verify-upload.py` 可验证真实上传流程，成功后会保留测试媒体对象与记录。解析的双消费者、故障恢复、限流及提交性能验收在独立测试实例中运行，步骤与证据见[开发清单](docs/development-backlog.md)。
 
-单独开发网页时可在 `client` 中运行 `npm run dev`。Vite 默认监听 `http://127.0.0.1:15173`，API 代理到 19090。
+前端使用 React 和 Vite。单独开发网页时可在 `client` 中运行 `npm run dev`。Vite 默认监听 `http://127.0.0.1:15173`，API 代理到 19090。
+
+在 `client` 中运行 `npm run test:browser`，可用 Chromium 验证生产页面的上传续传、报告和时间轴问答。测试在本机临时端口提供受控 API，使用独立的上传记录和样例回答。首次运行可用 `npx playwright install chromium` 安装测试浏览器，也可通过 `CHROMIUM_EXECUTABLE` 指定本机 Chrome 路径。

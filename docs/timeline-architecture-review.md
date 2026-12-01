@@ -853,12 +853,12 @@ question
 
 ### 4.7 页面
 
-- [ParseTimeline.vue](../client/src/ParseTimeline.vue) 当前把 `ReportChapters` 包在 `v-if="report"` 里。timeline 任务 `report=null`，必须把“大纲”移到 report 条件之外，按 `timeline.chapterCount` 显示。
-- 新增 `AskPanel.vue`：输入框、提问按钮、答案、引用列表；引用显示 `mm:ss`，点击可打开对应帧 URL。
+- [ParseTimeline.jsx](../client/src/ParseTimeline.jsx) 按 `timeline.chapterCount` 显示章节。timeline 任务的 `report` 为空时，页面独立显示视频大纲。
+- 问答面板提供提问、回答和引用列表。点击时间跳到证据，有帧链接时可打开原图。[AskPanel.jsx](../client/src/AskPanel.jsx)
 - `AskPanel` 读取 `task.indexStatus`：`PENDING` 显示“索引构建中，当前降级为 Lucene BM25”，`FAILED` 显示“索引失败，可重试”，`READY` 正常；建索引中的 BUILDING 同样允许提问，重试调用 `POST /reindex`。
 - [parseTask.js](../client/src/parseTask.js) 增加 `askTask(taskId, question, signal)` 和 `reindexTask(taskId, signal)`。
 - 旧任务（`pipeline=legacy`）不显示 AskPanel，报告页面保持原样。
-- 前端测试至少覆盖：提问成功渲染答案/引用、409/429/网络错误提示、索引未就绪时按钮禁用、`report=null` 时大纲仍显示。
+- 前端测试至少覆盖：提问成功渲染答案/引用、409/429/网络错误提示、索引未就绪时仍可提问、`report=null` 时大纲仍显示。
 
 ### 4.8 v1 明确不做
 
@@ -898,7 +898,7 @@ question
 | [ParseLimits](../server/src/main/java/com/videotrace/parse/ParseLimits.java) | `qa` 和 `embedding` 两个令牌桶 | 与解析桶隔离 |
 | [pom.xml](../server/pom.xml) | 增加 Lucene core/analysis-common/queryparser | 版本用 9.x，不引入 ES 客户端 |
 | [application.properties](../server/src/main/resources/application.properties) | embedding/Qdrant/BM25/QA 配置 | 默认 pipeline=legacy |
-| [client/ParseTimeline.vue](../client/src/ParseTimeline.vue) | 大纲独立显示、AskPanel、索引状态 | report 为空也要显示大纲 |
+| [client/ParseTimeline.jsx](../client/src/ParseTimeline.jsx) | 大纲独立显示、AskPanel、索引状态 | report 为空也要显示大纲 |
 | [client/src/parseTask.js](../client/src/parseTask.js) | ask/reindex API | 错误信息中文 |
 | 测试/脚本/文档 | 单测、Qdrant/embedding 替身、集成脚本、backlog/notes | 验收后同步更新 |
 

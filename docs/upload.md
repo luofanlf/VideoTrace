@@ -58,4 +58,4 @@ npm --prefix client test
 python3 scripts/verify-upload.py --base-url http://127.0.0.1:19090
 ```
 
-若改动分片大小或数量上限，需同步核对前端切片、服务端校验、multipart 请求限制和集成脚本的数据构造。源码入口为 [文件摘要](../client/src/hash.js)、[页面状态](../client/src/App.vue)、[HTTP 接口](../server/src/main/java/com/videotrace/upload/UploadController.java)、[上传会话与合并](../server/src/main/java/com/videotrace/upload/UploadService.java)、[对象读写](../server/src/main/java/com/videotrace/upload/UploadObjects.java) 和 [请求大小配置](../server/src/main/resources/application.properties)。
+若改动分片大小或数量上限，需同步核对前端切片、服务端校验、multipart 请求限制和集成脚本的数据构造。源码入口为 [文件摘要](../client/src/hash.js)、[页面状态](../client/src/App.jsx)、[HTTP 接口](../server/src/main/java/com/videotrace/upload/UploadController.java)、[上传会话与合并](../server/src/main/java/com/videotrace/upload/UploadService.java)、[对象读写](../server/src/main/java/com/videotrace/upload/UploadObjects.java) 和 [请求大小配置](../server/src/main/resources/application.properties)。
