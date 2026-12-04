@@ -58,7 +58,8 @@ def main():
             "promptTokens": trace.get("promptTokens"), "completionTokens": trace.get("completionTokens"),
             "providerCalls": trace.get("providerCalls"), "framesFetched": trace.get("framesFetched"),
             "route": trace.get("route"),
-            "answerChars": len(response.get("answer") or ""), "citations": len(response.get("citations") or []),
+            "answer": response.get("answer"), "citations": response.get("citations"),
+            "answerChars": len(response.get("answer") or ""), "citationCount": len(response.get("citations") or []),
             "latencyMs": round((time.monotonic() - started) * 1000),
         })
         print(question["id"], records[-1]["chars"], records[-1]["estimatedTokens"], records[-1]["promptTokens"], flush=True)
