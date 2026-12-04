@@ -1,0 +1,612 @@
+{
+  "off": "context-60-off-2026-12-05.json",
+  "on": "context-60-on-2026-12-05.json",
+  "model": "deepseek-flash",
+  "results": {
+    "off": {
+      "Q01": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q03": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q05": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q02": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "候选误判材料不足；引用原文已说明没有文字导致无法进行语音辨识，即卡在第一步语音识别，候选未给出该关键点且结论与原文不符。"
+      },
+      "Q07": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q06": {
+        "correct": 0,
+        "faithful": 1,
+        "reason": "模型名称正确且引用支持，但遗漏“针对语音的特性设计”这一参考要点。"
+      },
+      "Q08": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q10": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q12": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q09": {
+        "correct": 0,
+        "faithful": 1,
+        "reason": "候选只提到梯度下降，遗漏了“第一次训练就成功了”这一关键点。"
+      },
+      "Q11": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q13": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q04": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q14": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q15": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q17": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q16": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "参考答案关键点是“浅蓝色”，候选只说“蓝色”，颜色不完全一致；且引用原文未提及“好”字下方圆点及其颜色，无法支持该事实。"
+      },
+      "Q18": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q19": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "候选正确指出材料不足，未编造具体事实，属于正确拒答。"
+      },
+      "Q20": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "候选正确指出材料未提供MOS精确数值，且引用内容仅支持演示与两阶段流程，未含MOS。"
+      },
+      "Q23": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q24": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q25": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q26": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q21": {
+        "correct": 0,
+        "faithful": 1,
+        "reason": "候选答案覆盖了Seq2Seq应用和编码器内部结构，但遗漏了Encoder与Decoder分工及语音翻译/台语等关键点，因此不满足参考答案全部要点。"
+      },
+      "Q29": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q22": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q30": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "候选未回答关键关系，且误称材料不足；参考答案已明确 Pixel 4 使用 RNN transducer 而非 Seq2Seq。"
+      },
+      "Q31": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "候选未给出“变形金刚”这一关键点，且无引用支持，属于错误拒答。"
+      },
+      "Q28": {
+        "correct": 1,
+        "faithful": 0,
+        "reason": "颜色关键点齐全正确，但引用#4内容与圆点颜色无关，无法支持该答案。"
+      },
+      "Q34": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q33": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "候选未给出参考答案要求的 Sequence-to-sequence，属于错误拒答且无引用支持。"
+      },
+      "Q32": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "参考答案明确为 Transformer，候选却称材料不足，遗漏关键点且无引用支持。"
+      },
+      "Q35": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q37": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q36": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q38": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q39": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q40": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q41": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q42": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q43": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q46": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q45": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q44": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q27": {
+        "correct": 0,
+        "faithful": 1,
+        "reason": "遗漏了讲者说 residual connection 在深度学习中很常用、具体原因之后会再详细介绍这一关键点；其余引用可支持。"
+      },
+      "Q47": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q48": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "参考答案明确为Seq2Seq，候选却称材料不足，遗漏关键点且无引用支持。"
+      },
+      "Q50": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q49": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q52": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "候选未给出关键点，属于错误拒答且无引用支持。"
+      },
+      "Q54": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q53": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q51": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q55": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q58": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q57": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q56": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q60": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q59": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "未答出参考答案关键点“聊天机器人”，而以翻译为例；且“Seq2Seq”“先说明”等表述未被引用原文充分支持。"
+      }
+    },
+    "on": {
+      "Q01": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q02": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q03": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q05": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q04": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q08": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q07": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q06": {
+        "correct": 0,
+        "faithful": 1,
+        "reason": "候选只答出 RNN transducer，遗漏“针对语音特性设计”这一关键点。"
+      },
+      "Q10": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q09": {
+        "correct": 0,
+        "faithful": 1,
+        "reason": "候选答案说明了使用普通梯度下降，但遗漏了“第一次训练就成功”这一关键点。"
+      },
+      "Q12": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q13": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q14": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q16": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "参考答案为浅蓝色，候选称黄色，颜色错误且引用原文未支持圆点颜色。"
+      },
+      "Q15": {
+        "correct": 0,
+        "faithful": 1,
+        "reason": "遗漏第一个方向中“将 LayerNorm 移到子层输入端”的具体关键点，关键点不齐全。"
+      },
+      "Q11": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q18": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q19": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "候选正确说明材料不足，未编造材料未提供的事实。"
+      },
+      "Q20": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "候选正确拒答，明确说明材料不足，符合参考答案。"
+      },
+      "Q23": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q17": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q24": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q25": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q26": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q21": {
+        "correct": 0,
+        "faithful": 1,
+        "reason": "遗漏语音翻译/台语应用及Encoder与Decoder分工和Seq2Seq在NLP的应用，关键点不齐全；但候选所述内容基本有引用支持。"
+      },
+      "Q28": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "候选颜色顺序与参考答案不符，且引用原文未支持圆点颜色。"
+      },
+      "Q29": {
+        "correct": 0,
+        "faithful": 1,
+        "reason": "候选答案仅说明BERT是Transformer的encoder，遗漏“Transformer跟BERT有很强关系”这一关键点；但引用原文支持其表述。"
+      },
+      "Q27": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "候选正确指出 residual connection，但遗漏“讲者说之后有机会再解释、本节先讲结构”的关键点，并将 Add&norm 误作先这样做的原因，引用不支持该因果解释。"
+      },
+      "Q22": {
+        "correct": 1,
+        "faithful": 0,
+        "reason": "关键点齐全，但“第1章”“第3章”“约31分钟”等具体信息未在引用原文中支持"
+      },
+      "Q30": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q33": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q31": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "未回答关键点“变形金刚”，且拒绝回答不正确"
+      },
+      "Q32": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "参考答案为 Transformer，候选却称材料不足，未给出关键点且不是正确拒答。"
+      },
+      "Q34": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q38": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q37": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q35": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q41": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q39": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q42": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q43": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q40": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q44": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q45": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q46": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q47": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q36": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q48": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "候选未回答问题，遗漏参考答案关键点Seq2Seq，且无引用支持。"
+      },
+      "Q50": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q51": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "参考答案明确说明重复 n 次，候选却称材料不足，遗漏关键点且无引用支持。"
+      },
+      "Q52": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "候选答案错误拒答，未给出 self-attention 缺少位置信息、需加位置编码的关键点。"
+      },
+      "Q55": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q54": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "参考答案明确给出了论文标题，候选却称材料不足，属于错误拒答且无引用支持。"
+      },
+      "Q56": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q57": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q58": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q53": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q49": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q60": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "Q59": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "参考答案要求先讲聊天机器人，候选答成QA并举例翻译；“先讲”这一顺序说法也未被引用原文支持。"
+      }
+    }
+  },
+  "errors": []
+}

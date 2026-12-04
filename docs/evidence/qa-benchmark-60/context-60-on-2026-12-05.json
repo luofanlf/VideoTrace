@@ -1,0 +1,1842 @@
+{
+  "taskId": 155,
+  "benchmark": "docs/evidence/qa-benchmark-60/questions.jsonl",
+  "budget": 2500,
+  "questionCount": 60,
+  "summary": {
+    "charsAvg": 2490.0,
+    "charsP95": 2651,
+    "estimatedTokensAvg": 1701.0,
+    "estimatedTokensP95": 2042,
+    "estimatedTokensMax": 2058,
+    "promptTokensAvg": 1552.7,
+    "promptTokensP95": 1744,
+    "singleCallEstimatedVsActualAvgError": 0.1506,
+    "singleCallSamples": 58,
+    "utilizationAvg": 0.6804,
+    "utilizationP95": 0.8168,
+    "levels": {
+      "L1": 51,
+      "L2": 7,
+      "NONE": 2
+    }
+  },
+  "records": [
+    {
+      "id": "Q01",
+      "split": "dev",
+      "group": "single_hop",
+      "chars": 2534,
+      "estimatedTokens": 1877,
+      "level": "L1",
+      "contextUtilization": 0.6444,
+      "promptTokens": 1614,
+      "completionTokens": 82,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "因为声音讯号（输入）的长度与转写文字（输出）的长度之间虽有一些关系，却没有绝对的关系；输入长度为T时，无法据此预先知道输出长度N是多少 [#3][#4]。所以只能由机器自己听声音讯号的内容，自行决定应该输出几个文字 [#4]。",
+      "citations": [
+        {
+          "seq": 3,
+          "startSeconds": 90.0,
+          "endSeconds": 120.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 4,
+          "startSeconds": 120.0,
+          "endSeconds": 150.0,
+          "frameUrl": "/api/parse-tasks/155/frames/0"
+        }
+      ],
+      "answerChars": 113,
+      "citationCount": 2,
+      "latencyMs": 1030
+    },
+    {
+      "id": "Q02",
+      "split": "dev",
+      "group": "single_hop",
+      "chars": 2525,
+      "estimatedTokens": 1979,
+      "level": "L1",
+      "contextUtilization": 0.674,
+      "promptTokens": 1662,
+      "completionTokens": 37,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "对没有文字的语言，语音辨识本身就无法进行，因为机器没有对应的文字可输出 [#8]。",
+      "citations": [
+        {
+          "seq": 8,
+          "startSeconds": 240.0,
+          "endSeconds": 270.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 41,
+      "citationCount": 1,
+      "latencyMs": 1023
+    },
+    {
+      "id": "Q03",
+      "split": "dev",
+      "group": "single_hop",
+      "chars": 2551,
+      "estimatedTokens": 1891,
+      "level": "L1",
+      "contextUtilization": 0.6488,
+      "promptTokens": 1621,
+      "completionTokens": 54,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "GLOBAL_FALLBACK",
+      "answer": "实验室下载了一千五百个小时的乡土剧资料用于训练语音辨识系统 [#12]。老师提到乡土剧素材存在不少杂讯，并且声音与字幕不一定对得上 [#12]。",
+      "citations": [
+        {
+          "seq": 12,
+          "startSeconds": 360.0,
+          "endSeconds": 390.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 72,
+      "citationCount": 1,
+      "latencyMs": 1308
+    },
+    {
+      "id": "Q04",
+      "split": "dev",
+      "group": "single_hop",
+      "chars": 2449,
+      "estimatedTokens": 1990,
+      "level": "L1",
+      "contextUtilization": 0.6772,
+      "promptTokens": 1673,
+      "completionTokens": 60,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "机器把“我有跟厂长拜托（台语）”翻错成“我有帮厂长拜托” [#17]。原句意思是“我拜托厂长”，但机器在处理需要倒装的部分时表现不佳 [#17]。",
+      "citations": [
+        {
+          "seq": 17,
+          "startSeconds": 510.0,
+          "endSeconds": 540.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 73,
+      "citationCount": 1,
+      "latencyMs": 2111
+    },
+    {
+      "id": "Q05",
+      "split": "dev",
+      "group": "single_hop",
+      "chars": 2626,
+      "estimatedTokens": 1851,
+      "level": "L1",
+      "contextUtilization": 0.6372,
+      "promptTokens": 1591,
+      "completionTokens": 68,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "课程示范把判断网上评价正负面（Sentiment analysis）改写成 QA 问题：给机器要判断正负面的文章，问题就是“这个句子是正面还是负面的”，再让机器输出答案 [#26][#27]。",
+      "citations": [
+        {
+          "seq": 26,
+          "startSeconds": 780.0,
+          "endSeconds": 810.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 27,
+          "startSeconds": 810.0,
+          "endSeconds": 840.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 96,
+      "citationCount": 2,
+      "latencyMs": 1084
+    },
+    {
+      "id": "Q06",
+      "split": "dev",
+      "group": "single_hop",
+      "chars": 2597,
+      "estimatedTokens": 1957,
+      "level": "L1",
+      "contextUtilization": 0.6676,
+      "promptTokens": 1656,
+      "completionTokens": 40,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "Pixel 4 处理声音直接转文字所用的专门模型叫 RNN transducer [#31][#32]。",
+      "citations": [
+        {
+          "seq": 31,
+          "startSeconds": 930.0,
+          "endSeconds": 960.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 32,
+          "startSeconds": 960.0,
+          "endSeconds": 990.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 52,
+      "citationCount": 2,
+      "latencyMs": 1822
+    },
+    {
+      "id": "Q07",
+      "split": "dev",
+      "group": "single_hop",
+      "chars": 2617,
+      "estimatedTokens": 1755,
+      "level": "L1",
+      "contextUtilization": 0.6096,
+      "promptTokens": 1541,
+      "completionTokens": 127,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "可以把树状结构硬是转写成一个带括号的序列：树状结构可对应到一个Sequence，从该序列中能看出S、左括号、右括号等结构，例如S里有noun phrase、NP里有左括号和右括号 [#35]；这样一个Sequence就代表了这棵tree的structure [#36]。先把tree的structure转成Sequence后，就可以用Seq2Seq model硬解，训练它读入句子、直接输出这一串文字，再把这串文字转回树状结构 [#36]。",
+      "citations": [
+        {
+          "seq": 35,
+          "startSeconds": 1050.0,
+          "endSeconds": 1080.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 36,
+          "startSeconds": 1080.0,
+          "endSeconds": 1110.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 220,
+      "citationCount": 2,
+      "latencyMs": 1421
+    },
+    {
+      "id": "Q08",
+      "split": "dev",
+      "group": "single_hop",
+      "chars": 2613,
+      "estimatedTokens": 1772,
+      "level": "L1",
+      "contextUtilization": 0.6144,
+      "promptTokens": 1533,
+      "completionTokens": 94,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "因为不同文章应属的类别数并不固定，有的对应 1 个、有的 2 个、有的 3 个 [#43]，所以直接固定取分数最高的前三名不一定能得到好结果 [#42][#43]。用序列模型硬做时，每篇文章要输出几个 class 由机器自己决定 [#43][#44]。",
+      "citations": [
+        {
+          "seq": 42,
+          "startSeconds": 1260.0,
+          "endSeconds": 1290.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 43,
+          "startSeconds": 1290.0,
+          "endSeconds": 1320.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 44,
+          "startSeconds": 1320.0,
+          "endSeconds": 1350.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 126,
+      "citationCount": 3,
+      "latencyMs": 1407
+    },
+    {
+      "id": "Q09",
+      "split": "dev",
+      "group": "single_hop",
+      "chars": 2631,
+      "estimatedTokens": 1709,
+      "level": "L1",
+      "contextUtilization": 0.596,
+      "promptTokens": 1503,
+      "completionTokens": 39,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "对方说没有用什么诀窍，连 Adam 都没有用，是直接用 gradient descent 训练起来的 [#39]。",
+      "citations": [
+        {
+          "seq": 39,
+          "startSeconds": 1170.0,
+          "endSeconds": 1200.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 57,
+      "citationCount": 1,
+      "latencyMs": 926
+    },
+    {
+      "id": "Q10",
+      "split": "dev",
+      "group": "single_hop",
+      "chars": 2647,
+      "estimatedTokens": 1469,
+      "level": "L1",
+      "contextUtilization": 0.5272,
+      "promptTokens": 1349,
+      "completionTokens": 52,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "把输入向量拉过来直接加给自注意力输出，得到新的输出，这种架构叫残差连接（residual connection）[#52][#53]。",
+      "citations": [
+        {
+          "seq": 52,
+          "startSeconds": 1560.0,
+          "endSeconds": 1590.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 53,
+          "startSeconds": 1590.0,
+          "endSeconds": 1620.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 67,
+      "citationCount": 2,
+      "latencyMs": 1101
+    },
+    {
+      "id": "Q11",
+      "split": "dev",
+      "group": "single_hop",
+      "chars": 2601,
+      "estimatedTokens": 1389,
+      "level": "L1",
+      "contextUtilization": 0.504,
+      "promptTokens": 1291,
+      "completionTokens": 61,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "Layer normalization 对同一个 example 内不同 dimension 计算 mean 和 standard deviation [#55][#56]；而 batch normalization 则是对同一个 dimension、不同 example（不同 feature）计算 [#55]。",
+      "citations": [
+        {
+          "seq": 55,
+          "startSeconds": 1650.0,
+          "endSeconds": 1680.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 56,
+          "startSeconds": 1680.0,
+          "endSeconds": 1710.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 157,
+      "citationCount": 2,
+      "latencyMs": 1688
+    },
+    {
+      "id": "Q12",
+      "split": "dev",
+      "group": "single_hop",
+      "chars": 2651,
+      "estimatedTokens": 1586,
+      "level": "L1",
+      "contextUtilization": 0.5608,
+      "promptTokens": 1438,
+      "completionTokens": 34,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "在编码器输入端额外加上了位置信息（positional encoding）[#59]。",
+      "citations": [
+        {
+          "seq": 59,
+          "startSeconds": 1770.0,
+          "endSeconds": 1800.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 43,
+      "citationCount": 1,
+      "latencyMs": 1040
+    },
+    {
+      "id": "Q13",
+      "split": "dev",
+      "group": "cross_chapter",
+      "chars": 2559,
+      "estimatedTokens": 2037,
+      "level": "L2",
+      "contextUtilization": 0.6908,
+      "promptTokens": 1728,
+      "completionTokens": 96,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CROSS_CHAPTER",
+      "answer": "听台语写中文是直接用声音讯号训练模型输出中文文字，没有先辨识成台罗拼音等音标再转中文 [#13]。把中文读成台语则不是端到端：先由中文文字转成台语台罗拼音，再由台罗拼音转成声音讯号 [#20]；因此该演示经过了中间拼音 [#20]。",
+      "citations": [
+        {
+          "seq": 13,
+          "startSeconds": 390.0,
+          "endSeconds": 420.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 20,
+          "startSeconds": 600.0,
+          "endSeconds": 630.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 116,
+      "citationCount": 2,
+      "latencyMs": 1641
+    },
+    {
+      "id": "Q14",
+      "split": "dev",
+      "group": "global",
+      "chars": 2729,
+      "estimatedTokens": 1838,
+      "level": "L1",
+      "contextUtilization": 0.6332,
+      "promptTokens": 1597,
+      "completionTokens": 187,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CROSS_CHAPTER",
+      "answer": "乡土剧例子的训练方式是：输入是台语的声音讯号，输出（目标）是中文文字 [#11][#12]，也就是从 YouTube 乡土剧取下台语语音与中文字幕，作为输入和输出的对应资料 [#11]。实验团队下载了一千五百个小时的乡土剧资料，直接训练一个语音辨识系统，输入台语声音讯号、输出直接就是中文文字 [#12][#13]。一般的 seq2seq 模型分成两块：Encoder 负责处理输入的 sequence，再把处理好的结果丢给 Decoder，由 Decoder 决定要输出什么样的 sequence [#45][#46]。编码器图里的 Add & Norm 指的是 residual 加 layer normalization：self-attention 加上 residual connection 之后，还要过 layer normalization [#60]。",
+      "citations": [
+        {
+          "seq": 11,
+          "startSeconds": 330.0,
+          "endSeconds": 360.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 12,
+          "startSeconds": 360.0,
+          "endSeconds": 390.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 13,
+          "startSeconds": 390.0,
+          "endSeconds": 420.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 45,
+          "startSeconds": 1350.0,
+          "endSeconds": 1380.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 46,
+          "startSeconds": 1380.0,
+          "endSeconds": 1410.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 60,
+          "startSeconds": 1800.0,
+          "endSeconds": 1830.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 385,
+      "citationCount": 6,
+      "latencyMs": 1425
+    },
+    {
+      "id": "Q15",
+      "split": "dev",
+      "group": "cross_chapter",
+      "chars": 2548,
+      "estimatedTokens": 1587,
+      "level": "L1",
+      "contextUtilization": 0.5612,
+      "promptTokens": 1408,
+      "completionTokens": 80,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "课末提到，原始 Transformer 中 layer normalization 的位置并非最优，有研究通过调整 block 内各步骤的顺序来改进 [#62][#63][#64]。另一个方向提出了 power normalization，其性能可与 layer normalization 差不多甚至略好 [#64][#65]。",
+      "citations": [
+        {
+          "seq": 62,
+          "startSeconds": 1860.0,
+          "endSeconds": 1890.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 63,
+          "startSeconds": 1890.0,
+          "endSeconds": 1920.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 64,
+          "startSeconds": 1920.0,
+          "endSeconds": 1950.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 65,
+          "startSeconds": 1950.0,
+          "endSeconds": 1968.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 165,
+      "citationCount": 4,
+      "latencyMs": 1168
+    },
+    {
+      "id": "Q16",
+      "split": "dev",
+      "group": "visual",
+      "chars": 2534,
+      "estimatedTokens": 1900,
+      "level": "L1",
+      "contextUtilization": 0.6512,
+      "promptTokens": 3461,
+      "completionTokens": 60,
+      "providerCalls": 2,
+      "framesFetched": 1,
+      "route": "CHAPTERS",
+      "answer": "画面中“好”字下方的圆点（即文字输出序列中的第二个圈）是黄色的 [#4]。",
+      "citations": [
+        {
+          "seq": 4,
+          "startSeconds": 120.0,
+          "endSeconds": 150.0,
+          "frameUrl": "/api/parse-tasks/155/frames/0"
+        }
+      ],
+      "answerChars": 37,
+      "citationCount": 1,
+      "latencyMs": 4044
+    },
+    {
+      "id": "Q17",
+      "split": "dev",
+      "group": "temporal",
+      "chars": 411,
+      "estimatedTokens": 241,
+      "level": "NONE",
+      "contextUtilization": 0.1736,
+      "promptTokens": 424,
+      "completionTokens": 40,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "EXPLICIT_TIME",
+      "answer": "老师指出公式里多写了一个撇号，说“这边不需要 '”并提醒把它拿掉 [#56]。",
+      "citations": [
+        {
+          "seq": 56,
+          "startSeconds": 1680.0,
+          "endSeconds": 1710.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 39,
+      "citationCount": 1,
+      "latencyMs": 1408
+    },
+    {
+      "id": "Q18",
+      "split": "dev",
+      "group": "temporal",
+      "chars": 352,
+      "estimatedTokens": 261,
+      "level": "NONE",
+      "contextUtilization": 0.1792,
+      "promptTokens": 435,
+      "completionTokens": 48,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "EXPLICIT_TIME",
+      "answer": "老师把不管做什么事情都套用同一种模型比作“不管做什么事情都用瑞士刀一样”，并说砍柴也可以用瑞士刀 [#29]。",
+      "citations": [
+        {
+          "seq": 29,
+          "startSeconds": 870.0,
+          "endSeconds": 900.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 55,
+      "citationCount": 1,
+      "latencyMs": 762
+    },
+    {
+      "id": "Q19",
+      "split": "dev",
+      "group": "unanswerable",
+      "chars": 2452,
+      "estimatedTokens": 2008,
+      "level": "L1",
+      "contextUtilization": 0.6824,
+      "promptTokens": 1695,
+      "completionTokens": 20,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "现有材料不足以回答。",
+      "citations": [],
+      "answerChars": 10,
+      "citationCount": 0,
+      "latencyMs": 1084
+    },
+    {
+      "id": "Q20",
+      "split": "dev",
+      "group": "unanswerable",
+      "chars": 2598,
+      "estimatedTokens": 2034,
+      "level": "L2",
+      "contextUtilization": 0.6896,
+      "promptTokens": 1742,
+      "completionTokens": 20,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "现有材料不足以回答。",
+      "citations": [],
+      "answerChars": 10,
+      "citationCount": 0,
+      "latencyMs": 876
+    },
+    {
+      "id": "Q21",
+      "split": "dev",
+      "group": "global",
+      "chars": 2389,
+      "estimatedTokens": 1494,
+      "level": "L1",
+      "contextUtilization": 0.5344,
+      "promptTokens": 1350,
+      "completionTokens": 238,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "课程先由Transformer引入Seq2Seq模型，说明作业五介绍的Transformer是一个Sequence-to-sequence的model，缩写为Seq2seq [#1]。接着讲Seq2Seq的应用：此前作业二是输入输出长度对应的案例、作业四另有一个案例，而作业五的案例是输出长度由机器自己决定 [#2]；典型应用是语音辨识，输入声音讯号是一串vector，输出是对应文字，输入长度为大T而输出文字数无法由大T确定，须由机器听过内容后自行决定输出几个文字 [#3][#4]。最后进入Transformer编码器内部结构：图中Add&norm指residual加layer normalization，之后还要经过feed forward [#60]；这个block会重复n次，而BERT其实就是transformer的encoder [#61]；课程也讨论该架构为何这样设计、不这样设计行不行，并引用on layer normalization in the transformer architecture说明调整layer normalization位置后可得到较好结果 [#62][#63][#64]。",
+      "citations": [
+        {
+          "seq": 1,
+          "startSeconds": 30.0,
+          "endSeconds": 60.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 2,
+          "startSeconds": 60.0,
+          "endSeconds": 90.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 3,
+          "startSeconds": 90.0,
+          "endSeconds": 120.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 4,
+          "startSeconds": 120.0,
+          "endSeconds": 150.0,
+          "frameUrl": "/api/parse-tasks/155/frames/0"
+        },
+        {
+          "seq": 60,
+          "startSeconds": 1800.0,
+          "endSeconds": 1830.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 61,
+          "startSeconds": 1830.0,
+          "endSeconds": 1860.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 62,
+          "startSeconds": 1860.0,
+          "endSeconds": 1890.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 63,
+          "startSeconds": 1890.0,
+          "endSeconds": 1920.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 64,
+          "startSeconds": 1920.0,
+          "endSeconds": 1950.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 510,
+      "citationCount": 9,
+      "latencyMs": 2027
+    },
+    {
+      "id": "Q22",
+      "split": "dev",
+      "group": "temporal",
+      "chars": 2608,
+      "estimatedTokens": 2020,
+      "level": "L2",
+      "contextUtilization": 0.6856,
+      "promptTokens": 1735,
+      "completionTokens": 100,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "课程先讲台语语音辨识：第1章在解释如何直接训练模型把台语声音讯号转成中文字，并用乡土剧资料硬train模型 [#10][#11][#12][#13]。Transformer 编码器的内部结构则属于第3章，到约31分钟才讲到其设计方式及层归一化位置 [#62]。",
+      "citations": [
+        {
+          "seq": 10,
+          "startSeconds": 300.0,
+          "endSeconds": 330.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 11,
+          "startSeconds": 330.0,
+          "endSeconds": 360.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 12,
+          "startSeconds": 360.0,
+          "endSeconds": 390.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 13,
+          "startSeconds": 390.0,
+          "endSeconds": 420.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 62,
+          "startSeconds": 1860.0,
+          "endSeconds": 1890.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 130,
+      "citationCount": 5,
+      "latencyMs": 1439
+    },
+    {
+      "id": "Q23",
+      "split": "dev",
+      "group": "temporal",
+      "chars": 2629,
+      "estimatedTokens": 1768,
+      "level": "L1",
+      "contextUtilization": 0.6132,
+      "promptTokens": 1554,
+      "completionTokens": 63,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "讲者接下来先说明模型的两个组成部分：一块是 Encoder，负责处理输入的 sequence，再把处理好的结果丢给 Decoder [#46]；另一块是 Decoder，由它决定要输出什么样的 sequence [#46]。",
+      "citations": [
+        {
+          "seq": 46,
+          "startSeconds": 1380.0,
+          "endSeconds": 1410.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 112,
+      "citationCount": 1,
+      "latencyMs": 878
+    },
+    {
+      "id": "Q24",
+      "split": "dev",
+      "group": "counting",
+      "chars": 2414,
+      "estimatedTokens": 1651,
+      "level": "L1",
+      "contextUtilization": 0.5796,
+      "promptTokens": 1461,
+      "completionTokens": 60,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "讲者举出的可改写成 QA 的 NLP 任务包括：翻译 [#25]；自动摘要 [#25]；情感分析（Sentiment analysis）[#26][#27]。",
+      "citations": [
+        {
+          "seq": 25,
+          "startSeconds": 750.0,
+          "endSeconds": 780.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 26,
+          "startSeconds": 780.0,
+          "endSeconds": 810.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 27,
+          "startSeconds": 810.0,
+          "endSeconds": 840.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 79,
+      "citationCount": 3,
+      "latencyMs": 842
+    },
+    {
+      "id": "Q25",
+      "split": "dev",
+      "group": "counting",
+      "chars": 2563,
+      "estimatedTokens": 2042,
+      "level": "L2",
+      "contextUtilization": 0.692,
+      "promptTokens": 1742,
+      "completionTokens": 58,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "台语语音合成会先把中文文字转成台语的台罗拼音（类似台语KK音标）[#20]，再把台语的台罗拼音转成声音讯号[#20]。",
+      "citations": [
+        {
+          "seq": 20,
+          "startSeconds": 600.0,
+          "endSeconds": 630.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 59,
+      "citationCount": 1,
+      "latencyMs": 853
+    },
+    {
+      "id": "Q26",
+      "split": "dev",
+      "group": "causal",
+      "chars": 2616,
+      "estimatedTokens": 1770,
+      "level": "L1",
+      "contextUtilization": 0.6136,
+      "promptTokens": 1528,
+      "completionTokens": 104,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "讲者把“什么问题都套 Seq2Seq”比作不管做什么事都用瑞士刀：瑞士刀可以砍柴、切菜，但不见得最好用 [#29]；因此为不同任务客制化模型，往往能得到比单用 Seq2Seq model 更好的结果 [#30]。他也强调，对多数 NLP 或语音相关任务而言，客制化模型通常会得到更好的结果 [#29]。",
+      "citations": [
+        {
+          "seq": 29,
+          "startSeconds": 870.0,
+          "endSeconds": 900.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 30,
+          "startSeconds": 900.0,
+          "endSeconds": 930.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 151,
+      "citationCount": 2,
+      "latencyMs": 874
+    },
+    {
+      "id": "Q27",
+      "split": "dev",
+      "group": "causal",
+      "chars": 2673,
+      "estimatedTokens": 1536,
+      "level": "L1",
+      "contextUtilization": 0.5464,
+      "promptTokens": 1407,
+      "completionTokens": 84,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "讲者说明，这是把 block 的输入直接加到 self-attention 的输出上，得到新的输出 [#52]。这一设计称为残差连接（residual connection），之所以先这样做，是因为在 Transformer 中，self-attention 的输出还要经过 Add&norm，即 residual 加 layer normalization [#60]。",
+      "citations": [
+        {
+          "seq": 52,
+          "startSeconds": 1560.0,
+          "endSeconds": 1590.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 60,
+          "startSeconds": 1800.0,
+          "endSeconds": 1830.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 186,
+      "citationCount": 2,
+      "latencyMs": 3211
+    },
+    {
+      "id": "Q28",
+      "split": "dev",
+      "group": "visual",
+      "chars": 2476,
+      "estimatedTokens": 1612,
+      "level": "L1",
+      "contextUtilization": 0.5684,
+      "promptTokens": 3135,
+      "completionTokens": 66,
+      "providerCalls": 2,
+      "framesFetched": 1,
+      "route": "GLOBAL_FALLBACK",
+      "answer": "画面中“你 / 好 / 吗”三个字下面的圆点从左到右依次是蓝色、浅黄色、绿色 [#4]。",
+      "citations": [
+        {
+          "seq": 4,
+          "startSeconds": 120.0,
+          "endSeconds": 150.0,
+          "frameUrl": "/api/parse-tasks/155/frames/0"
+        }
+      ],
+      "answerChars": 44,
+      "citationCount": 1,
+      "latencyMs": 1944
+    },
+    {
+      "id": "Q29",
+      "split": "dev",
+      "group": "single_hop",
+      "chars": 2543,
+      "estimatedTokens": 1509,
+      "level": "L1",
+      "contextUtilization": 0.5384,
+      "promptTokens": 1380,
+      "completionTokens": 27,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "BERT 实际上就是 Transformer 的 encoder [#61]。",
+      "citations": [
+        {
+          "seq": 61,
+          "startSeconds": 1830.0,
+          "endSeconds": 1860.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 39,
+      "citationCount": 1,
+      "latencyMs": 1027
+    },
+    {
+      "id": "Q30",
+      "split": "dev",
+      "group": "single_hop",
+      "chars": 2624,
+      "estimatedTokens": 1702,
+      "level": "L1",
+      "contextUtilization": 0.594,
+      "promptTokens": 1500,
+      "completionTokens": 80,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "现有材料不足以回答。视频只提到 Pixel 4 使用的不是 Seq2Seq model，而是 RNN transducer，并说明这类模型是为语音特性设计以表现更好 [#31][#32]；但没有进一步说明 RNN transducer 与 Seq2Seq 在结构或训练上的具体关系。",
+      "citations": [
+        {
+          "seq": 31,
+          "startSeconds": 930.0,
+          "endSeconds": 960.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 32,
+          "startSeconds": 960.0,
+          "endSeconds": 990.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 141,
+      "citationCount": 2,
+      "latencyMs": 1414
+    },
+    {
+      "id": "Q31",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2646,
+      "estimatedTokens": 1580,
+      "level": "L1",
+      "contextUtilization": 0.5592,
+      "promptTokens": 1434,
+      "completionTokens": 20,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "现有材料不足以回答。",
+      "citations": [],
+      "answerChars": 10,
+      "citationCount": 0,
+      "latencyMs": 621
+    },
+    {
+      "id": "Q32",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2527,
+      "estimatedTokens": 1660,
+      "level": "L1",
+      "contextUtilization": 0.582,
+      "promptTokens": 1486,
+      "completionTokens": 20,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "现有材料不足以回答。",
+      "citations": [],
+      "answerChars": 10,
+      "citationCount": 0,
+      "latencyMs": 3959
+    },
+    {
+      "id": "Q33",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2407,
+      "estimatedTokens": 1762,
+      "level": "L1",
+      "contextUtilization": 0.6116,
+      "promptTokens": 1530,
+      "completionTokens": 37,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "Seq2Seq 的英文全称是 Sequence-to-sequence（序列到序列）[#1]。",
+      "citations": [
+        {
+          "seq": 1,
+          "startSeconds": 30.0,
+          "endSeconds": 60.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 47,
+      "citationCount": 1,
+      "latencyMs": 1434
+    },
+    {
+      "id": "Q34",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2518,
+      "estimatedTokens": 1897,
+      "level": "L1",
+      "contextUtilization": 0.6504,
+      "promptTokens": 1592,
+      "completionTokens": 63,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "语音辨识的输入是声音讯号，也就是一串的vector [#3]；输出是这段声音讯号所对应的文字，每个圈代表一个文字（如中文方块字）[#3][#4]。",
+      "citations": [
+        {
+          "seq": 3,
+          "startSeconds": 90.0,
+          "endSeconds": 120.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 4,
+          "startSeconds": 120.0,
+          "endSeconds": 150.0,
+          "frameUrl": "/api/parse-tasks/155/frames/0"
+        }
+      ],
+      "answerChars": 73,
+      "citationCount": 2,
+      "latencyMs": 881
+    },
+    {
+      "id": "Q35",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2547,
+      "estimatedTokens": 1763,
+      "level": "L1",
+      "contextUtilization": 0.6116,
+      "promptTokens": 1517,
+      "completionTokens": 71,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "没有固定比例，输出句子的长度要由机器自己决定 [#5][#6]。例如输入“机器学习”有四个字，输出“machine learning”有两个英文词汇，但并不是所有中文跟英文的关系都是输出为输入的二分之一 [#6]。",
+      "citations": [
+        {
+          "seq": 5,
+          "startSeconds": 150.0,
+          "endSeconds": 180.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 6,
+          "startSeconds": 180.0,
+          "endSeconds": 210.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 107,
+      "citationCount": 2,
+      "latencyMs": 1263
+    },
+    {
+      "id": "Q36",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2469,
+      "estimatedTokens": 1915,
+      "level": "L1",
+      "contextUtilization": 0.6556,
+      "promptTokens": 1604,
+      "completionTokens": 134,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "语音翻译是直接对机器说一句话，机器输出的不是原语言的文字，而是把听到的声音讯号翻译成另一种语言的文字；例如对它说英文“machine learning”，它直接输出中文“机器学习” [#7]。做语音翻译而非先语音辨识再机器翻译，是因为世界上有超过七千种语言，其中超过半数没有文字，对没有文字的语言难以做语音辨识，但仍可能直接做语音翻译 [#8]。台语例子中，输入台语声音讯号、输出繁体中文即属此类可能实现的方向 [#18]。",
+      "citations": [
+        {
+          "seq": 7,
+          "startSeconds": 210.0,
+          "endSeconds": 240.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 8,
+          "startSeconds": 240.0,
+          "endSeconds": 270.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 18,
+          "startSeconds": 540.0,
+          "endSeconds": 570.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 212,
+      "citationCount": 3,
+      "latencyMs": 1337
+    },
+    {
+      "id": "Q37",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2526,
+      "estimatedTokens": 1795,
+      "level": "L1",
+      "contextUtilization": 0.6208,
+      "promptTokens": 1534,
+      "completionTokens": 28,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "课程说世界上有超过七千种语言 [#8]。",
+      "citations": [
+        {
+          "seq": 8,
+          "startSeconds": 240.0,
+          "endSeconds": 270.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 20,
+      "citationCount": 1,
+      "latencyMs": 755
+    },
+    {
+      "id": "Q38",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2385,
+      "estimatedTokens": 1927,
+      "level": "L1",
+      "contextUtilization": 0.6588,
+      "promptTokens": 1596,
+      "completionTokens": 32,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "全球有超过七千种语言，其中超过半数没有文字 [#8]。",
+      "citations": [
+        {
+          "seq": 8,
+          "startSeconds": 240.0,
+          "endSeconds": 270.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 27,
+      "citationCount": 1,
+      "latencyMs": 770
+    },
+    {
+      "id": "Q39",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2546,
+      "estimatedTokens": 2049,
+      "level": "L2",
+      "contextUtilization": 0.694,
+      "promptTokens": 1725,
+      "completionTokens": 112,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "台语语音辨识的训练资料来自 YouTube 上的乡土剧，因为乡土剧是台语语音配中文字幕，下载语音与字幕后即可得到台语声音讯号与中文之间的对应关系 [#11]。演讲者所在实验室共下载了一千五百个小时的乡土剧资料来训练系统 [#12]。训练方式是直接将声音讯号输入、中文文字输出，没有先辨识成台罗拼音等音标作为中介 [#13]。",
+      "citations": [
+        {
+          "seq": 11,
+          "startSeconds": 330.0,
+          "endSeconds": 360.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 12,
+          "startSeconds": 360.0,
+          "endSeconds": 390.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 13,
+          "startSeconds": 390.0,
+          "endSeconds": 420.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 162,
+      "citationCount": 3,
+      "latencyMs": 1342
+    },
+    {
+      "id": "Q40",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2555,
+      "estimatedTokens": 2006,
+      "level": "L1",
+      "contextUtilization": 0.6816,
+      "promptTokens": 1707,
+      "completionTokens": 35,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "台语语音合成使用的是台湾“媠声”（台语）的资料集 [#19]。",
+      "citations": [
+        {
+          "seq": 19,
+          "startSeconds": 570.0,
+          "endSeconds": 600.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 31,
+      "citationCount": 1,
+      "latencyMs": 699
+    },
+    {
+      "id": "Q41",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2590,
+      "estimatedTokens": 1943,
+      "level": "L1",
+      "contextUtilization": 0.6636,
+      "promptTokens": 1661,
+      "completionTokens": 80,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "台语语音合成并非端到端模型，会先将中文文字转成台罗拼音，再由台罗拼音转成声音讯号 [#19][#20]。第二阶段从台罗拼音转成声音讯号使用的是名为echotron的模型，它本质上是一个Seq2Seq模型 [#20]。",
+      "citations": [
+        {
+          "seq": 19,
+          "startSeconds": 570.0,
+          "endSeconds": 600.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 20,
+          "startSeconds": 600.0,
+          "endSeconds": 630.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 108,
+      "citationCount": 2,
+      "latencyMs": 1227
+    },
+    {
+      "id": "Q42",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2457,
+      "estimatedTokens": 1883,
+      "level": "L1",
+      "contextUtilization": 0.6464,
+      "promptTokens": 1608,
+      "completionTokens": 34,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "课程把台罗拼音比作台语的「KK音标」[#20]。",
+      "citations": [
+        {
+          "seq": 20,
+          "startSeconds": 600.0,
+          "endSeconds": 630.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 24,
+      "citationCount": 1,
+      "latencyMs": 1876
+    },
+    {
+      "id": "Q43",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2587,
+      "estimatedTokens": 1917,
+      "level": "L1",
+      "contextUtilization": 0.656,
+      "promptTokens": 1664,
+      "completionTokens": 38,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "聊天机器人的对话资料可以收集电视剧、电影的台词等，从中得到大量人与人之间的对话 [#23]。",
+      "citations": [
+        {
+          "seq": 23,
+          "startSeconds": 690.0,
+          "endSeconds": 720.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 46,
+      "citationCount": 1,
+      "latencyMs": 722
+    },
+    {
+      "id": "Q44",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2542,
+      "estimatedTokens": 1625,
+      "level": "L1",
+      "contextUtilization": 0.572,
+      "promptTokens": 1424,
+      "completionTokens": 34,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "文法剖析相关论文的题目是《Grammar as a Foreign Language》[#37]。",
+      "citations": [
+        {
+          "seq": 37,
+          "startSeconds": 1110.0,
+          "endSeconds": 1140.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 49,
+      "citationCount": 1,
+      "latencyMs": 778
+    },
+    {
+      "id": "Q45",
+      "split": "holdout",
+      "group": "temporal",
+      "chars": 2561,
+      "estimatedTokens": 1610,
+      "level": "L1",
+      "contextUtilization": 0.5676,
+      "promptTokens": 1436,
+      "completionTokens": 35,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "那篇文法剖析论文放到 arXiv 的时间是 2014 年年底 [#37]。",
+      "citations": [
+        {
+          "seq": 37,
+          "startSeconds": 1110.0,
+          "endSeconds": 1140.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 37,
+      "citationCount": 1,
+      "latencyMs": 716
+    },
+    {
+      "id": "Q46",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2538,
+      "estimatedTokens": 1619,
+      "level": "L1",
+      "contextUtilization": 0.5704,
+      "promptTokens": 1434,
+      "completionTokens": 68,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "多类分类是机器要从数个类别中选出某一个类别 [#41]；多标签分类则是同一个东西可以属于不只一个类别，例如一篇文章可能同时属于类别1和3，另一篇属于类别3、9、17等 [#41]。",
+      "citations": [
+        {
+          "seq": 41,
+          "startSeconds": 1230.0,
+          "endSeconds": 1260.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 90,
+      "citationCount": 1,
+      "latencyMs": 1305
+    },
+    {
+      "id": "Q47",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2559,
+      "estimatedTokens": 1638,
+      "level": "L1",
+      "contextUtilization": 0.5756,
+      "promptTokens": 1458,
+      "completionTokens": 51,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "不固定：不同文章对应的类别数目可能是两个、一个或三个等不同数量 [#43]。因此不能简单地固定取分数最高的前三名来当作输出 [#43]。",
+      "citations": [
+        {
+          "seq": 43,
+          "startSeconds": 1290.0,
+          "endSeconds": 1320.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 68,
+      "citationCount": 1,
+      "latencyMs": 1107
+    },
+    {
+      "id": "Q48",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2609,
+      "estimatedTokens": 1766,
+      "level": "L1",
+      "contextUtilization": 0.6128,
+      "promptTokens": 1559,
+      "completionTokens": 21,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "现有材料不足以回答。",
+      "citations": [],
+      "answerChars": 10,
+      "citationCount": 0,
+      "latencyMs": 1055
+    },
+    {
+      "id": "Q49",
+      "split": "holdout",
+      "group": "temporal",
+      "chars": 2623,
+      "estimatedTokens": 1719,
+      "level": "L1",
+      "contextUtilization": 0.5992,
+      "promptTokens": 1534,
+      "completionTokens": 47,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "Seq2Seq 模型的起源很早，14年9月就有一篇用于翻译的 Seq2Seq 文章被放到 arXiv 上 [#46]。",
+      "citations": [
+        {
+          "seq": 46,
+          "startSeconds": 1380.0,
+          "endSeconds": 1410.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 59,
+      "citationCount": 1,
+      "latencyMs": 719
+    },
+    {
+      "id": "Q50",
+      "split": "holdout",
+      "group": "counting",
+      "chars": 2653,
+      "estimatedTokens": 1522,
+      "level": "L1",
+      "contextUtilization": 0.5424,
+      "promptTokens": 1404,
+      "completionTokens": 114,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "在 Transformer 编码器中，每个 block 先做 self-attention，考虑整个 sequence 的资讯并输出另一排 vector [#51]；接着这排 vector 会再丢到 fully connected 的 feed forward network 中，再输出另一排 vector，作为 block 的输出 [#51]。block 内还会把向量加上其 input 作为 residual 连接 [#52]，并在 residual 之后做 layer normalization [#58][#60]。",
+      "citations": [
+        {
+          "seq": 51,
+          "startSeconds": 1530.0,
+          "endSeconds": 1560.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 52,
+          "startSeconds": 1560.0,
+          "endSeconds": 1590.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 58,
+          "startSeconds": 1740.0,
+          "endSeconds": 1770.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 60,
+          "startSeconds": 1800.0,
+          "endSeconds": 1830.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 264,
+      "citationCount": 4,
+      "latencyMs": 1246
+    },
+    {
+      "id": "Q51",
+      "split": "holdout",
+      "group": "counting",
+      "chars": 2648,
+      "estimatedTokens": 1519,
+      "level": "L1",
+      "contextUtilization": 0.5416,
+      "promptTokens": 1389,
+      "completionTokens": 20,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "现有材料不足以回答。",
+      "citations": [],
+      "answerChars": 10,
+      "citationCount": 0,
+      "latencyMs": 725
+    },
+    {
+      "id": "Q52",
+      "split": "holdout",
+      "group": "causal",
+      "chars": 2555,
+      "estimatedTokens": 1454,
+      "level": "L1",
+      "contextUtilization": 0.5228,
+      "promptTokens": 1332,
+      "completionTokens": 21,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "现有材料不足以回答。",
+      "citations": [],
+      "answerChars": 10,
+      "citationCount": 0,
+      "latencyMs": 552
+    },
+    {
+      "id": "Q53",
+      "split": "holdout",
+      "group": "causal",
+      "chars": 2597,
+      "estimatedTokens": 1380,
+      "level": "L1",
+      "contextUtilization": 0.5016,
+      "promptTokens": 1286,
+      "completionTokens": 170,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "课程在这一段只说明这里采用的是 layer normalization，并在对比中直接指出“这边用的不是 batch normalization” [#54]。随后它解释 layer normalization 的做法：不考虑 batch 的信息，输入一个向量输出另一个向量，并对同一个 example 内不同 dimension 计算 mean 与 standard deviation，而此前 batch normalization 是对同一个 dimension、不同 example 计算 mean 与 standard deviation [#55][#56]。到章末，讲者又提出读者会追问“为什么不做 batch normalization”，并说某篇 paper 也许能回答这个问题 [#64]。但所给证据未展开该 paper 的结论，因此只能确定课程此处选用了 layer normalization，尚未给出选用它而非 batch normalization 的完整理由。",
+      "citations": [
+        {
+          "seq": 54,
+          "startSeconds": 1620.0,
+          "endSeconds": 1650.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 55,
+          "startSeconds": 1650.0,
+          "endSeconds": 1680.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 56,
+          "startSeconds": 1680.0,
+          "endSeconds": 1710.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 64,
+          "startSeconds": 1920.0,
+          "endSeconds": 1950.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 445,
+      "citationCount": 4,
+      "latencyMs": 1440
+    },
+    {
+      "id": "Q54",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2466,
+      "estimatedTokens": 1294,
+      "level": "L1",
+      "contextUtilization": 0.4768,
+      "promptTokens": 1223,
+      "completionTokens": 21,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "现有材料不足以回答。",
+      "citations": [],
+      "answerChars": 10,
+      "citationCount": 0,
+      "latencyMs": 740
+    },
+    {
+      "id": "Q55",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2644,
+      "estimatedTokens": 1571,
+      "level": "L1",
+      "contextUtilization": 0.5564,
+      "promptTokens": 1414,
+      "completionTokens": 66,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "课程最后提到论文《On Layer Normalization in the Transformer Architecture》，讨论 LayerNorm 在 Transformer 中应放在什么位置 [#62]；并对比了原始 Transformer 与调整 block 顺序后效果更好的结构 [#63]。",
+      "citations": [
+        {
+          "seq": 62,
+          "startSeconds": 1860.0,
+          "endSeconds": 1890.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 63,
+          "startSeconds": 1890.0,
+          "endSeconds": 1920.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 153,
+      "citationCount": 2,
+      "latencyMs": 904
+    },
+    {
+      "id": "Q56",
+      "split": "holdout",
+      "group": "causal",
+      "chars": 2555,
+      "estimatedTokens": 1525,
+      "level": "L1",
+      "contextUtilization": 0.5432,
+      "promptTokens": 1381,
+      "completionTokens": 112,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "讲者明确认为原始 Transformer 编码器的设计并非最优。他指出，现在讲解的编码器网络架构是按原始论文讲的，但原始论文的设计不代表它是最好的、最 optimal 的设计 [#62]。他举例提到一篇关于 Transformer 架构中层归一化位置的文章，说明调整 block 顺序后结果会更好，这代表原始 Transformer 的架构并不是最 optimal 的设计 [#63]。他还强调可以思考是否存在更好的设计方式 [#64]。",
+      "citations": [
+        {
+          "seq": 62,
+          "startSeconds": 1860.0,
+          "endSeconds": 1890.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 63,
+          "startSeconds": 1890.0,
+          "endSeconds": 1920.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 64,
+          "startSeconds": 1920.0,
+          "endSeconds": 1950.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 219,
+      "citationCount": 3,
+      "latencyMs": 2354
+    },
+    {
+      "id": "Q57",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2564,
+      "estimatedTokens": 2043,
+      "level": "L2",
+      "contextUtilization": 0.6924,
+      "promptTokens": 1744,
+      "completionTokens": 71,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "尚未真正端到端：现阶段会先把中文文字转成台语的台罗拼音，再把台罗拼音转成声音讯号，其中转成声音讯号这一段才是一个类似Transformer的network（echotron）[#19][#20]。",
+      "citations": [
+        {
+          "seq": 19,
+          "startSeconds": 570.0,
+          "endSeconds": 600.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 20,
+          "startSeconds": 600.0,
+          "endSeconds": 630.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 98,
+      "citationCount": 2,
+      "latencyMs": 1759
+    },
+    {
+      "id": "Q58",
+      "split": "holdout",
+      "group": "single_hop",
+      "chars": 2540,
+      "estimatedTokens": 2058,
+      "level": "L2",
+      "contextUtilization": 0.6968,
+      "promptTokens": 1750,
+      "completionTokens": 36,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "机器把“我有跟厂长拜托”错误输出成“我有帮厂长拜托” [#17]。",
+      "citations": [
+        {
+          "seq": 17,
+          "startSeconds": 510.0,
+          "endSeconds": 540.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 33,
+      "citationCount": 1,
+      "latencyMs": 929
+    },
+    {
+      "id": "Q59",
+      "split": "holdout",
+      "group": "temporal",
+      "chars": 2602,
+      "estimatedTokens": 1783,
+      "level": "L1",
+      "contextUtilization": 0.6176,
+      "promptTokens": 1556,
+      "completionTokens": 69,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "课程转到 NLP 应用后，先讲的是把自然语言处理任务视为问答（QA）任务，并举例说明翻译可以看作 QA：机器读的文章是一个英文句子，问题是这个句子的德文翻译是什么 [#24][#25]。",
+      "citations": [
+        {
+          "seq": 24,
+          "startSeconds": 720.0,
+          "endSeconds": 750.0,
+          "frameUrl": null
+        },
+        {
+          "seq": 25,
+          "startSeconds": 750.0,
+          "endSeconds": 780.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 93,
+      "citationCount": 2,
+      "latencyMs": 1105
+    },
+    {
+      "id": "Q60",
+      "split": "holdout",
+      "group": "temporal",
+      "chars": 2625,
+      "estimatedTokens": 1604,
+      "level": "L1",
+      "contextUtilization": 0.566,
+      "promptTokens": 1427,
+      "completionTokens": 72,
+      "providerCalls": 1,
+      "framesFetched": 0,
+      "route": "CHAPTERS",
+      "answer": "课程最后讨论归一化时先讲原始顺序，再讲改进后的顺序：先说明原始 Transformer 中是在做 residual 之后再做 layer normalization [#63]；随后展示把 block 更换顺序后的 Transformer，并指出更换顺序后结果会比较好 [#63]。",
+      "citations": [
+        {
+          "seq": 63,
+          "startSeconds": 1890.0,
+          "endSeconds": 1920.0,
+          "frameUrl": null
+        }
+      ],
+      "answerChars": 141,
+      "citationCount": 1,
+      "latencyMs": 1097
+    }
+  ]
+}

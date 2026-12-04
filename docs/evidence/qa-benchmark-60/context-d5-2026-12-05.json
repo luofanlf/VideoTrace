@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-05",
+  "budget": 2500,
+  "sixty": {
+    "off": {
+      "charsAvg": 2739.7,
+      "tokensAvg": 1840.6,
+      "tokensP95": 2081,
+      "utilizationAvg": 0.7362,
+      "levels": null
+    },
+    "on": {
+      "charsAvg": 2490.0,
+      "tokensAvg": 1701.0,
+      "tokensP95": 2042,
+      "utilizationAvg": 0.6804,
+      "levels": {
+        "L1": 51,
+        "L2": 7,
+        "NONE": 2
+      }
+    },
+    "correct": {
+      "off": 47,
+      "on": 45
+    },
+    "faithful": {
+      "off": 50,
+      "on": 49
+    },
+    "tokenReductionPct": 7.6,
+    "charReductionPct": 9.1
+  },
+  "long": {
+    "off-20": {
+      "avgTokens": 1790.8,
+      "maxTokens": 2179,
+      "maxUtilization": 0.7316,
+      "levels": {
+        "NONE": 20
+      }
+    },
+    "off-30": {
+      "avgTokens": 1808.8,
+      "maxTokens": 2169,
+      "maxUtilization": 0.7288,
+      "levels": {
+        "NONE": 30
+      }
+    },
+    "off-50": {
+      "avgTokens": 1859.4,
+      "maxTokens": 2182,
+      "maxUtilization": 0.7324,
+      "levels": {
+        "NONE": 50
+      }
+    },
+    "on-20": {
+      "avgTokens": 1677.5,
+      "maxTokens": 2116,
+      "maxUtilization": 0.7136,
+      "levels": {
+        "L1": 15,
+        "L2": 3,
+        "NONE": 2
+      }
+    },
+    "on-30": {
+      "avgTokens": 1688.6,
+      "maxTokens": 2116,
+      "maxUtilization": 0.7136,
+      "levels": {
+        "L1": 23,
+        "L2": 5,
+        "NONE": 2
+      }
+    },
+    "on-50": {
+      "avgTokens": 1731.8,
+      "maxTokens": 2116,
+      "maxUtilization": 0.7136,
+      "levels": {
+        "L1": 41,
+        "L2": 7,
+        "NONE": 2
+      }
+    },
+    "off-reductionPct": null,
+    "on-reductionPct": null,
+    "reduction-20Pct": 6.3,
+    "reduction-30Pct": 6.6,
+    "reduction-50Pct": 6.9
+  },
+  "decision": "keep VT_QA_CONTEXT_L1=false and budget 16000; compression remains opt-in"
+}

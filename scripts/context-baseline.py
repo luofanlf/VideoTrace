@@ -52,9 +52,11 @@ def main():
         response = post_json(f"{args.base_url.rstrip('/')}/api/parse-tasks/{args.task_id}/ask-single",
                         {"question": question["q"]})
         trace = response.get("trace") or {}
+        manifest = trace.get("contextManifest") or {}
         records.append({
             "id": question["id"], "split": question.get("split"), "group": question.get("group"),
             "chars": trace.get("contextChars"), "estimatedTokens": trace.get("contextTokens"),
+            "level": manifest.get("level"), "contextUtilization": manifest.get("utilization"),
             "promptTokens": trace.get("promptTokens"), "completionTokens": trace.get("completionTokens"),
             "providerCalls": trace.get("providerCalls"), "framesFetched": trace.get("framesFetched"),
             "route": trace.get("route"),
@@ -83,6 +85,8 @@ def main():
             "singleCallSamples": len(single),
             "utilizationAvg": round(statistics.mean(tokens) / args.budget, 4) if tokens else None,
             "utilizationP95": round(percentile(tokens, .95) / args.budget, 4) if tokens else None,
+            "levels": {level: sum(1 for r in records if r.get("level") == level)
+                       for level in sorted({r.get("level") for r in records if r.get("level")})},
         },
         "records": records,
     }
