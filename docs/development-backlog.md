@@ -178,3 +178,9 @@ Bounded ReAct 的 M0 只提供领域脚手架和配置，不改变在线问答�
 - 跨章/全局仍输：C 跨章 1/2（A/B 2/2），B/C 全局 0/2（A 1/2）；视觉 C 1/2 vs B 0/2，但不优于 A。
 - 检索-only 56 题：HYBRID_ROUTED R@10 0.869、MRR 0.640、nDCG 0.711；HYBRID_GLOBAL R@10 0.914、MRR 0.683；DENSE R@10 0.874、MRR 0.721；BM25 R@10 0.765。P@10 只有 0.11–0.14，主要是最终 12 行上下文含邻行；holdout 的 R@10（0.83–0.90）明显低于 dev（0.91–0.93）。
 - 结论不变：Agent 方向性优于 one-shot，尤其在单跳/时序/因果；没有跨视频泛化、成本 >2×、跨章/全局短板。保持 opt-in，不设默认。下一步跨视频 holdout（PlantVillage 或真实解析新视频）和 Q14/Q32/Q52 修复。[60 题报告](evidence/qa-benchmark-60/report.md)
+
+### 下一步：上下文与记忆管理升级
+
+- 规划文档：[context-memory-upgrade.md](context-memory-upgrade.md)。从 D0 观测与 token 基线开始，依次做 D1 token 预算/manifest、D2 L1 证据安全压缩、D3 L2 窗口与摘要、D4 L3 auto-compact、D5 长会话评测与默认决策。
+- 原则：不直接把预算改成 128k；先量 token/利用率，再做压缩；已引用证据不丢，压缩失败可回滚；每个小迭代单独测试、提交并 push。
+- 当前状态：D0 未开始。
