@@ -50,26 +50,38 @@ final class ContextBuilder {
                            String question, boolean includeOutline, QaMemory memory, ContextBudget budget,
                            ContextCompressionPolicy policy) {
         var normal = buildInternal(task, retrieval, allChapters, question, includeOutline, memory, budget,
-                MAX_ROW, MAX_HISTORY, MAX_SUMMARY);
-        if (!policy.enabled()) return normal;
-        double utilization = normal.manifest().utilization();
-        if (utilization < policy.l1Threshold() || utilization >= policy.l3Threshold()) return normal;
-        boolean l2 = utilization >= policy.l2Threshold();
+                MAX_ROW, MAX_HISTORY, MAX_SUMMARY, MAX_OUTLINE, MAX_ROW);
+        var level = policy.level(normal.manifest().utilization());
+        if (level == ContextManifest.CompressionLevel.NONE) return normal;
+        boolean l3 = level == ContextManifest.CompressionLevel.L3;
+        boolean l2 = level == ContextManifest.CompressionLevel.L2;
         var compressed = buildInternal(task, retrieval, allChapters, question, includeOutline, memory, budget,
-                policy.l1RowChars(), l2 ? policy.l2HistoryChars() : MAX_HISTORY,
-                l2 ? policy.l2SummaryChars() : MAX_SUMMARY);
-        // Compression only shortens non-citable text and current evidence text; evidence rows/seqs must not change.
+                l3 ? ContextCompressionPolicy.L3_ROW_CHARS : policy.l1RowChars(),
+                l3 ? ContextCompressionPolicy.L3_HISTORY_CHARS : l2 ? policy.l2HistoryChars() : MAX_HISTORY,
+                l3 ? ContextCompressionPolicy.L3_SUMMARY_CHARS : l2 ? policy.l2SummaryChars() : MAX_SUMMARY,
+                l3 ? ContextCompressionPolicy.L3_OUTLINE_CHARS : MAX_OUTLINE,
+                l3 ? ContextCompressionPolicy.L3_PREVIOUS_CHARS : MAX_ROW);
+        // L3 that still exceeds the input budget gets one deeper pass, never a silent row drop.
+        if (l3 && compressed.manifest().utilization() >= 1.0) {
+            var hard = buildInternal(task, retrieval, allChapters, question, includeOutline, memory, budget,
+                    ContextCompressionPolicy.L3_HARD_ROW_CHARS, ContextCompressionPolicy.L3_HARD_HISTORY_CHARS,
+                    ContextCompressionPolicy.L3_HARD_SUMMARY_CHARS, ContextCompressionPolicy.L3_HARD_OUTLINE_CHARS,
+                    ContextCompressionPolicy.L3_HARD_PREVIOUS_CHARS);
+            if (hard.manifest().utilization() < compressed.manifest().utilization()
+                    && hard.visibleSeqs().equals(normal.visibleSeqs())
+                    && hard.evidenceRows().equals(normal.evidenceRows())) compressed = hard;
+        }
+        // Compression only shortens non-citable text and evidence text; evidence rows/seqs must not change.
         if (compressed.manifest().utilization() >= normal.manifest().utilization()
                 || !compressed.visibleSeqs().equals(normal.visibleSeqs())
                 || !compressed.evidenceRows().equals(normal.evidenceRows())) return normal;
-        return compressed.withManifest(compressed.manifest().withLevel(l2
-                ? ContextManifest.CompressionLevel.L2 : ContextManifest.CompressionLevel.L1));
+        return compressed.withManifest(compressed.manifest().withLevel(level));
     }
 
     private static QaContext buildInternal(TaskStore.Task task, RetrievalService.Result retrieval,
                                            List<VideoChapter> allChapters, String question, boolean includeOutline,
                                            QaMemory memory, ContextBudget budget, int rowChars,
-                                           int historyLimit, int summaryLimit) {
+                                           int historyLimit, int summaryLimit, int outlineLimit, int previousChars) {
         var chapters = allChapters.stream().sorted(Comparator.comparingDouble(VideoChapter::startSeconds)).toList();
         var selected = selectChapters(retrieval, chapters);
         var route = retrieval.route();
@@ -83,7 +95,7 @@ final class ContextBuilder {
             case GLOBAL_BASELINE -> "全片检索";
         };
         String video = "[视频]\n时长 " + duration(task, chapters) + "；检索范围：" + scope + "\n";
-        String outline = includeOutline ? outline(route, selected) : "";
+        String outline = includeOutline ? outline(route, selected, outlineLimit) : "";
         String outlineSection = section("\n[大纲·仅定位，不可引用]\n", outline);
         String questionSection = "\n[问题]\n" + clip(question, MAX_QUESTION);
 
@@ -96,7 +108,8 @@ final class ContextBuilder {
         // An overlapping source retains the current evidence budget and appears in full only once.
         String reused = shared.isEmpty() ? "" : "上一轮引用的行也在本轮证据中：" +
                 shared.stream().map(String::valueOf).collect(Collectors.joining("、")) + "。\n";
-        String previousSection = section(PREVIOUS, reused + renderRows(previousOnly, MAX_PREVIOUS - reused.length()));
+        String previousSection = section(PREVIOUS, reused + renderRows(previousOnly,
+                MAX_PREVIOUS - reused.length(), previousChars));
         String currentSection = CURRENT + renderRows(current, MAX_ROW * MAX_ROWS, rowChars);
 
         // Allocate the remaining characters to recent dialogue before the older summary.
@@ -195,13 +208,13 @@ final class ContextBuilder {
         };
     }
 
-    private static String outline(RetrievalRoute route, List<VideoChapter> chapters) {
+    private static String outline(RetrievalRoute route, List<VideoChapter> chapters, int limit) {
         boolean titlesOnly = route == RetrievalRoute.GLOBAL_FALLBACK || route == RetrievalRoute.GLOBAL_BASELINE;
         var out = new StringBuilder();
         for (int i = 0; i < chapters.size(); i++) {
             var chapter = chapters.get(i);
             // Reserve a share for every remaining chapter, even if the first summary is very long.
-            int space = (MAX_OUTLINE - out.length()) / (chapters.size() - i);
+            int space = (limit - out.length()) / (chapters.size() - i);
             if (space < 2) continue;
             String title = singleLine(chapter.title());
             String summary = titlesOnly ? "" : singleLine(chapter.summary());
