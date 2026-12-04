@@ -1,7 +1,7 @@
 # VideoTrace 上下文与记忆管理升级
 
 > 日期：2026-12-04
-> 状态：D0 已完成 2026-12-04；D1 未开始
+> 状态：D0、D1 已完成 2026-12-04；D2 未开始
 > 目标：把当前“固定字符预算 + 分层上下文”升级为“token 预算 + 证据安全的分级压缩”，并在长会话中控制 token、成本与引用漂移。
 > 非目标：跨视频记忆、用户画像、向量长期记忆、扩大模型上下文窗口本身。
 
@@ -217,6 +217,16 @@ record CompressionDecision(
 - 关闭 flag 时行为与当前完全一致；
 - 新增 section 单测。
 
+**结果（2026-12-04）：**
+
+- `TokenEstimator.estimatePrompt` 采用 D0 57 个单调用无帧样本拟合的校准：`estimatedPromptTokens = 260 + 0.72 × estimatedContextTokens`。
+- 校准后在 D0 样本上的平均绝对误差 **0.99%**、中位数 **0.77%**、最大 **3.4%**；估算 prompt 平均 **1584.8**，实际 **1579.3**。
+- 新增 `ContextBudget`（shadow 默认 16000 input token）和 `ContextManifest`：记录 chars、context/prompt token、利用率、section 字符、当前压缩级别 `NONE`。
+- D1 只计算 manifest，不改变上下文拼装、截断或答案；压缩 flag 到 D2 才接入。
+- 校准只来自 task 155 的 57 个样本，D5 必须用长会话/新视频重新校准。
+- 产物：[D1 calibration JSON](evidence/qa-benchmark-60/context-d1-calibration-2026-12-04.json)。
+- 后端 **269 项**通过。
+
 **Push：** `feat(context): 引入 token 预算与 manifest`
 
 ### D2：L1 证据安全压缩（1–2 天）
@@ -368,7 +378,7 @@ record CompressionDecision(
 | 迭代 | 状态 | commit | 验收 |
 | --- | --- | --- | --- |
 | D0 观测与基线 | 已完成 2026-12-04 | D0 | 60Q token 基线已留档 |
-| D1 token 预算与 manifest | 未开始 | — | — |
+| D1 token 预算与 manifest | 已完成 2026-12-04 | D1 | 校准误差 0.99%，269 项测试 |
 | D2 L1 证据安全压缩 | 未开始 | — | — |
 | D3 L2 窗口与摘要 | 未开始 | — | — |
 | D4 L3 auto-compact | 未开始 | — | — |

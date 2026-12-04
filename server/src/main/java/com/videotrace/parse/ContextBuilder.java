@@ -84,9 +84,15 @@ final class ContextBuilder {
         var rows = Stream.concat(previousOnly.stream(), current.stream()).toList();
         var visibleIds = rows.stream().map(TimelineEntry::seq).toList();
         var frames = rows.stream().filter(ContextBuilder::hasFrame).map(TimelineEntry::seq).collect(Collectors.toSet());
+        var estimatedTokens = TokenEstimator.estimate(text);
         var stats = new ContextStats(text.length(), outline.length(), history.length(), summary.length(),
-                currentIds.size(), previousIds.size(), route, TokenEstimator.estimate(text));
-        return new QaContext(text, visibleIds, frames, rows, previousIds, currentIds, stats);
+                currentIds.size(), previousIds.size(), route, estimatedTokens);
+        var budget = ContextBudget.defaults();
+        var estimatedPromptTokens = TokenEstimator.estimatePrompt(text);
+        var manifest = new ContextManifest(text.length(), estimatedTokens, estimatedPromptTokens,
+                budget.maxInputTokens(), budget.utilization(estimatedPromptTokens), ContextManifest.CompressionLevel.NONE,
+                outline.length(), history.length(), summary.length(), previousIds.size(), currentIds.size());
+        return new QaContext(text, visibleIds, frames, rows, previousIds, currentIds, stats, manifest);
     }
 
     private static String section(String heading, String content) {

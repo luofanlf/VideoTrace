@@ -1,0 +1,12 @@
+{
+  "formula": "estimatedPromptTokens = 260 + 0.72 * estimatedContextTokens",
+  "samples": 57,
+  "meanAbsError": 0.0099,
+  "medianAbsError": 0.0077,
+  "maxAbsError": 0.034,
+  "estimatedPromptAvg": 1584.8,
+  "actualPromptAvg": 1579.3,
+  "budget": 16000,
+  "utilizationAvg": 0.099,
+  "utilizationP95": 0.1099
+}

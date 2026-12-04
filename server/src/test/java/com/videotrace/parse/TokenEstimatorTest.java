@@ -22,4 +22,10 @@ class TokenEstimatorTest {
         assertTrue(longText > shortText);
         assertTrue(TokenEstimator.estimate("📷") > 0);
     }
+
+    @Test void promptEstimateAddsOverheadAndUsesTheD0Calibration() {
+        assertEquals(TokenEstimator.PROMPT_OVERHEAD_TOKENS + 1,
+                TokenEstimator.estimatePrompt("abcd"));
+        assertTrue(TokenEstimator.estimatePrompt("abcd") > TokenEstimator.estimate("abcd"));
+    }
 }

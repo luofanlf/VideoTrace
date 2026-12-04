@@ -53,7 +53,8 @@ class QaService {
                  boolean dense, boolean bm25, boolean timeFallback, long embeddingMs,
                  int framesFetched, int providerCalls, long elapsedMs, int contextChars, int outlineChars, int evidenceRows,
                  int historyChars, int summaryChars, int previousRows, List<Integer> previousLines, List<Integer> currentLines,
-                 Integer promptTokens, Integer completionTokens, List<Integer> citableLines, Integer contextTokens) {
+                 Integer promptTokens, Integer completionTokens, List<Integer> citableLines, Integer contextTokens,
+                 ContextManifest contextManifest) {
         Trace(String route, List<Integer> chapters, List<Integer> lines, boolean outlineMiss, Double explicitTime,
               boolean dense, boolean bm25, boolean timeFallback, long embeddingMs, int framesFetched, int providerCalls,
               long elapsedMs, int contextChars, int outlineChars, int evidenceRows, int historyChars, int summaryChars,
@@ -62,7 +63,7 @@ class QaService {
             this(route, chapters, lines, outlineMiss, explicitTime, dense, bm25, timeFallback, embeddingMs,
                     framesFetched, providerCalls, elapsedMs, contextChars, outlineChars, evidenceRows, historyChars,
                     summaryChars, previousRows, previousLines, currentLines, promptTokens, completionTokens,
-                    citableLines, null);
+                    citableLines, null, null);
         }
     }
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -232,7 +233,7 @@ class QaService {
                 context.previousLines(), context.currentLines(), totalTokens(calls, replies, DeepSeekCalls.Reply::promptTokens),
                 totalTokens(calls, replies, DeepSeekCalls.Reply::completionTokens),
                 context.visibleSeqs().stream().filter(draft.citableLines()::contains).toList(),
-                context.stats().estimatedTokens()) : null;
+                context.stats().estimatedTokens(), context.manifest()) : null;
         return new Answer(draft.answer(), List.copyOf(refs), trace);
     }
 

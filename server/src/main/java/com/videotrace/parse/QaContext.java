@@ -5,7 +5,7 @@ import java.util.Set;
 
 record QaContext(String text, List<Integer> visibleSeqs, Set<Integer> frameSeqs,
                  List<TimelineEntry> evidenceRows, List<Integer> previousLines, List<Integer> currentLines,
-                 ContextStats stats) {
+                 ContextStats stats, ContextManifest manifest) {
     QaContext {
         visibleSeqs = List.copyOf(visibleSeqs);
         frameSeqs = Set.copyOf(frameSeqs);

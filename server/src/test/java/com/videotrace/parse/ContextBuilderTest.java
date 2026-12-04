@@ -57,6 +57,9 @@ class ContextBuilderTest {
         assertEquals(RetrievalRoute.CHAPTERS, context.stats().route());
         assertEquals(TokenEstimator.estimate(context.text()), context.stats().estimatedTokens());
         assertTrue(context.stats().estimatedTokens() > 0);
+        assertEquals(TokenEstimator.estimatePrompt(context.text()), context.manifest().estimatedPromptTokens());
+        assertEquals(ContextBudget.DEFAULT_MAX_INPUT_TOKENS, context.manifest().maxInputTokens());
+        assertEquals(ContextManifest.CompressionLevel.NONE, context.manifest().level());
     }
 
     @Test void crossChapterUsesOverlappingEvidenceEvenWhenGlobalRetrievalReturnedNoChapterIds() {
@@ -187,6 +190,9 @@ class ContextBuilderTest {
                 List.of(speech(3, 6)), List.of(), null), chapters, "30 轮后问什么？", true, memory);
         assertEquals(TokenEstimator.estimate(context.text()), context.stats().estimatedTokens());
         assertTrue(context.stats().estimatedTokens() > 0);
+        assertEquals(TokenEstimator.estimatePrompt(context.text()), context.manifest().estimatedPromptTokens());
+        assertEquals(ContextBudget.DEFAULT_MAX_INPUT_TOKENS, context.manifest().maxInputTokens());
+        assertEquals(ContextManifest.CompressionLevel.NONE, context.manifest().level());
         assertTrue(context.stats().chars() <= 8000);
         assertTrue(context.text().contains("第56轮"));
         assertFalse(context.text().contains("第0轮"));

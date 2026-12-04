@@ -7,7 +7,15 @@ package com.videotrace.parse;
  * against provider {@code usage.prompt_tokens} before a token budget is enforced.
  */
 final class TokenEstimator {
+    // D0 calibration on 57 single-call, frame-free prompts from task 155. It is rechecked in D5.
+    static final int PROMPT_OVERHEAD_TOKENS = 260;
+    static final double PROMPT_SCALE = 0.72;
+
     private TokenEstimator() {}
+
+    static int estimatePrompt(String text) {
+        return (int) Math.round(PROMPT_OVERHEAD_TOKENS + PROMPT_SCALE * estimate(text));
+    }
 
     static int estimate(String text) {
         if (text == null || text.isEmpty()) return 0;
