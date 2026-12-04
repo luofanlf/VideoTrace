@@ -12,4 +12,9 @@ record ContextManifest(int chars, int estimatedContextTokens, int estimatedPromp
         if (utilization < 0 || level == null)
             throw new IllegalArgumentException("上下文利用率或压缩级别无效");
     }
+
+    ContextManifest withLevel(CompressionLevel next) {
+        return new ContextManifest(chars, estimatedContextTokens, estimatedPromptTokens, maxInputTokens,
+                utilization, next, outlineChars, historyChars, summaryChars, previousRows, currentRows);
+    }
 }

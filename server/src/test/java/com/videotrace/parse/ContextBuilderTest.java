@@ -198,6 +198,33 @@ class ContextBuilderTest {
         assertFalse(context.text().contains("第0轮"));
     }
 
+    @Test void l1CompressionShrinksRowTextButKeepsEveryEvidenceSeq() {
+        var rows = IntStream.range(0, 12)
+                .mapToObj(i -> new TimelineEntry(i, i, i + 1, "证".repeat(400), List.of(SPEECH)))
+                .toList();
+        var budget = new ContextBudget(7000);
+        var normal = ContextBuilder.build(task, result(RetrievalRoute.GLOBAL_SUMMARY, rows, List.of(), null),
+                chapters, "长证据问题", true, QaMemory.EMPTY, budget, ContextCompressionPolicy.disabled());
+        var compressed = ContextBuilder.build(task, result(RetrievalRoute.GLOBAL_SUMMARY, rows, List.of(), null),
+                chapters, "长证据问题", true, QaMemory.EMPTY, budget, ContextCompressionPolicy.l1Defaults());
+
+        assertTrue(normal.manifest().utilization() >= 0.50 && normal.manifest().utilization() < 0.70,
+                "test must enter the L1 band: " + normal.manifest().utilization());
+        assertEquals(ContextManifest.CompressionLevel.NONE, normal.manifest().level());
+        assertEquals(ContextManifest.CompressionLevel.L1, compressed.manifest().level());
+        assertTrue(compressed.text().length() < normal.text().length());
+        assertEquals(normal.visibleSeqs(), compressed.visibleSeqs());
+        assertEquals(normal.evidenceRows(), compressed.evidenceRows());
+        assertEquals(12, compressed.evidenceRows().size());
+        for (int seq = 0; seq < 12; seq++) assertTrue(compressed.text().contains("[#" + seq + "]"));
+        assertTrue(compressed.manifest().utilization() < normal.manifest().utilization());
+        var belowBand = ContextBuilder.build(task, result(RetrievalRoute.GLOBAL_SUMMARY, rows, List.of(), null),
+                chapters, "长证据问题", true, QaMemory.EMPTY, ContextBudget.defaults(),
+                ContextCompressionPolicy.l1Defaults());
+        assertEquals(ContextManifest.CompressionLevel.NONE, belowBand.manifest().level());
+        assertEquals(normal.visibleSeqs(), belowBand.visibleSeqs());
+    }
+
     @Test void fullContextDropsSummaryBeforeHistoryAndPreservesEveryEvidenceRow() {
         var longChapters = IntStream.range(0, 20).mapToObj(i -> chapter(i, "标题", "大".repeat(1000))).toList();
         var rows = IntStream.range(0, 18).mapToObj(i -> new TimelineEntry(i, i, i + 1, "证".repeat(600), List.of(SPEECH))).toList();

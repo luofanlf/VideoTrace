@@ -8,6 +8,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import org.springframework.ai.content.Media;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpStatus;
@@ -84,10 +85,19 @@ class QaService {
     private final ObjectMapper json;
     private final boolean debug;
     private final boolean includeOutline;
+    private final ContextCompressionPolicy compressionPolicy;
 
     QaService(RetrievalService retrieval, ChapterStore chapters, ReportChat chat, TaskStore tasks, VideoParser parser,
-              ParseLimits limits, ObjectMapper json, @Value("${videotrace.qa.debug:${VT_QA_DEBUG:false}}") boolean debug,
-              @Value("${videotrace.qa.include-outline:${VT_QA_INCLUDE_OUTLINE:true}}") boolean includeOutline) {
+              ParseLimits limits, ObjectMapper json, boolean debug, boolean includeOutline) {
+        this(retrieval, chapters, chat, tasks, parser, limits, json, debug, includeOutline, false);
+    }
+
+    @Autowired
+    QaService(RetrievalService retrieval, ChapterStore chapters, ReportChat chat, TaskStore tasks, VideoParser parser,
+              ParseLimits limits, ObjectMapper json,
+              @Value("${videotrace.qa.debug:${VT_QA_DEBUG:false}}") boolean debug,
+              @Value("${videotrace.qa.include-outline:${VT_QA_INCLUDE_OUTLINE:true}}") boolean includeOutline,
+              @Value("${videotrace.qa.context.l1-enabled:${VT_QA_CONTEXT_L1:false}}") boolean contextL1) {
         this.retrieval = retrieval;
         this.chapters = chapters;
         this.chat = chat;
@@ -97,6 +107,7 @@ class QaService {
         this.json = json;
         this.debug = debug;
         this.includeOutline = includeOutline;
+        this.compressionPolicy = contextL1 ? ContextCompressionPolicy.l1Defaults() : ContextCompressionPolicy.disabled();
     }
 
     Answer explainNotice(QaNotice notice) {
@@ -149,7 +160,8 @@ class QaService {
         long start = decision == null ? System.nanoTime() : decision.startedAt();
         var outline = chapters.outline(task.id());
         var result = retrieval.retrieve(task, retrievalQuery, RetrievalService.Mode.HYBRID_ROUTED, () -> outline);
-        var context = ContextBuilder.build(task, result, outline, question, includeOutline, memory);
+        var context = ContextBuilder.build(task, result, outline, question, includeOutline, memory,
+                ContextBudget.defaults(), compressionPolicy);
         if (result.rows().isEmpty() && context.evidenceRows().isEmpty() && result.explicitTime() == null && !result.bm25() && !result.dense())
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "检索暂时不可用，请稍后重试");
         var rows = context.evidenceRows();

@@ -42,6 +42,28 @@ final class ContextBuilder {
 
     static QaContext build(TaskStore.Task task, RetrievalService.Result retrieval, List<VideoChapter> allChapters,
                            String question, boolean includeOutline, QaMemory memory) {
+        return build(task, retrieval, allChapters, question, includeOutline, memory,
+                ContextBudget.defaults(), ContextCompressionPolicy.disabled());
+    }
+
+    static QaContext build(TaskStore.Task task, RetrievalService.Result retrieval, List<VideoChapter> allChapters,
+                           String question, boolean includeOutline, QaMemory memory, ContextBudget budget,
+                           ContextCompressionPolicy policy) {
+        var normal = buildInternal(task, retrieval, allChapters, question, includeOutline, memory, budget, MAX_ROW);
+        if (!policy.enabled() || normal.manifest().utilization() < policy.l1Threshold()
+                || normal.manifest().utilization() >= policy.l2Threshold()) return normal;
+        var compressed = buildInternal(task, retrieval, allChapters, question, includeOutline, memory, budget,
+                policy.l1RowChars());
+        // L1 only shortens text; any loss of visible seqs or evidence rows rolls back to the normal context.
+        if (compressed.manifest().utilization() >= normal.manifest().utilization()
+                || !compressed.visibleSeqs().equals(normal.visibleSeqs())
+                || !compressed.evidenceRows().equals(normal.evidenceRows())) return normal;
+        return compressed.withManifest(compressed.manifest().withLevel(ContextManifest.CompressionLevel.L1));
+    }
+
+    private static QaContext buildInternal(TaskStore.Task task, RetrievalService.Result retrieval,
+                                           List<VideoChapter> allChapters, String question, boolean includeOutline,
+                                           QaMemory memory, ContextBudget budget, int rowChars) {
         var chapters = allChapters.stream().sorted(Comparator.comparingDouble(VideoChapter::startSeconds)).toList();
         var selected = selectChapters(retrieval, chapters);
         var route = retrieval.route();
@@ -69,7 +91,7 @@ final class ContextBuilder {
         String reused = shared.isEmpty() ? "" : "上一轮引用的行也在本轮证据中：" +
                 shared.stream().map(String::valueOf).collect(Collectors.joining("、")) + "。\n";
         String previousSection = section(PREVIOUS, reused + renderRows(previousOnly, MAX_PREVIOUS - reused.length()));
-        String currentSection = CURRENT + renderRows(current, MAX_ROW * MAX_ROWS);
+        String currentSection = CURRENT + renderRows(current, MAX_ROW * MAX_ROWS, rowChars);
 
         // Allocate the remaining characters to recent dialogue before the older summary.
         int remaining = MAX_CONTEXT - video.length() - outlineSection.length() - previousSection.length()
@@ -87,7 +109,6 @@ final class ContextBuilder {
         var estimatedTokens = TokenEstimator.estimate(text);
         var stats = new ContextStats(text.length(), outline.length(), history.length(), summary.length(),
                 currentIds.size(), previousIds.size(), route, estimatedTokens);
-        var budget = ContextBudget.defaults();
         var estimatedPromptTokens = TokenEstimator.estimatePrompt(text);
         var manifest = new ContextManifest(text.length(), estimatedTokens, estimatedPromptTokens,
                 budget.maxInputTokens(), budget.utilization(estimatedPromptTokens), ContextManifest.CompressionLevel.NONE,
@@ -135,6 +156,10 @@ final class ContextBuilder {
     }
 
     private static String renderRows(List<TimelineEntry> rows, int budget) {
+        return renderRows(rows, budget, MAX_ROW);
+    }
+
+    private static String renderRows(List<TimelineEntry> rows, int budget, int rowCharLimit) {
         var out = new StringBuilder();
         for (int i = 0; i < rows.size(); i++) {
             var row = rows.get(i);
@@ -145,7 +170,7 @@ final class ContextBuilder {
             }).collect(Collectors.joining("+"));
             String prefix = "[#" + row.seq() + "] [" + clock(row.startSeconds()) + "," + clock(row.endSeconds()) + ") "
                     + labels + (hasFrame(row) ? "（可回看画面）" : "") + "：";
-            int share = Math.min(MAX_ROW, (budget - out.length()) / (rows.size() - i));
+            int share = Math.min(rowCharLimit, (budget - out.length()) / (rows.size() - i));
             out.append(prefix).append(clip(singleLine(row.text()), share - prefix.length() - 1)).append('\n');
         }
         return out.toString();

@@ -13,4 +13,8 @@ record QaContext(String text, List<Integer> visibleSeqs, Set<Integer> frameSeqs,
         previousLines = List.copyOf(previousLines);
         currentLines = List.copyOf(currentLines);
     }
+
+    QaContext withManifest(ContextManifest next) {
+        return new QaContext(text, visibleSeqs, frameSeqs, evidenceRows, previousLines, currentLines, stats, next);
+    }
 }
