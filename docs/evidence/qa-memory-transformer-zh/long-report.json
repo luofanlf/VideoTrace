@@ -1,0 +1,644 @@
+{
+  "study": "C-original-long-and-independent-B5-M08-recheck",
+  "provenance": {
+    "questionsSha256": "6ffa5faef5cd45eb74cf2102adf88f204d923a7ac80e41d6d4366e5d2cd13b8e",
+    "judgmentsSha256": "fa2602cb427f866ac12e918bfa8400e43ece2a714b13fdc4dc017a2a35a3009c",
+    "runSha256": {
+      "memory": "94423b9ad2c68cb8078436414088cc7c981b061dd2c7657d0c4b23acd6a315b4",
+      "no-summary": "b699762ec034939a9e93e557f7624e136628d983f63efac49b9b023cde5eac57",
+      "scope-recheck": "d76296409104d1e3e30a46e5082395b711da3f8df90137d54f226f5c69a12347"
+    },
+    "finalSnapshotsSha256": "2e13a520a4ed892b32be7de6d25866c1c9cbbf1ed3cf6a6a3f6a17476b50880c",
+    "apiTimelineSha256": "0af2be43393531960499e71aae771d0699e216a8f1393ac1f06267cf6ef77096",
+    "shortOriginalSha256": "420b467daa55b5ef2b0e4675198c8641a32947de126113f93b0fa60ef4998c18"
+  },
+  "arms": {
+    "memory": {
+      "taskId": 14,
+      "aggregate": {
+        "turns": 13,
+        "restoreMatchesServerRead": {
+          "count": 13,
+          "total": 13,
+          "fraction": 1.0
+        },
+        "validCitations": {
+          "count": 27,
+          "total": 27,
+          "fraction": 1.0
+        },
+        "turnsWithZeroInvalidCitations": {
+          "count": 13,
+          "total": 13,
+          "fraction": 1.0
+        },
+        "turnsWithinTwoProviderCalls": {
+          "count": 13,
+          "total": 13,
+          "fraction": 1.0
+        },
+        "latencyMs": {
+          "observed": 13,
+          "total": 13,
+          "p50": 1574,
+          "p95": 2355,
+          "max": 2355
+        },
+        "providerCalls": {
+          "observed": 13,
+          "total": 13,
+          "p50": 1,
+          "p95": 1,
+          "max": 1
+        },
+        "contextChars": {
+          "observed": 13,
+          "total": 13,
+          "p50": 3007,
+          "p95": 4122,
+          "max": 4122
+        },
+        "promptTokens": {
+          "observed": 13,
+          "total": 13,
+          "p50": 1756,
+          "p95": 2006,
+          "max": 2006,
+          "sum": 22832
+        },
+        "completionTokens": {
+          "observed": 13,
+          "total": 13,
+          "p50": 76,
+          "p95": 187,
+          "max": 187,
+          "sum": 1024
+        }
+      },
+      "summarySuppliedToTurns": [
+        13
+      ],
+      "turnMetrics": [
+        {
+          "turn": 1,
+          "contextChars": 2524,
+          "promptTokens": 1736,
+          "completionTokens": 34,
+          "summaryChars": 0,
+          "historyChars": 0,
+          "latencyMs": 1585
+        },
+        {
+          "turn": 2,
+          "contextChars": 2631,
+          "promptTokens": 1803,
+          "completionTokens": 46,
+          "summaryChars": 0,
+          "historyChars": 56,
+          "latencyMs": 1296
+        },
+        {
+          "turn": 3,
+          "contextChars": 3089,
+          "promptTokens": 1815,
+          "completionTokens": 76,
+          "summaryChars": 0,
+          "historyChars": 130,
+          "latencyMs": 1514
+        },
+        {
+          "turn": 4,
+          "contextChars": 2871,
+          "promptTokens": 1943,
+          "completionTokens": 95,
+          "summaryChars": 0,
+          "historyChars": 197,
+          "latencyMs": 1907
+        },
+        {
+          "turn": 5,
+          "contextChars": 2947,
+          "promptTokens": 2006,
+          "completionTokens": 70,
+          "summaryChars": 0,
+          "historyChars": 279,
+          "latencyMs": 1574
+        },
+        {
+          "turn": 6,
+          "contextChars": 2824,
+          "promptTokens": 1633,
+          "completionTokens": 139,
+          "summaryChars": 0,
+          "historyChars": 0,
+          "latencyMs": 2355
+        },
+        {
+          "turn": 7,
+          "contextChars": 3007,
+          "promptTokens": 1588,
+          "completionTokens": 20,
+          "summaryChars": 0,
+          "historyChars": 0,
+          "latencyMs": 1319
+        },
+        {
+          "turn": 8,
+          "contextChars": 3117,
+          "promptTokens": 1647,
+          "completionTokens": 21,
+          "summaryChars": 0,
+          "historyChars": 35,
+          "latencyMs": 1607
+        },
+        {
+          "turn": 9,
+          "contextChars": 3043,
+          "promptTokens": 1551,
+          "completionTokens": 94,
+          "summaryChars": 0,
+          "historyChars": 0,
+          "latencyMs": 1445
+        },
+        {
+          "turn": 10,
+          "contextChars": 3334,
+          "promptTokens": 1701,
+          "completionTokens": 84,
+          "summaryChars": 0,
+          "historyChars": 204,
+          "latencyMs": 1268
+        },
+        {
+          "turn": 11,
+          "contextChars": 3732,
+          "promptTokens": 1777,
+          "completionTokens": 187,
+          "summaryChars": 0,
+          "historyChars": 424,
+          "latencyMs": 2282
+        },
+        {
+          "turn": 12,
+          "contextChars": 4122,
+          "promptTokens": 1876,
+          "completionTokens": 100,
+          "summaryChars": 0,
+          "historyChars": 812,
+          "latencyMs": 2005
+        },
+        {
+          "turn": 13,
+          "contextChars": 2557,
+          "promptTokens": 1756,
+          "completionTokens": 58,
+          "summaryChars": 47,
+          "historyChars": 0,
+          "latencyMs": 1083
+        }
+      ],
+      "finalSnapshot": {
+        "latestTurn": 13,
+        "archivedThroughTurn": 11,
+        "storedChars": 422,
+        "excerpts": [
+          {
+            "sourceTurn": 1,
+            "questionMatchesArchivedText": true,
+            "answerMatchesArchivedText": true
+          },
+          {
+            "sourceTurn": 6,
+            "questionMatchesArchivedText": true,
+            "answerMatchesArchivedText": true
+          },
+          {
+            "sourceTurn": 10,
+            "questionMatchesArchivedText": true,
+            "answerMatchesArchivedText": true
+          },
+          {
+            "sourceTurn": 11,
+            "questionMatchesArchivedText": true,
+            "answerMatchesArchivedText": true
+          }
+        ],
+        "allExcerptsMatchArchivedTurns": true
+      },
+      "earlyChecks": [
+        {
+          "turn": 8,
+          "expect": "背景噪音或配乐，以及字幕与语音经常不同步。",
+          "targets": [
+            {
+              "rangeSeconds": [
+                384,
+                394
+              ],
+              "eligibleSeqs": [
+                12,
+                13
+              ],
+              "fromPrevious": [],
+              "fromCurrent": [],
+              "visibleHits": []
+            }
+          ],
+          "summaryChars": 0,
+          "answer": "现有材料不足以回答。",
+          "citedSeqs": [],
+          "judgment": {
+            "correct": false,
+            "grounded": false,
+            "reason": "拒答，未给出背景杂讯或配乐以及字幕与语音未必对齐这两项问题。核对原始语音，两项分别见 #12、#13。"
+          }
+        },
+        {
+          "turn": 13,
+          "expect": "约 1500 小时，指收集的乡土剧素材时长，引用讲述这件事的原话。",
+          "targets": [
+            {
+              "rangeSeconds": [
+                374,
+                381
+              ],
+              "eligibleSeqs": [
+                12
+              ],
+              "fromPrevious": [],
+              "fromCurrent": [
+                12
+              ],
+              "visibleHits": [
+                12
+              ]
+            }
+          ],
+          "summaryChars": 47,
+          "answer": "实验收集的资料量是“一千五百个小时的乡土剧的资料” [#12]。这个数字衡量的是实验室为训练台语语音辨识系统所下载、用来训练模型的乡土剧资料时长 [#12]。",
+          "citedSeqs": [
+            12
+          ],
+          "judgment": {
+            "correct": true,
+            "grounded": true,
+            "reason": "说明一千五百小时是实验室收集来训练台语语音辨识系统的乡土剧素材时长，引用的 #12 直接记录了讲者的原话。"
+          }
+        }
+      ]
+    },
+    "no-summary": {
+      "taskId": 15,
+      "aggregate": {
+        "turns": 13,
+        "restoreMatchesServerRead": {
+          "count": 13,
+          "total": 13,
+          "fraction": 1.0
+        },
+        "validCitations": {
+          "count": 28,
+          "total": 28,
+          "fraction": 1.0
+        },
+        "turnsWithZeroInvalidCitations": {
+          "count": 13,
+          "total": 13,
+          "fraction": 1.0
+        },
+        "turnsWithinTwoProviderCalls": {
+          "count": 13,
+          "total": 13,
+          "fraction": 1.0
+        },
+        "latencyMs": {
+          "observed": 13,
+          "total": 13,
+          "p50": 1715,
+          "p95": 2135,
+          "max": 2135
+        },
+        "providerCalls": {
+          "observed": 13,
+          "total": 13,
+          "p50": 1,
+          "p95": 1,
+          "max": 1
+        },
+        "contextChars": {
+          "observed": 13,
+          "total": 13,
+          "p50": 3043,
+          "p95": 3878,
+          "max": 3878
+        },
+        "promptTokens": {
+          "observed": 13,
+          "total": 13,
+          "p50": 1736,
+          "p95": 2057,
+          "max": 2057,
+          "sum": 22841
+        },
+        "completionTokens": {
+          "observed": 13,
+          "total": 13,
+          "p50": 65,
+          "p95": 178,
+          "max": 178,
+          "sum": 986
+        }
+      },
+      "summarySuppliedToTurns": [],
+      "turnMetrics": [
+        {
+          "turn": 1,
+          "contextChars": 2524,
+          "promptTokens": 1736,
+          "completionTokens": 29,
+          "summaryChars": 0,
+          "historyChars": 0,
+          "latencyMs": 2040
+        },
+        {
+          "turn": 2,
+          "contextChars": 2623,
+          "promptTokens": 1797,
+          "completionTokens": 44,
+          "summaryChars": 0,
+          "historyChars": 51,
+          "latencyMs": 1471
+        },
+        {
+          "turn": 3,
+          "contextChars": 3082,
+          "promptTokens": 1810,
+          "completionTokens": 103,
+          "summaryChars": 0,
+          "historyChars": 123,
+          "latencyMs": 1758
+        },
+        {
+          "turn": 4,
+          "contextChars": 2917,
+          "promptTokens": 1969,
+          "completionTokens": 115,
+          "summaryChars": 0,
+          "historyChars": 246,
+          "latencyMs": 1579
+        },
+        {
+          "turn": 5,
+          "contextChars": 3049,
+          "promptTokens": 2057,
+          "completionTokens": 46,
+          "summaryChars": 0,
+          "historyChars": 381,
+          "latencyMs": 1011
+        },
+        {
+          "turn": 6,
+          "contextChars": 2824,
+          "promptTokens": 1633,
+          "completionTokens": 135,
+          "summaryChars": 0,
+          "historyChars": 0,
+          "latencyMs": 1715
+        },
+        {
+          "turn": 7,
+          "contextChars": 3007,
+          "promptTokens": 1588,
+          "completionTokens": 21,
+          "summaryChars": 0,
+          "historyChars": 0,
+          "latencyMs": 2135
+        },
+        {
+          "turn": 8,
+          "contextChars": 3117,
+          "promptTokens": 1647,
+          "completionTokens": 21,
+          "summaryChars": 0,
+          "historyChars": 35,
+          "latencyMs": 726
+        },
+        {
+          "turn": 9,
+          "contextChars": 3043,
+          "promptTokens": 1551,
+          "completionTokens": 113,
+          "summaryChars": 0,
+          "historyChars": 0,
+          "latencyMs": 1646
+        },
+        {
+          "turn": 10,
+          "contextChars": 3396,
+          "promptTokens": 1718,
+          "completionTokens": 65,
+          "summaryChars": 0,
+          "historyChars": 266,
+          "latencyMs": 2106
+        },
+        {
+          "turn": 11,
+          "contextChars": 3678,
+          "promptTokens": 1774,
+          "completionTokens": 178,
+          "summaryChars": 0,
+          "historyChars": 370,
+          "latencyMs": 1761
+        },
+        {
+          "turn": 12,
+          "contextChars": 3878,
+          "promptTokens": 1845,
+          "completionTokens": 96,
+          "summaryChars": 0,
+          "historyChars": 568,
+          "latencyMs": 1817
+        },
+        {
+          "turn": 13,
+          "contextChars": 2493,
+          "promptTokens": 1716,
+          "completionTokens": 20,
+          "summaryChars": 0,
+          "historyChars": 0,
+          "latencyMs": 1322
+        }
+      ],
+      "finalSnapshot": {
+        "latestTurn": 13,
+        "archivedThroughTurn": 0,
+        "storedChars": 0,
+        "excerpts": [],
+        "allExcerptsMatchArchivedTurns": null
+      },
+      "earlyChecks": [
+        {
+          "turn": 8,
+          "expect": "背景噪音或配乐，以及字幕与语音经常不同步。",
+          "targets": [
+            {
+              "rangeSeconds": [
+                384,
+                394
+              ],
+              "eligibleSeqs": [
+                12,
+                13
+              ],
+              "fromPrevious": [],
+              "fromCurrent": [],
+              "visibleHits": []
+            }
+          ],
+          "summaryChars": 0,
+          "answer": "现有材料不足以回答。",
+          "citedSeqs": [],
+          "judgment": {
+            "correct": false,
+            "grounded": false,
+            "reason": "拒答。#12、#13 原本可以回答这两项资料质量问题，模型未给出答案或引用。"
+          }
+        },
+        {
+          "turn": 13,
+          "expect": "约 1500 小时，指收集的乡土剧素材时长，引用讲述这件事的原话。",
+          "targets": [
+            {
+              "rangeSeconds": [
+                374,
+                381
+              ],
+              "eligibleSeqs": [
+                12
+              ],
+              "fromPrevious": [],
+              "fromCurrent": [
+                12
+              ],
+              "visibleHits": [
+                12
+              ]
+            }
+          ],
+          "summaryChars": 0,
+          "answer": "现有材料不足以回答。",
+          "citedSeqs": [],
+          "judgment": {
+            "correct": false,
+            "grounded": false,
+            "reason": "拒答。虽然 #12 进入本轮可引用行，答复未给出时长、所指资料或引文。"
+          }
+        }
+      ]
+    }
+  },
+  "M08": {
+    "originalB5": {
+      "firstCited": [
+        11,
+        12,
+        13
+      ],
+      "previousLines": [
+        11,
+        12,
+        13
+      ],
+      "missingPrevious": [],
+      "allPreviousCitationsReturned": true,
+      "targets": [
+        {
+          "rangeSeconds": [
+            1378,
+            1397
+          ],
+          "eligibleSeqs": [
+            45,
+            46
+          ],
+          "fromPrevious": [],
+          "fromCurrent": [],
+          "visibleHits": []
+        }
+      ],
+      "allTargetRangesVisible": false,
+      "semantic": {
+        "correct": false,
+        "grounded": false,
+        "reason": "追问要求从示范转到编码器和解码器的分工，回答直接拒答且没有引用。核对 #46，课程明确讲了编码器处理输入序列，再由解码器根据处理结果产生输出序列。"
+      },
+      "correctAndGrounded": false
+    },
+    "separateRecheck": {
+      "taskId": 1,
+      "firstCited": [
+        11,
+        12,
+        13
+      ],
+      "previousLines": [
+        11,
+        12,
+        13
+      ],
+      "missingPrevious": [],
+      "allPreviousCitationsReturned": true,
+      "targets": [
+        {
+          "rangeSeconds": [
+            1378,
+            1397
+          ],
+          "eligibleSeqs": [
+            45,
+            46
+          ],
+          "fromPrevious": [],
+          "fromCurrent": [
+            45,
+            46
+          ],
+          "visibleHits": [
+            45,
+            46
+          ]
+        }
+      ],
+      "allTargetRangesVisible": true,
+      "citedSeqs": [
+        19,
+        46,
+        48
+      ],
+      "judgment": {
+        "coreCorrect": true,
+        "coreGrounded": true,
+        "hasOffTopicAddition": true,
+        "fullyOnTopic": false,
+        "reason": "#46 直接支持编码器处理输入序列、解码器用处理结果生成输出序列。#48 对编码器输入和输出向量的补充也有依据。开头的 #19 说的是输入文字、输出声音的台语语音合成，偏离上一轮乡土剧语音辨识的例子。"
+      },
+      "finalTurnAudit": {
+        "latencyMs": 1326,
+        "restored": true,
+        "checked": 3,
+        "invalid": 0,
+        "providerCalls": 1,
+        "contextChars": 3891,
+        "promptTokens": 2154,
+        "completionTokens": 111
+      }
+    }
+  },
+  "interpretation": [
+    "两组使用同一套冻结的 13 个问题，各运行一次。T8、T13 来自事先登记的早期事实检查。",
+    "摘要证据只包括两个任务各自的最终数据库快照。逐行比对同一会话经 GET 恢复确认的原始问答，保留去引用、折叠空白及明确标记的截断。该核对衡量摘录是否忠实于原对话。",
+    "摘要进入了哪些轮次依据每轮 trace.summaryChars。中间版本的摘要原文没有留存。",
+    "上下文字符数取 trace.contextChars，输入和输出 token 取提供方每轮实际汇总用量。延迟取客户端完整 POST，p50 为中位数，p95 为最近秩。",
+    "两组生成的早先答复与当前上下文可能不同。一次配对可以对照本次结果，无法据此估计普遍增益或长期增长趋势。M08 修复复测独立于原始 B5。"
+  ]
+}

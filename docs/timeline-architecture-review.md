@@ -3,7 +3,7 @@
 > 评审日期：2026-12-01  
 > 评审对象：`timeline` 单产物 + 大纲派生 + 三步在线检索方案  
 > 结论：方向正确，但当前项目应“旁路新增”，不要按字面重写。v1 同时做 ASR-only timeline，以及 BGE-M3 + Qdrant 向量索引 + Lucene BM25 关键词索引；legacy 报告冻结保留。  
-> 本轮实施范围为 Phase 0–1。普通问题沿用章节路由，显式时间直查时间轴；四组检索对照见 §7.3。
+> 本轮实施范围为 Phase 0–1。普通问题先选章，全片总结和跨章综合直接做全片混合检索，显式时刻优先直查时间轴。四组检索对照见 §7.3。
 
 ## 0. 先给结论
 
@@ -554,9 +554,9 @@ MySQL 保存原始证据、时间轴和大纲，索引可独立重建。
 
 一次查询只算一次 query embedding，然后：
 
-1. **章节路由**：Qdrant 搜 `kind=chapter`，过滤 `task_id/generation`，top 3；再和关键词分数融合，取 top 2 章；
+1. 全片总结与跨章综合直接在全片召回。普通问题先选章，Qdrant 搜 `kind=chapter`，过滤 `task_id/generation`，top 3；再和关键词分数融合，取 top 2 章；
 2. **行召回**：
-   - Qdrant 搜 `kind=timeline`，过滤 `task_id/generation/chapter_index in (top chapters)`，top 12；
+   - Qdrant 搜 `kind=timeline`，过滤 `task_id/generation`，选章时追加章号条件，top 12；
    - Lucene BM25 在同样的章节范围内搜 top 12；
    - 用 RRF 融合两路排名，取 top 8；
 3. **邻居扩展**：对 top 8 取 `seq-1/seq+1`，去重、按时间排序，最终最多 12 条；
@@ -654,12 +654,12 @@ timeline 任务也会失败：ASR 重试耗尽、大纲 JSON 连续无效、发�
 
 ### 4.1 Step 1：定位
 
-输入：`taskId`、`question`。输出：1~2 个候选章节、一次 query embedding，或“大纲未命中”。
+根据问题与已发布大纲确定检索范围。普通问题最多选两章，整片概括或跨章综合使用全片范围。
 
 顺序：
 
-1. **显式时间直查**。例如 `第 47 分钟` 和 `47:00` 指向 2820 秒。按原始半开区间取覆盖行，命中后再补邻居；空洞或越界返回材料不足。此分支跳过章节路由、查询 embedding 和关键词搜索。以下步骤用于普通问题。
-2. **算一次 query embedding**：同一次向量在 step 1 和 step 2 复用，不要算两遍。
+1. **显式时间直查**。例如 `第 47 分钟` 和 `47:00` 指向 2820 秒。按原始半开区间直取覆盖行，空洞或越界返回材料不足。此分支跳过章节路由、查询 embedding 和关键词搜索。
+2. 识别整片概括、跨章或前后呼应、多个案例的综合比较。如果比较的主题明确命中多个大纲标题或关键词且没有一章包含全部命中词，也走全片。限定单章的概括、普通事实问题沿用选章。两条路径都只需计算一次查询向量，全片路径跳过章节排名，直接进入行召回。
 3. **章节向量路由**：Qdrant 搜 `kind=chapter`，过滤 `task_id/generation`，取 top 3。查询只带问题，不带时间。
 4. **确定性评分**（Java，10~20 章，开销可忽略）：
    - 标题精确等于问题：+5；
@@ -676,7 +676,7 @@ Qdrant 不可用时，第 3 步跳过，只用确定性评分；不要因为向�
 
 ### 4.2 Step 2：检索
 
-在候选章范围内同时跑两路召回，再用 RRF 融合：
+在选定范围内同时运行两路召回，再用 RRF 融合。主动全片的 trace 标记为 `GLOBAL_SUMMARY` 或 `CROSS_CHAPTER`，选中章节为 `CHAPTERS`，选章未命中回全片为 `GLOBAL_FALLBACK`。
 
 ```text
 dense:   Qdrant kind=timeline，filter task/generation/chapter_index in topChapters，top 12
@@ -845,7 +845,7 @@ Content-Type: application/json
 ```text
 question
   → 显式时刻取覆盖行；普通问题计算一次 query embedding（可缓存）
-  → Qdrant chapter search（top 3）
+  → 全片总结、跨章综合使用全片；普通问题按章节向量和词面信号选至多两章，未命中回全片
   → Qdrant timeline search + Lucene BM25（各 top 12）
   → RRF → top 8 → 邻居扩展 → 12 行
   → LLM 作答（1~2 次）
@@ -1090,7 +1090,7 @@ java -jar server/target/videotrace.jar \
 | `BM25_ONLY` | 全片 | Lucene BM25 |
 | `DENSE_ONLY` | 全片 | Qdrant dense |
 | `HYBRID_GLOBAL` | 全片 | 两路 RRF |
-| `HYBRID_ROUTED` | 线上章节路由，未命中可回全片 | 两路 RRF |
+| `HYBRID_ROUTED` | 线上自适应范围：总结或跨章用全片，普通问题先选章，未命中回全片 | 两路 RRF |
 
 前三组衡量向量和关键词的互补，后两组衡量章节路由的影响。生产默认使用第四组。显式时间题独立验证目标落在引用区间、向量查询次数为零。跨章题对每处必需证据分别打标；无答案题独立统计。每组在扩邻居前保留相关性顺序，用前十条算 recall@5、recall@10、MRR@10，再用送入模型的材料算证据覆盖。向量故障或服务替身应清楚标明，真实模型的语义质量留给真实语料测量。答案正确率和引用能否支撑原话另做人工核对。
 
@@ -1126,6 +1126,8 @@ python3 scripts/eval-timeline.py --base-url http://127.0.0.1:29090 \
 | 5 | 检索栈选型 | **Qdrant + BGE-M3 + Lucene BM25；v1 不上 ES/Cross-Encoder** | 决定向量容器/embedding 与 Lucene 依赖；BM25 用嵌入式 Lucene，不上集群 |
 
 先交付 Phase 0–1 并记录验收结果。Phase 2 根据真实视频评测决定投入顺序。
+
+多轮会话、记忆和上下文组装的下一步见[Agent 记忆与多轮问答实施计划](agent-memory-plan.md)。
 
 ## 10. Codex 执行规则
 
@@ -1222,7 +1224,7 @@ python3 scripts/eval-timeline.py --base-url http://127.0.0.1:29090 \
 4. **两阶段检索**：先章节向量路由，把候选从两小时缩到十几分钟；再在候选章节里做 dense + BM25 召回，RRF 融合，取 8 条并扩展邻居。
 5. **生成**：只把选中的几行和章节摘要交给模型，要求引用 `seq`；缺视觉细节才取最多 2 张原图。
 6. **工程**：索引是派生数据，有 `PENDING/READY/FAILED`；失败可重建，Qdrant 挂了降级 Lucene BM25；embedding 有缓存和令牌桶。
-7. **评测**：同一组标注，比较全片 BM25、全片向量、全片混合、章节路由后混合；分别记录检索排名、送入模型的证据覆盖和引用质量。
+7. **评测**：同一组标注，比较全片 BM25、全片向量、全片混合以及按问题范围路由的混合检索；分别记录检索排名、送入模型的证据覆盖和引用质量。
 
 如果面试官追问“为什么不用 Milvus”：当前单条视频几百个 chunk、单机单用户，Qdrant 的 payload filter 和单容器部署更合适；Milvus 的分布式能力在这里用不上。如果团队已有 Milvus，`QdrantIndex` 换成 Milvus 实现即可，检索层接口不变。
 

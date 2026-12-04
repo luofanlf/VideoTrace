@@ -22,7 +22,10 @@ async function readTask(url, method, signal) {
     if (response.status === 429) {
       throw new Error('新任务提交过于频繁，请稍后重新查询并提交。')
     }
-    throw new Error(body?.message || '无法获取解析任务（HTTP ' + response.status + '）。')
+    const error = new Error(body?.message || (response.status === 410 ? '原片和解析结果已到期，请补传原片。'
+      : '无法获取解析任务（HTTP ' + response.status + '）。'))
+    error.status = response.status
+    throw error
   }
   const task = await response.json()
   signal.throwIfAborted()
@@ -124,20 +127,95 @@ export function evidenceAt(events, { evidenceId, startSeconds, endSeconds }) {
     ?? events.find(item => item.time >= startSeconds && item.time <= endSeconds)
 }
 
-export async function askTask(taskId, question, signal) {
+function validId(value) {
+  return Number.isSafeInteger(value) && value > 0
+}
+
+function validCitations(value) {
+  return Array.isArray(value) && value.every(citation =>
+    Number.isSafeInteger(citation?.seq) && Number.isFinite(citation.startSeconds) &&
+    Number.isFinite(citation.endSeconds) && citation.endSeconds >= citation.startSeconds &&
+    (citation.frameUrl == null || typeof citation.frameUrl === 'string'))
+}
+
+function validSession(session) {
+  return validId(session?.conversationId) && typeof session.title === 'string' &&
+    typeof session.updatedAt === 'string'
+}
+
+export async function readSessions(taskId, signal) {
+  const response = await fetch('/api/parse-tasks/' + taskId + '/conversations', {
+    method: 'GET', cache: 'no-store', signal,
+  })
+  signal.throwIfAborted()
+  if (response.status === 404) return null
+  if (!response.ok) throw new Error('会话列表读取失败（HTTP ' + response.status + '）。')
+  const sessions = await response.json()
+  signal.throwIfAborted()
+  if (!Array.isArray(sessions) || !sessions.every(validSession)) throw new Error('会话列表格式无效。')
+  return sessions
+}
+
+export async function createSession(taskId, signal) {
+  const response = await fetch('/api/parse-tasks/' + taskId + '/conversations', {
+    method: 'POST', cache: 'no-store', signal,
+  })
+  if (!response.ok) throw new Error('新对话创建失败（HTTP ' + response.status + '）。')
+  const session = await response.json()
+  signal.throwIfAborted()
+  if (!validSession(session)) throw new Error('会话格式无效，请重新读取问答记录。')
+  return session
+}
+
+export async function readConversation(taskId, signal, conversationId = null) {
+  const path = conversationId == null ? '/conversation' : '/conversations/' + conversationId
+  const response = await fetch('/api/parse-tasks/' + taskId + path, {
+    method: 'GET', cache: 'no-store', signal,
+  })
+  signal.throwIfAborted()
+  // Older servers have no conversation endpoint. The original /ask still works.
+  if (conversationId == null && (response.status === 204 || response.status === 404)) return null
+  if (!response.ok) {
+    const error = new Error('问答记录读取失败（HTTP ' + response.status + '）。')
+    error.status = response.status
+    throw error
+  }
+  const result = await response.json()
+  signal.throwIfAborted()
+  if (!validId(result?.conversationId) || (conversationId != null && result.conversationId !== conversationId) ||
+      !Array.isArray(result.messages) ||
+      !result.messages.every(message => message && validId(message.id) && validId(message.turnNo) &&
+        ['USER', 'ASSISTANT'].includes(message.role) && typeof message.content === 'string' &&
+        (message.citations == null || validCitations(message.citations)))) {
+    throw new Error('问答记录格式无效。')
+  }
+  return result
+}
+
+export async function askTask(taskId, question, signal, conversationId = null) {
+  const body = { question: question.trim() }
+  if (conversationId != null) body.conversationId = conversationId
   const response = await fetch('/api/parse-tasks/' + taskId + '/ask', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question: question.trim() }), signal,
+    body: JSON.stringify(body), signal,
   })
   if (!response.ok) {
     const body = await response.json().catch(() => ({}))
     const fallback = { 409: '任务尚未就绪。', 429: '提问过于频繁，请稍后重试。', 503: '问答模型暂不可用。' }
-    throw new Error(body.message || fallback[response.status] || '提问失败，请重试。')
+    const error = new Error(body.message || fallback[response.status] || '提问失败，请重试。')
+    error.status = response.status
+    throw error
   }
   const result = await response.json()
   signal.throwIfAborted()
-  if (typeof result.answer !== 'string' || !Array.isArray(result.citations)) {
+  if (typeof result?.answer !== 'string' || !validCitations(result.citations) ||
+      (result.conversationId != null && !validId(result.conversationId))) {
     throw new Error('回答格式无效，请重新提问。')
+  }
+  if (conversationId != null && result.conversationId != null && result.conversationId !== conversationId) {
+    const error = new Error('会话已变更，请检查记录后重新提问。')
+    error.status = 409
+    throw error
   }
   return result
 }

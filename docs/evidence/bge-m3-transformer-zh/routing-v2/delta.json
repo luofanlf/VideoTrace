@@ -1,0 +1,1272 @@
+{
+ "counts": {
+  "ranked": 16,
+  "explicit_time": 2,
+  "unanswerable": 2,
+  "pairedRanked": 16,
+  "incomplete": 0
+ },
+ "fixedModeDifferences": {
+  "BM25_ONLY": [],
+  "DENSE_ONLY": [],
+  "HYBRID_GLOBAL": []
+ },
+ "pairedMeans": [
+  {
+   "BM25_ONLY": {
+    "mrr@10": 0.6770833333333334,
+    "recall@5": 0.75,
+    "recall@10": 0.78125,
+    "evidenceCoverage": 0.8854166666666666,
+    "allEvidenceCovered": 0.8125
+   },
+   "DENSE_ONLY": {
+    "mrr@10": 0.84375,
+    "recall@5": 0.90625,
+    "recall@10": 0.9375,
+    "evidenceCoverage": 0.9791666666666666,
+    "allEvidenceCovered": 0.9375
+   },
+   "HYBRID_GLOBAL": {
+    "mrr@10": 0.7976190476190477,
+    "recall@5": 0.7291666666666666,
+    "recall@10": 1,
+    "evidenceCoverage": 1,
+    "allEvidenceCovered": 1
+   },
+   "HYBRID_ROUTED": {
+    "mrr@10": 0.7948660714285715,
+    "recall@5": 0.7916666666666666,
+    "recall@10": 0.9791666666666666,
+    "evidenceCoverage": 0.9791666666666666,
+    "allEvidenceCovered": 0.9375
+   }
+  },
+  {
+   "BM25_ONLY": {
+    "mrr@10": 0.6770833333333334,
+    "recall@5": 0.75,
+    "recall@10": 0.78125,
+    "evidenceCoverage": 0.8854166666666666,
+    "allEvidenceCovered": 0.8125
+   },
+   "DENSE_ONLY": {
+    "mrr@10": 0.84375,
+    "recall@5": 0.90625,
+    "recall@10": 0.9375,
+    "evidenceCoverage": 0.9791666666666666,
+    "allEvidenceCovered": 0.9375
+   },
+   "HYBRID_GLOBAL": {
+    "mrr@10": 0.7976190476190477,
+    "recall@5": 0.7291666666666666,
+    "recall@10": 1,
+    "evidenceCoverage": 1,
+    "allEvidenceCovered": 1
+   },
+   "HYBRID_ROUTED": {
+    "mrr@10": 0.7948660714285715,
+    "recall@5": 0.7916666666666666,
+    "recall@10": 1,
+    "evidenceCoverage": 1,
+    "allEvidenceCovered": 1
+   }
+  }
+ ],
+ "explicitTimePassed": [
+  2,
+  2
+ ],
+ "unanswerableWithContext": [
+  {
+   "BM25_ONLY": 2,
+   "DENSE_ONLY": 2,
+   "HYBRID_GLOBAL": 2,
+   "HYBRID_ROUTED": 2
+  },
+  {
+   "BM25_ONLY": 2,
+   "DENSE_ONLY": 2,
+   "HYBRID_GLOBAL": 2,
+   "HYBRID_ROUTED": 2
+  }
+ ],
+ "questions": [
+  {
+   "id": "Q01",
+   "category": "ranked",
+   "route": [
+    "选章 1、2",
+    "选章 1、2"
+   ],
+   "newRouteCode": "CHAPTERS",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      133,
+      149
+     ],
+     "before": {
+      "firstRank": 8,
+      "covered": true,
+      "contextSeq": [
+       4
+      ]
+     },
+     "after": {
+      "firstRank": 8,
+      "covered": true,
+      "contextSeq": [
+       4
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 0.125,
+     "recall@5": 0,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 0.125,
+     "recall@5": 0,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q02",
+   "category": "ranked",
+   "route": [
+    "选章 1、2",
+    "选章 1、2"
+   ],
+   "newRouteCode": "CHAPTERS",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      243,
+      264
+     ],
+     "before": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       8
+      ]
+     },
+     "after": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       8
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q03",
+   "category": "ranked",
+   "route": [
+    "选章未命中回全片",
+    "选章未命中回全片"
+   ],
+   "newRouteCode": "GLOBAL_FALLBACK",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      374,
+      381
+     ],
+     "before": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       12
+      ]
+     },
+     "after": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       12
+      ]
+     }
+    },
+    {
+     "rangeSeconds": [
+      384,
+      394
+     ],
+     "before": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       12,
+       13
+      ]
+     },
+     "after": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       12,
+       13
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q04",
+   "category": "ranked",
+   "route": [
+    "选章 1",
+    "选章 1"
+   ],
+   "newRouteCode": "CHAPTERS",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      521,
+      538
+     ],
+     "before": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       17
+      ]
+     },
+     "after": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       17
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q05",
+   "category": "ranked",
+   "route": [
+    "选章 2、1",
+    "选章 2、1"
+   ],
+   "newRouteCode": "CHAPTERS",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      812,
+      824
+     ],
+     "before": {
+      "firstRank": 4,
+      "covered": true,
+      "contextSeq": [
+       27
+      ]
+     },
+     "after": {
+      "firstRank": 4,
+      "covered": true,
+      "contextSeq": [
+       27
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 0.25,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 0.25,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q06",
+   "category": "ranked",
+   "route": [
+    "选章 2、1",
+    "选章 2、1"
+   ],
+   "newRouteCode": "CHAPTERS",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      956,
+      974
+     ],
+     "before": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       31,
+       32
+      ]
+     },
+     "after": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       31,
+       32
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q07",
+   "category": "ranked",
+   "route": [
+    "选章 2、1",
+    "选章 2、1"
+   ],
+   "newRouteCode": "CHAPTERS",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      1050,
+      1074
+     ],
+     "before": {
+      "firstRank": 7,
+      "covered": true,
+      "contextSeq": [
+       35
+      ]
+     },
+     "after": {
+      "firstRank": 7,
+      "covered": true,
+      "contextSeq": [
+       35
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 0.14285714285714285,
+     "recall@5": 0,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 0.14285714285714285,
+     "recall@5": 0,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q08",
+   "category": "ranked",
+   "route": [
+    "选章 2、1",
+    "选章 2、1"
+   ],
+   "newRouteCode": "CHAPTERS",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      1283,
+      1295
+     ],
+     "before": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       42,
+       43
+      ]
+     },
+     "after": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       42,
+       43
+      ]
+     }
+    },
+    {
+     "rangeSeconds": [
+      1307,
+      1318
+     ],
+     "before": {
+      "firstRank": 2,
+      "covered": true,
+      "contextSeq": [
+       43
+      ]
+     },
+     "after": {
+      "firstRank": 2,
+      "covered": true,
+      "contextSeq": [
+       43
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q09",
+   "category": "ranked",
+   "route": [
+    "选章 2、1",
+    "选章 2、1"
+   ],
+   "newRouteCode": "CHAPTERS",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      1184,
+      1193
+     ],
+     "before": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       39
+      ]
+     },
+     "after": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       39
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q10",
+   "category": "ranked",
+   "route": [
+    "选章 3、1",
+    "选章 3、1"
+   ],
+   "newRouteCode": "CHAPTERS",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      1572,
+      1586
+     ],
+     "before": {
+      "firstRank": 5,
+      "covered": true,
+      "contextSeq": [
+       52
+      ]
+     },
+     "after": {
+      "firstRank": 5,
+      "covered": true,
+      "contextSeq": [
+       52
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 0.2,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 0.2,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q11",
+   "category": "ranked",
+   "route": [
+    "选章 3、2",
+    "选章 3、2"
+   ],
+   "newRouteCode": "CHAPTERS",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      1666,
+      1678
+     ],
+     "before": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       55
+      ]
+     },
+     "after": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       55
+      ]
+     }
+    },
+    {
+     "rangeSeconds": [
+      1680,
+      1689
+     ],
+     "before": {
+      "firstRank": 7,
+      "covered": true,
+      "contextSeq": [
+       56
+      ]
+     },
+     "after": {
+      "firstRank": 7,
+      "covered": true,
+      "contextSeq": [
+       56
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 1.0,
+     "recall@5": 0.5,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 1.0,
+     "recall@5": 0.5,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q12",
+   "category": "ranked",
+   "route": [
+    "选章 3、2",
+    "选章 3、2"
+   ],
+   "newRouteCode": "CHAPTERS",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      1773,
+      1788
+     ],
+     "before": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       59
+      ]
+     },
+     "after": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       59
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q13",
+   "category": "ranked",
+   "route": [
+    "选章 1、2",
+    "跨章综合，检索全片"
+   ],
+   "newRouteCode": "CROSS_CHAPTER",
+   "changedFields": [
+    "chapters"
+   ],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      397,
+      412
+     ],
+     "before": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       13
+      ]
+     },
+     "after": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       13
+      ]
+     }
+    },
+    {
+     "rangeSeconds": [
+      600,
+      610
+     ],
+     "before": {
+      "firstRank": 2,
+      "covered": true,
+      "contextSeq": [
+       20
+      ]
+     },
+     "after": {
+      "firstRank": 2,
+      "covered": true,
+      "contextSeq": [
+       20
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q14",
+   "category": "ranked",
+   "route": [
+    "选章 2、3",
+    "跨章综合，检索全片"
+   ],
+   "newRouteCode": "CROSS_CHAPTER",
+   "changedFields": [
+    "ranked",
+    "context",
+    "metrics",
+    "chapters"
+   ],
+   "improvedMetrics": [
+    "recall@10",
+    "evidenceCoverage",
+    "allEvidenceCovered"
+   ],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      332,
+      337
+     ],
+     "before": {
+      "firstRank": null,
+      "covered": false,
+      "contextSeq": []
+     },
+     "after": {
+      "firstRank": 2,
+      "covered": true,
+      "contextSeq": [
+       11
+      ]
+     }
+    },
+    {
+     "rangeSeconds": [
+      1378,
+      1397
+     ],
+     "before": {
+      "firstRank": 5,
+      "covered": true,
+      "contextSeq": [
+       45,
+       46
+      ]
+     },
+     "after": {
+      "firstRank": 6,
+      "covered": true,
+      "contextSeq": [
+       45,
+       46
+      ]
+     }
+    },
+    {
+     "rangeSeconds": [
+      1802,
+      1816
+     ],
+     "before": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       60
+      ]
+     },
+     "after": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       60
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 1.0,
+     "recall@5": 0.6666666666666666,
+     "recall@10": 0.6666666666666666,
+     "evidenceCoverage": 0.6666666666666666,
+     "allEvidenceCovered": false
+    },
+    {
+     "mrr@10": 1.0,
+     "recall@5": 0.6666666666666666,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q15",
+   "category": "ranked",
+   "route": [
+    "选章 3、2",
+    "选章 3、2"
+   ],
+   "newRouteCode": "CHAPTERS",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      1890,
+      1915
+     ],
+     "before": {
+      "firstRank": 7,
+      "covered": true,
+      "contextSeq": [
+       63
+      ]
+     },
+     "after": {
+      "firstRank": 7,
+      "covered": true,
+      "contextSeq": [
+       63
+      ]
+     }
+    },
+    {
+     "rangeSeconds": [
+      1950,
+      1958
+     ],
+     "before": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       65
+      ]
+     },
+     "after": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       65
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 1.0,
+     "recall@5": 0.5,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 1.0,
+     "recall@5": 0.5,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q16",
+   "category": "ranked",
+   "route": [
+    "选章 1、2",
+    "选章 1、2"
+   ],
+   "newRouteCode": "CHAPTERS",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      136,
+      142
+     ],
+     "before": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       4
+      ]
+     },
+     "after": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       4
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q17",
+   "category": "explicit_time",
+   "route": [
+    "时间直查",
+    "时间直查"
+   ],
+   "newRouteCode": "EXPLICIT_TIME",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      1701,
+      1707
+     ],
+     "before": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       56
+      ]
+     },
+     "after": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       56
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    1,
+    1
+   ]
+  },
+  {
+   "id": "Q18",
+   "category": "explicit_time",
+   "route": [
+    "时间直查",
+    "时间直查"
+   ],
+   "newRouteCode": "EXPLICIT_TIME",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [
+    {
+     "rangeSeconds": [
+      892,
+      900
+     ],
+     "before": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       29
+      ]
+     },
+     "after": {
+      "firstRank": 1,
+      "covered": true,
+      "contextSeq": [
+       29
+      ]
+     }
+    }
+   ],
+   "metrics": [
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    },
+    {
+     "mrr@10": 1.0,
+     "recall@5": 1,
+     "recall@10": 1,
+     "evidenceCoverage": 1,
+     "allEvidenceCovered": true
+    }
+   ],
+   "contextRows": [
+    1,
+    1
+   ]
+  },
+  {
+   "id": "Q19",
+   "category": "unanswerable",
+   "route": [
+    "选章 1",
+    "选章 1"
+   ],
+   "newRouteCode": "CHAPTERS",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [],
+   "metrics": [
+    null,
+    null
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "Q20",
+   "category": "unanswerable",
+   "route": [
+    "选章 1、2",
+    "选章 1、2"
+   ],
+   "newRouteCode": "CHAPTERS",
+   "changedFields": [],
+   "improvedMetrics": [],
+   "lowerMetrics": [],
+   "evidence": [],
+   "metrics": [
+    null,
+    null
+   ],
+   "contextRows": [
+    12,
+    12
+   ]
+  }
+ ],
+ "sha256": {
+  "gold": "9f4f2a12f5fc436dfbaded7aaa29fd187242bafea0b1e502559ff0394024e77a",
+  "baseline": "a80699c2c056abbfba83b62689b5087598402ce1d0d31554b86f2b5584176ae6",
+  "current": "bb1039159e6bbb25cdf044167fc5c5a5a38a3c686b381d3a5af65a847add1ca7"
+ }
+}

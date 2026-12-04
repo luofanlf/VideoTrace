@@ -1,0 +1,199 @@
+{
+  "meta": {
+    "casesSha256": "8db72614d912cae11f2f6287b668765a14da57ca9a96f1c073017b5888f4a3c6",
+    "tasks": {
+      "M08": 1
+    },
+    "variant": "scope-recheck"
+  },
+  "cases": {
+    "M08": {
+      "id": "M08",
+      "taskId": 1,
+      "variant": "scope-recheck",
+      "turns": [
+        {
+          "question": "讲台语演示时，实验室拿乡土剧语音和字幕怎么训练？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 13,
+            "messageId": 54,
+            "answer": "实验室下载了一千五百个小时的乡土剧资料，用来训练语音辨识系统 [#12]。训练时需要有台语声音讯号与中文文字的对应关系，而 YouTube 上的乡土剧正好是台语语音配中文字幕，可以当作 input 与 output 的配对资料 [#11]。对于乡土剧里的杂讯、音乐等，选择忽略不管 [#12]；对于字幕不一定与声音对上的情况，也同样忽略不管 [#13]。此外没有先辨识成台罗拼音等音标再转中文，而是直接训练一个模型，输入声音讯号，输出直接就是中文文字 [#13]。\n没有可回看的相关画面。",
+            "citations": [
+              {
+                "seq": 11,
+                "startSeconds": 330.0,
+                "endSeconds": 360.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 12,
+                "startSeconds": 360.0,
+                "endSeconds": 390.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 13,
+                "startSeconds": 390.0,
+                "endSeconds": 420.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                0,
+                1
+              ],
+              "lines": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 25,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 3091,
+              "contextChars": 2613,
+              "outlineChars": 160,
+              "evidenceRows": 12,
+              "historyChars": 0,
+              "summaryChars": 0,
+              "previousRows": 0,
+              "previousLines": [],
+              "currentLines": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              "promptTokens": 1746,
+              "completionTokens": 148
+            }
+          },
+          "latencyMs": 3129,
+          "citations": {
+            "checked": 3,
+            "invalid": 0
+          },
+          "restored": true
+        },
+        {
+          "question": "从刚才这个输入输出例子接到后面的模型结构：编码器和解码器各负责什么？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 13,
+            "messageId": 60,
+            "answer": "台语语音合成的示范是“输入文字、输出声音讯号”，是语音辨识的反向任务 [#19]。一般的 seq2seq 模型分成两块：一块是 Encoder，负责处理输入的 sequence，再把处理好的结果交给另一个块 Decoder，由 Decoder 决定要输出什么样的 sequence [#46]。在 seq2seq 的 Encoder 部分，它要做的事情是给一排向量、输出另外一排向量 [#48]。",
+            "citations": [
+              {
+                "seq": 19,
+                "startSeconds": 570.0,
+                "endSeconds": 600.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 46,
+                "startSeconds": 1380.0,
+                "endSeconds": 1410.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 48,
+                "startSeconds": 1440.0,
+                "endSeconds": 1470.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CROSS_CHAPTER",
+              "chapters": [],
+              "lines": [
+                11,
+                12,
+                13,
+                19,
+                30,
+                31,
+                32,
+                45,
+                46,
+                47,
+                48,
+                57,
+                60,
+                61,
+                62
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 4,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1290,
+              "contextChars": 3891,
+              "outlineChars": 236,
+              "evidenceRows": 15,
+              "historyChars": 276,
+              "summaryChars": 0,
+              "previousRows": 3,
+              "previousLines": [
+                11,
+                12,
+                13
+              ],
+              "currentLines": [
+                19,
+                30,
+                31,
+                32,
+                45,
+                46,
+                47,
+                48,
+                57,
+                60,
+                61,
+                62
+              ],
+              "promptTokens": 2154,
+              "completionTokens": 111
+            }
+          },
+          "latencyMs": 1326,
+          "citations": {
+            "checked": 3,
+            "invalid": 0
+          },
+          "restored": true
+        }
+      ],
+      "freshStatus": 204
+    }
+  }
+}

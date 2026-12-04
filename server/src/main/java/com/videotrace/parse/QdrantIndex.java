@@ -3,6 +3,7 @@ package com.videotrace.parse;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
+import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -17,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -124,12 +126,30 @@ class QdrantIndex {
         result(request("POST", "/points/delete?wait=true", Map.of("filter", Map.of("must", filters))));
     }
 
+    void deleteTask(long taskId) throws IOException, InterruptedException {
+        // Every embedding space has its own collection. Remove this task from all spaces in our namespace.
+        JsonNode collections = result(request("GET", settings.qdrant.resolve("collections"), null)).path("collections");
+        if (!collections.isArray()) throw new IOException("向量集合列表无效");
+        var owned = Pattern.compile(Pattern.quote(settings.collectionPrefix) + "_[0-9a-f]{16}");
+        var filter = Map.of("filter", Map.of("must", List.of(match("task_id", taskId))));
+        for (var collection : collections) {
+            String name = collection.path("name").asText();
+            if (!owned.matcher(name).matches()) continue;
+            var target = settings.qdrant.resolve("collections/" + name + "/points/delete?wait=true");
+            var response = request("POST", target, filter);
+            if (response.statusCode() != 404) result(response);
+        }
+    }
+
     private static Map<String,Object> match(String key, Object value) {
         return Map.of("key", key, "match", Map.of("value", value));
     }
 
     private HttpResponse<String> request(String method, String path, Object payload) throws IOException, InterruptedException {
-        var target = settings.qdrant.resolve("collections/" + settings.collection + path);
+        return request(method, settings.qdrant.resolve("collections/" + settings.collection + path), payload);
+    }
+
+    private HttpResponse<String> request(String method, URI target, Object payload) throws IOException, InterruptedException {
         var builder = HttpRequest.newBuilder(target).timeout(Duration.ofSeconds(3)).header("Content-Type", "application/json");
         if (!settings.qdrantKey.isBlank()) builder.header("api-key", settings.qdrantKey);
         var body = payload == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(json.writeValueAsString(payload));

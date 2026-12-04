@@ -1,0 +1,79 @@
+{
+  "mainReportSha256": "06bbe084e58117b6b256c9bea735970fd72c4bdf0e01b4fcfbed3305b851f2de",
+  "probeReportSha256": "19e49afdd7c17c7913def69338b02ca3f98af20ff031ef1258ea6c258abb2f6c",
+  "scopeRule": "Q13、Q14、S01 的配对判定要求加入大纲后至少一题新答出一个有直接引文支撑的预设要点，或由错变对且全部要点有直接支撑。改善题的引用必须全部有效。三题都应保留此前正确的要点和整题正确性。单列每题获支撑的引用数与引用总数。仅数量、分母或比例变化不计改善。",
+  "scopeComparison": {
+    "Q13": {
+      "correctBefore": true,
+      "correctAfter": true,
+      "route": "CROSS_CHAPTER",
+      "addedPoints": [],
+      "lostPoints": [],
+      "supportedAddedPoints": [],
+      "citationsBefore": [
+        2,
+        2
+      ],
+      "citationsAfter": [
+        3,
+        3
+      ],
+      "supportedGain": false,
+      "regression": false
+    },
+    "Q14": {
+      "correctBefore": true,
+      "correctAfter": true,
+      "route": "CROSS_CHAPTER",
+      "addedPoints": [],
+      "lostPoints": [],
+      "supportedAddedPoints": [],
+      "citationsBefore": [
+        6,
+        6
+      ],
+      "citationsAfter": [
+        6,
+        6
+      ],
+      "supportedGain": false,
+      "regression": false
+    },
+    "S01": {
+      "correctBefore": false,
+      "correctAfter": true,
+      "route": "GLOBAL_SUMMARY",
+      "addedPoints": [
+        3
+      ],
+      "lostPoints": [],
+      "supportedAddedPoints": [
+        3
+      ],
+      "citationsBefore": [
+        6,
+        6
+      ],
+      "citationsAfter": [
+        6,
+        6
+      ],
+      "supportedGain": true,
+      "regression": false
+    }
+  },
+  "scopeConclusion": "improved",
+  "gates": {
+    "modelRun": true,
+    "frozenCorpus": true,
+    "frozenQuestions": true,
+    "accuracy": true,
+    "validCitations": true,
+    "semanticSupport": true,
+    "refusals": true,
+    "budget": true,
+    "supplementVerified": true,
+    "pairedScopeImprovement": true
+  },
+  "readyForPhaseB": true
+}

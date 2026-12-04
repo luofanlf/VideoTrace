@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { askTask, readIndexStatus, displayTime, evidenceAt, observeParse, readParseConfig, readReportChapters, resumeParse, timelineEvents } from '../src/parseTask.js'
+import { askTask, readConversation, readIndexStatus, displayTime, evidenceAt, observeParse, readParseConfig, readReportChapters, resumeParse, timelineEvents } from '../src/parseTask.js'
 
 const timeline = {
   durationSeconds: 5, hasAudio: true, transcriptSource: '模拟',
@@ -167,8 +167,44 @@ test('timeline questions propagate admission and availability errors', async t =
   const signal = new AbortController().signal
   const responses = [new Response(null, { status: 409 }), new Response(null, { status: 429 })]
   t.mock.method(globalThis, 'fetch', () => responses.shift())
-  await assert.rejects(askTask(9, '问题', signal), /尚未就绪/)
+  await assert.rejects(askTask(9, '问题', signal), { status: 409, message: '任务尚未就绪。' })
   await assert.rejects(askTask(9, '问题', signal), /提问过于频繁/)
+})
+
+test('conversation lookup distinguishes missing history from service and protocol errors', async t => {
+  const signal = new AbortController().signal
+  const history = { conversationId: 4, messages: [
+    { id: 10, turnNo: 1, role: 'USER', content: 'Q', citations: null },
+    { id: 11, turnNo: 1, role: 'ASSISTANT', content: 'A', citations: [] },
+  ] }
+  const replies = [ok(history), new Response(null, { status: 204 }), new Response(null, { status: 404 }),
+    new Response(null, { status: 503 }), ok({ conversationId: 4, messages: [{}] }),
+    ok({ ...history, messages: [{ ...history.messages[1], citations: [null] }] })]
+  t.mock.method(globalThis, 'fetch', (url, init) => {
+    assert.equal(url, '/api/parse-tasks/9/conversation')
+    assert.equal(init.method, 'GET')
+    assert.equal(init.cache, 'no-store')
+    assert.equal(init.signal, signal)
+    return replies.shift()
+  })
+  assert.deepEqual(await readConversation(9, signal), history)
+  assert.equal(await readConversation(9, signal), null)
+  assert.equal(await readConversation(9, signal), null)
+  await assert.rejects(readConversation(9, signal), /503/)
+  await assert.rejects(readConversation(9, signal), /格式无效/)
+  await assert.rejects(readConversation(9, signal), /格式无效/)
+})
+
+test('follow-up questions bind to the restored conversation', async t => {
+  const signal = new AbortController().signal
+  const answer = { conversationId: 4, messageId: 8, answer: 'A', citations: [] }
+  const replies = [ok(answer), ok({ ...answer, conversationId: 5 })]
+  t.mock.method(globalThis, 'fetch', (url, init) => {
+    assert.deepEqual(JSON.parse(init.body), { question: 'Q', conversationId: 4 })
+    return replies.shift()
+  })
+  assert.deepEqual(await askTask(9, 'Q', signal, 4), answer)
+  await assert.rejects(askTask(9, 'Q', signal, 4), { status: 409 })
 })
 
 test('index rebuild is requested once and status polling is read-only', async t => {

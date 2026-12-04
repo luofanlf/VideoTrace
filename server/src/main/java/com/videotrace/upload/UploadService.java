@@ -61,12 +61,14 @@ class UploadService {
     private final RedissonClient locks;
     private final UploadObjects objects;
     private final MediaMapper media;
+    private final SourceRetention retention;
 
-    UploadService(StringRedisTemplate redis, RedissonClient locks, UploadObjects objects, MediaMapper media) {
+    UploadService(StringRedisTemplate redis, RedissonClient locks, UploadObjects objects, MediaMapper media, SourceRetention retention) {
         this.redis = redis;
         this.locks = locks;
         this.objects = objects;
         this.media = media;
+        this.retention = retention;
     }
 
     UploadStatus check(CheckRequest request) {
@@ -84,7 +86,7 @@ class UploadService {
         RLock lock = locks.getReadWriteLock(stateLock(id)).writeLock();
         lock.lock();
         try {
-            MediaMapper.CompletedMedia completed = findCompleted(id);
+            MediaMapper.CompletedMedia completed = media.findCompleted(id);
             if (completed != null) {
                 if (completed.totalSize() != size) throw problem(HttpStatus.CONFLICT, "文件摘要与已完成记录的大小不匹配");
                 return UploadStatus.completed(completed.id());
@@ -114,7 +116,7 @@ class UploadService {
         try {
             Map<Object, Object> session = redis.opsForHash().entries(metaKey(id));
             if (session.isEmpty()) {
-                if (findCompleted(id) != null) return; // late retry after successful merge
+                if (media.findCompleted(id) != null) return; // late retry after successful merge
                 throw problem(HttpStatus.CONFLICT, "上传会话已过期，请重新检查文件");
             }
             long size = Long.parseLong((String) session.get("size"));
@@ -158,17 +160,20 @@ class UploadService {
         RLock lock = locks.getReadWriteLock(stateLock(id)).writeLock();
         lock.lockInterruptibly();
         try {
-            MediaMapper.CompletedMedia completed = media.findCompleted(id);
-            if (completed != null) return UploadStatus.completed(completed.id());
+            var stored = retention.retireLocked(id);
+            if (stored != null && stored.available()) return UploadStatus.completed(stored.id());
             Map<Object, Object> session = redis.opsForHash().entries(metaKey(id));
             if (session.isEmpty()) throw problem(HttpStatus.CONFLICT, "上传会话已过期，请重新检查文件");
+            long size = Long.parseLong((String) session.get("size"));
+            if (stored != null && stored.totalSize() != size)
+                throw problem(HttpStatus.CONFLICT, "文件摘要与原片记录的大小不匹配");
             int count = Integer.parseInt((String) session.get("count"));
             if (!Long.valueOf(count).equals(redis.opsForSet().size(partsKey(id)))) {
                 throw problem(HttpStatus.CONFLICT, "尚有分片未上传，请继续上传");
             }
             String objectKey;
             try {
-                objectKey = objects.composeAndVerify(id, count);
+                objectKey = objects.composeAndVerify(id, count, stored == null ? null : stored.objectKey());
             } catch (ErrorResponseException error) {
                 if (!"NoSuchKey".equals(error.errorResponse().code())) throw error;
                 redis.delete(partsKey(id));
@@ -181,10 +186,9 @@ class UploadService {
                 objects.cleanupParts(id, count);
                 throw problem(HttpStatus.UNPROCESSABLE_ENTITY, "完整文件 MD5 校验失败，已重置进度，请重新上传");
             }
-            media.recordCompletion(id, (String) session.get("name"), Long.parseLong((String) session.get("size")), objectKey);
+            media.recordCompletion(id, (String) session.get("name"), size, objectKey);
             MediaMapper.CompletedMedia receipt = media.findCompleted(id);
             // MySQL is authoritative. Only remove temporary data after the durable write.
-            cacheReceipt(id, receipt);
             objects.cleanupParts(id, count);
             try {
                 redis.delete(stateKeys(id));
@@ -194,25 +198,6 @@ class UploadService {
             return UploadStatus.completed(receipt.id());
         } finally {
             lock.unlock();
-        }
-    }
-
-    private MediaMapper.CompletedMedia findCompleted(String id) {
-        String cached = redis.opsForValue().get(receiptKey(id));
-        if (cached != null) {
-            String[] fields = cached.split(":", 2);
-            return new MediaMapper.CompletedMedia(Long.parseLong(fields[0]), Long.parseLong(fields[1]));
-        }
-        MediaMapper.CompletedMedia record = media.findCompleted(id);
-        if (record != null) cacheReceipt(id, record);
-        return record;
-    }
-
-    private void cacheReceipt(String id, MediaMapper.CompletedMedia record) {
-        try {
-            redis.opsForValue().set(receiptKey(id), record.id() + ":" + record.totalSize(), Duration.ofDays(1));
-        } catch (RuntimeException e) {
-            log.warn("Completion cache write failed for {}", id, e);
         }
     }
 
@@ -232,7 +217,6 @@ class UploadService {
 
     private static String metaKey(String id) { return "videotrace:upload:{" + id + "}"; }
     private static String partsKey(String id) { return metaKey(id) + ":parts"; }
-    private static String receiptKey(String id) { return metaKey(id) + ":completed"; }
-    private static String stateLock(String id) { return metaKey(id) + ":lock"; }
+    static String stateLock(String id) { return metaKey(id) + ":lock"; }
     private static List<String> stateKeys(String id) { return List.of(metaKey(id), partsKey(id)); }
 }

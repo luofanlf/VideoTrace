@@ -49,11 +49,11 @@ class Provider(legacy.Stub):
                         text = '\n'.join(part['text'] for part in user if part['type'] == 'text')
                         images = [legacy.jpeg_digest(part) for part in user if part['type'] == 'image_url']
                     # The material sent to the model, not the user's question, must carry the cited row.
-                    evidence = text.partition('视频时间轴：')[2]
-                    ids = re.findall(r'\[#(\d+)\]', evidence)
+                    evidence, _, question = text.partition('[本轮证据·可引用]\n')[2].partition('\n[问题]\n')
+                    ids = re.findall(r'^\[#(\d+)\] ', evidence, re.MULTILINE)
                     require(ids, 'QA prompt lacks time-indexed evidence')
                     seq = int(ids[0])
-                    visual = '画面' in text.partition('视频时间轴：')[0]
+                    visual = '画面' in question
                     if visual and not images:
                         result = {'answer':'现有材料不足以回答。','citations':[],'needsFrames':[seq]}
                     else:

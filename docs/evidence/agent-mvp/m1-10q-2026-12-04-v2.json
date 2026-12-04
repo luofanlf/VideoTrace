@@ -1,0 +1,2115 @@
+{
+  "taskId": 155,
+  "baseUrl": "http://127.0.0.1:19090",
+  "generatedAt": "2026-12-04T12:37:11.675905+00:00",
+  "questionIds": [
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q05",
+    "Q06",
+    "Q07",
+    "Q08",
+    "Q09",
+    "Q13",
+    "Q14"
+  ],
+  "records": [
+    {
+      "id": "Q01",
+      "type": "paraphrase",
+      "question": "录音的时长已经知道了，为什么还不能预先规定转出来有几个字？",
+      "referenceAnswer": "声学序列长度不能唯一决定字数，模型要听内容。",
+      "referenceEvidence": [
+        "声学序列长度不能唯一决定字数，模型要听内容。"
+      ],
+      "gtRanges": [
+        [
+          133,
+          149
+        ]
+      ],
+      "conversationId": 132,
+      "agent": {
+        "latencyMs": 3103,
+        "response": {
+          "conversationId": 132,
+          "messageId": 1112,
+          "answer": "因为输入与输出的长度之间没有绝对、固定的对应关系：语音辨识时输入声音讯号长度是大T，但无法据此预先知道输出句子应有多少个字（长度N），同一段声音对应的文字数量并不由声音长度唯一决定。所以做法是让机器自己听这段声音讯号的内容，自行决定应该输出几个文字 [#4][#5]。这也正是作业五这类 seq2seq 问题的特点——input 是一个 sequence、output 也是 sequence，但 output 的长度不由人预先规定，而由机器自己决定 [#2][#3]。",
+          "citations": [
+            {
+              "seq": 2,
+              "startSeconds": 60.0,
+              "endSeconds": 90.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 3,
+              "startSeconds": 90.0,
+              "endSeconds": 120.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 4,
+              "startSeconds": 120.0,
+              "endSeconds": 150.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 5,
+              "startSeconds": 150.0,
+              "endSeconds": 180.0,
+              "frameUrl": null
+            }
+          ],
+          "agent": {
+            "status": "SUCCEEDED",
+            "iterations": 2,
+            "toolCalls": 1,
+            "elapsedMs": 3074,
+            "steps": [
+              {
+                "index": 0,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "这是一个需要解释原因的问题，先按主题检索“录音时长 vs 转出字数”的相关讨论。",
+                "elapsedMs": 1050,
+                "promptTokens": 874,
+                "completionTokens": 55
+              },
+              {
+                "index": 1,
+                "type": "TOOL",
+                "tool": "search",
+                "args": {
+                  "query": "录音时长 字数 不能预先规定 转写 原因",
+                  "topK": 6
+                },
+                "summary": "检索「录音时长 字数 不能预先规定 转写 原因」（全片）命中 12 行（#2、#3、#4、#5、#13、#14、#15、#41）；需要相邻上下文时用 read_range",
+                "elapsedMs": 92
+              },
+              {
+                "index": 2,
+                "type": "OBSERVE",
+                "tool": "",
+                "args": {},
+                "summary": "检索「录音时长 字数 不能预先规定 转写 原因」（全片）命中 12 行（#2、#3、#4、#5、#13、#14、#15、#41）；需要相邻上下文时用 read_range；累计证据 12 行，覆盖 4 段",
+                "elapsedMs": 0
+              },
+              {
+                "index": 3,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "已有证据足以回答：录音（输入声音讯号）长度为大T，但根据T无法确定输出字数N，需机器自己听内容决定输出几个文字 [#2][#3][#4][#5]。无需再调用工具。",
+                "elapsedMs": 1930,
+                "promptTokens": 2253,
+                "completionTokens": 194
+              },
+              {
+                "index": 4,
+                "type": "FINAL",
+                "tool": "",
+                "args": {},
+                "summary": "回答完成",
+                "elapsedMs": 0
+              }
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 4,
+          "inlineMarkers": 4,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      },
+      "oneShot": {
+        "latencyMs": 1647,
+        "response": {
+          "answer": "因为输入声音讯号与输出文字的长度虽有关系却没有绝对关系，机器无法根据输入长度大T预先算出输出字数，只能由机器听过声音内容后自行决定要输出几个字 [#4]。这也是语音辨识属于Sequence-to-sequence模型的原因：输入是声音讯号、输出是对应文字，输出长度由机器自己决定 [#3][#4]。",
+          "citations": [
+            {
+              "seq": 3,
+              "startSeconds": 90.0,
+              "endSeconds": 120.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 4,
+              "startSeconds": 120.0,
+              "endSeconds": 150.0,
+              "frameUrl": null
+            }
+          ],
+          "trace": {
+            "route": "CHAPTERS",
+            "chapters": [
+              0,
+              1
+            ],
+            "lines": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              14,
+              15,
+              16,
+              17,
+              43
+            ],
+            "outlineMiss": false,
+            "explicitTime": null,
+            "dense": true,
+            "bm25": true,
+            "timeFallback": false,
+            "embeddingMs": 3,
+            "framesFetched": 0,
+            "providerCalls": 1,
+            "elapsedMs": 1629,
+            "contextChars": 2686,
+            "outlineChars": 160,
+            "evidenceRows": 12,
+            "historyChars": 0,
+            "summaryChars": 0,
+            "previousRows": 0,
+            "previousLines": [],
+            "currentLines": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              14,
+              15,
+              16,
+              17,
+              43
+            ],
+            "promptTokens": 1663,
+            "completionTokens": 94,
+            "citableLines": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              14,
+              15,
+              16,
+              17,
+              43
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 2,
+          "inlineMarkers": 2,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      }
+    },
+    {
+      "id": "Q02",
+      "type": "fact",
+      "question": "遇到没有书写系统的语言时，先转成该语言的文字再翻译，卡在哪一步？",
+      "referenceAnswer": "缺少可供转写的原语言文字，第一步语音识别就无法按这种方式进行。",
+      "referenceEvidence": [
+        "缺少可供转写的原语言文字，第一步语音识别就无法按这种方式进行。"
+      ],
+      "gtRanges": [
+        [
+          243,
+          264
+        ]
+      ],
+      "conversationId": 133,
+      "agent": {
+        "latencyMs": 5410,
+        "response": {
+          "conversationId": 133,
+          "messageId": 1114,
+          "answer": "卡在「先转成该语言的文字」这一步：世界上七千多种语言中有超过一半根本没有文字，没有文字就没法把语音识别成该语言的文字，也就无法以该语言文字为中介再翻译 [#8]。台语的例子也说明这种思路的困难——台语文字（如「母汤」）并不普及，一般人看不懂，所以研究者干脆放弃音标等中介，直接训练模型从声音讯号输出中文文字 [#9][#13]。",
+          "citations": [
+            {
+              "seq": 8,
+              "startSeconds": 240.0,
+              "endSeconds": 270.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 9,
+              "startSeconds": 270.0,
+              "endSeconds": 300.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 13,
+              "startSeconds": 390.0,
+              "endSeconds": 420.0,
+              "frameUrl": null
+            }
+          ],
+          "agent": {
+            "status": "SUCCEEDED",
+            "iterations": 2,
+            "toolCalls": 1,
+            "elapsedMs": 5391,
+            "steps": [
+              {
+                "index": 0,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "需要先找到关于无书写系统语言翻译流程的讨论，以及卡在哪一步的具体说法。先做一次主题检索。",
+                "elapsedMs": 1295,
+                "promptTokens": 879,
+                "completionTokens": 62
+              },
+              {
+                "index": 1,
+                "type": "TOOL",
+                "tool": "search",
+                "args": {
+                  "query": "没有书写系统的语言 先转成文字 再翻译 卡在哪一步",
+                  "topK": 8
+                },
+                "summary": "检索「没有书写系统的语言 先转成文字 再翻译 卡在哪一步」（全片）命中 12 行（#6、#7、#8、#9、#12、#13、#14、#18）；需要相邻上下文时用 read_range",
+                "elapsedMs": 19
+              },
+              {
+                "index": 2,
+                "type": "OBSERVE",
+                "tool": "",
+                "args": {},
+                "summary": "检索「没有书写系统的语言 先转成文字 再翻译 卡在哪一步」（全片）命中 12 行（#6、#7、#8、#9、#12、#13、#14、#18）；需要相邻上下文时用 read_range；累计证据 12 行，覆盖 4 段",
+                "elapsedMs": 0
+              },
+              {
+                "index": 3,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "计划输出不合规：action 与 final 必须二选一",
+                "elapsedMs": 2027,
+                "promptTokens": 2321,
+                "completionTokens": 176
+              },
+              {
+                "index": 4,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "格式修复成功：证据已足够：#8 指出七千种语言中过半没有文字，没有文字就无法做语音辨识；#13 指出可以不用音标作中介，直接训练声音讯号到中文文字。问题中的“先转成该语言的文字再翻译”卡在第一步：该语言没有文字可作为输出或标签，因此无法做语音辨识这一中介步骤。",
+                "elapsedMs": 2045,
+                "promptTokens": 2534,
+                "completionTokens": 198
+              },
+              {
+                "index": 5,
+                "type": "FINAL",
+                "tool": "",
+                "args": {},
+                "summary": "回答完成",
+                "elapsedMs": 0
+              }
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 3,
+          "inlineMarkers": 3,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      },
+      "oneShot": {
+        "latencyMs": 417,
+        "response": {
+          "answer": "现有材料不足以回答。",
+          "citations": [],
+          "trace": {
+            "route": "CHAPTERS",
+            "chapters": [
+              0,
+              1
+            ],
+            "lines": [
+              5,
+              7,
+              8,
+              9,
+              12,
+              13,
+              18,
+              19,
+              20,
+              21,
+              25,
+              38
+            ],
+            "outlineMiss": false,
+            "explicitTime": null,
+            "dense": true,
+            "bm25": true,
+            "timeFallback": false,
+            "embeddingMs": 1,
+            "framesFetched": 0,
+            "providerCalls": 1,
+            "elapsedMs": 406,
+            "contextChars": 2594,
+            "outlineChars": 160,
+            "evidenceRows": 12,
+            "historyChars": 0,
+            "summaryChars": 0,
+            "previousRows": 0,
+            "previousLines": [],
+            "currentLines": [
+              5,
+              7,
+              8,
+              9,
+              12,
+              13,
+              18,
+              19,
+              20,
+              21,
+              25,
+              38
+            ],
+            "promptTokens": 1702,
+            "completionTokens": 21,
+            "citableLines": [
+              5,
+              7,
+              8,
+              9,
+              12,
+              13,
+              18,
+              19,
+              20,
+              21,
+              25,
+              38
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 0,
+          "inlineMarkers": 0,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      }
+    },
+    {
+      "id": "Q03",
+      "type": "exact",
+      "question": "实验室收集了多少小时的乡土剧？老师提到训练素材有哪两种明显的质量问题？",
+      "referenceAnswer": "约 1500 小时。 背景噪声或配乐，以及字幕与语音不同步。",
+      "referenceEvidence": [
+        "约 1500 小时。",
+        "背景噪声或配乐，以及字幕与语音不同步。"
+      ],
+      "gtRanges": [
+        [
+          374,
+          381
+        ],
+        [
+          384,
+          394
+        ]
+      ],
+      "conversationId": 134,
+      "agent": {
+        "latencyMs": 2547,
+        "response": {
+          "conversationId": 134,
+          "messageId": 1116,
+          "answer": "实验室一共载了（收集了）一千五百个小时的乡土剧资料 [#12][#14]。老师提到的两种明显质量问题是：一是乡土剧里有很多杂讯、很多音乐 [#12]；二是乡土剧的字幕不一定跟声音对得上 [#13]。",
+          "citations": [
+            {
+              "seq": 12,
+              "startSeconds": 360.0,
+              "endSeconds": 390.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 13,
+              "startSeconds": 390.0,
+              "endSeconds": 420.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 14,
+              "startSeconds": 420.0,
+              "endSeconds": 450.0,
+              "frameUrl": null
+            }
+          ],
+          "agent": {
+            "status": "SUCCEEDED",
+            "iterations": 2,
+            "toolCalls": 1,
+            "elapsedMs": 2519,
+            "steps": [
+              {
+                "index": 0,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "需要找两个信息：实验室收集乡土剧的小时数，以及老师提到的训练素材的两种明显质量问题。先检索一次。",
+                "elapsedMs": 879,
+                "promptTokens": 876,
+                "completionTokens": 59
+              },
+              {
+                "index": 1,
+                "type": "TOOL",
+                "tool": "search",
+                "args": {
+                  "query": "实验室收集 乡土剧 小时 训练素材 质量问题",
+                  "topK": 8
+                },
+                "summary": "检索「实验室收集 乡土剧 小时 训练素材 质量问题」（全片）命中 12 行（#10、#11、#12、#13、#14、#15、#20、#21）；需要相邻上下文时用 read_range",
+                "elapsedMs": 86
+              },
+              {
+                "index": 2,
+                "type": "OBSERVE",
+                "tool": "",
+                "args": {},
+                "summary": "检索「实验室收集 乡土剧 小时 训练素材 质量问题」（全片）命中 12 行（#10、#11、#12、#13、#14、#15、#20、#21）；需要相邻上下文时用 read_range；累计证据 12 行，覆盖 4 段",
+                "elapsedMs": 0
+              },
+              {
+                "index": 3,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "已有证据足够：实验室收集1500小时乡土剧（#12、#14），老师提到两种质量问题：乡土剧有很多杂讯和音乐（#12），字幕不一定跟声音对起来（#13）。",
+                "elapsedMs": 1551,
+                "promptTokens": 2355,
+                "completionTokens": 122
+              },
+              {
+                "index": 4,
+                "type": "FINAL",
+                "tool": "",
+                "args": {},
+                "summary": "回答完成",
+                "elapsedMs": 0
+              }
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 3,
+          "inlineMarkers": 3,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      },
+      "oneShot": {
+        "latencyMs": 1010,
+        "response": {
+          "answer": "实验室下载了一千五百个小时的乡土剧资料 [#12]。老师提到乡土剧有杂讯、有很多音乐，以及字幕不一定跟声音对起来这两类明显问题 [#12][#13]。",
+          "citations": [
+            {
+              "seq": 12,
+              "startSeconds": 360.0,
+              "endSeconds": 390.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 13,
+              "startSeconds": 390.0,
+              "endSeconds": 420.0,
+              "frameUrl": null
+            }
+          ],
+          "trace": {
+            "route": "GLOBAL_FALLBACK",
+            "chapters": [],
+            "lines": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              22,
+              23,
+              30,
+              38,
+              43,
+              44
+            ],
+            "outlineMiss": true,
+            "explicitTime": null,
+            "dense": true,
+            "bm25": true,
+            "timeFallback": false,
+            "embeddingMs": 1,
+            "framesFetched": 0,
+            "providerCalls": 1,
+            "elapsedMs": 997,
+            "contextChars": 2676,
+            "outlineChars": 96,
+            "evidenceRows": 12,
+            "historyChars": 0,
+            "summaryChars": 0,
+            "previousRows": 0,
+            "previousLines": [],
+            "currentLines": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              22,
+              23,
+              30,
+              38,
+              43,
+              44
+            ],
+            "promptTokens": 1686,
+            "completionTokens": 59,
+            "citableLines": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              22,
+              23,
+              30,
+              38,
+              43,
+              44
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 2,
+          "inlineMarkers": 2,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      }
+    },
+    {
+      "id": "Q05",
+      "type": "paraphrase",
+      "question": "产品团队想知道网上的评价好不好，课程示范把这件事改写成一个什么问题？",
+      "referenceAnswer": "把评论作为材料，问其中这句话的情感是正面还是负面。",
+      "referenceEvidence": [
+        "把评论作为材料，问其中这句话的情感是正面还是负面。"
+      ],
+      "gtRanges": [
+        [
+          812,
+          824
+        ]
+      ],
+      "conversationId": 135,
+      "agent": {
+        "latencyMs": 2764,
+        "response": {
+          "conversationId": 135,
+          "messageId": 1118,
+          "answer": "课程示范把“想知道网上对产品的评价好不好”这件事，也就是 Sentiment analysis（情感分析），改写成一个 Question Answering（QA）问题：给机器一篇提到该产品的文章，问题是“这个句子是正面还是负面的”，再让机器输出答案；进而可用 Seq2Seq model 来解（把文章与问题接在一起作为输入，答案作为输出）。[#26][#27][#28]",
+          "citations": [
+            {
+              "seq": 26,
+              "startSeconds": 780.0,
+              "endSeconds": 810.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 27,
+              "startSeconds": 810.0,
+              "endSeconds": 840.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 28,
+              "startSeconds": 840.0,
+              "endSeconds": 870.0,
+              "frameUrl": null
+            }
+          ],
+          "agent": {
+            "status": "SUCCEEDED",
+            "iterations": 2,
+            "toolCalls": 1,
+            "elapsedMs": 2737,
+            "steps": [
+              {
+                "index": 0,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "先检索课程示范中把“网上评价好不好”改写成的具体问题。",
+                "elapsedMs": 1406,
+                "promptTokens": 875,
+                "completionTokens": 49
+              },
+              {
+                "index": 1,
+                "type": "TOOL",
+                "tool": "search",
+                "args": {
+                  "query": "产品团队 网上评价好不好 课程示范 改写 问题",
+                  "topK": 6
+                },
+                "summary": "检索「产品团队 网上评价好不好 课程示范 改写 问题」（全片）命中 12 行（#11、#12、#13、#24、#25、#26、#27、#28）；需要相邻上下文时用 read_range",
+                "elapsedMs": 127
+              },
+              {
+                "index": 2,
+                "type": "OBSERVE",
+                "tool": "",
+                "args": {},
+                "summary": "检索「产品团队 网上评价好不好 课程示范 改写 问题」（全片）命中 12 行（#11、#12、#13、#24、#25、#26、#27、#28）；需要相邻上下文时用 read_range；累计证据 12 行，覆盖 3 段",
+                "elapsedMs": 0
+              },
+              {
+                "index": 3,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "已获证据已足够回答问题：13:00–14:00 区间明确把 sentiment analysis（判断产品网友评价正负面）改写为 QA 问题。可直接作答，无需再调用工具。",
+                "elapsedMs": 1202,
+                "promptTokens": 2300,
+                "completionTokens": 153
+              },
+              {
+                "index": 4,
+                "type": "FINAL",
+                "tool": "",
+                "args": {},
+                "summary": "回答完成",
+                "elapsedMs": 0
+              }
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 3,
+          "inlineMarkers": 3,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      },
+      "oneShot": {
+        "latencyMs": 1230,
+        "response": {
+          "answer": "课程示范把判断网上评价正负面的情感分析（Sentiment analysis）问题改写成 QA 问题：给机器要判断正负面的文章，问题就是“这个句子是正面还是负面的”，并希望机器给出答案 [#26][#27]。",
+          "citations": [
+            {
+              "seq": 26,
+              "startSeconds": 780.0,
+              "endSeconds": 810.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 27,
+              "startSeconds": 810.0,
+              "endSeconds": 840.0,
+              "frameUrl": null
+            }
+          ],
+          "trace": {
+            "route": "CHAPTERS",
+            "chapters": [
+              1,
+              0
+            ],
+            "lines": [
+              11,
+              12,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              36,
+              38
+            ],
+            "outlineMiss": false,
+            "explicitTime": null,
+            "dense": true,
+            "bm25": true,
+            "timeFallback": false,
+            "embeddingMs": 1,
+            "framesFetched": 0,
+            "providerCalls": 1,
+            "elapsedMs": 1215,
+            "contextChars": 2838,
+            "outlineChars": 160,
+            "evidenceRows": 12,
+            "historyChars": 0,
+            "summaryChars": 0,
+            "previousRows": 0,
+            "previousLines": [],
+            "currentLines": [
+              11,
+              12,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              36,
+              38
+            ],
+            "promptTokens": 1680,
+            "completionTokens": 72,
+            "citableLines": [
+              11,
+              12,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              36,
+              38
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 2,
+          "inlineMarkers": 2,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      }
+    },
+    {
+      "id": "Q06",
+      "type": "exact",
+      "question": "Pixel 4 把声音直接转文字，用的专门模型叫什么？",
+      "referenceAnswer": "RNN Transducer，针对语音的特性设计。",
+      "referenceEvidence": [
+        "RNN Transducer，针对语音的特性设计。"
+      ],
+      "gtRanges": [
+        [
+          956,
+          974
+        ]
+      ],
+      "conversationId": 136,
+      "agent": {
+        "latencyMs": 2535,
+        "response": {
+          "conversationId": 136,
+          "messageId": 1120,
+          "answer": "Pixel 4 用来把声音直接转成文字的专门模型叫 **RNN transducer**。它并未采用一般的 Seq2Seq model，而是用这种针对语音特性设计的模型，因此表现更好 [#31][#32]。",
+          "citations": [
+            {
+              "seq": 31,
+              "startSeconds": 930.0,
+              "endSeconds": 960.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 32,
+              "startSeconds": 960.0,
+              "endSeconds": 990.0,
+              "frameUrl": null
+            }
+          ],
+          "agent": {
+            "status": "SUCCEEDED",
+            "iterations": 2,
+            "toolCalls": 1,
+            "elapsedMs": 2512,
+            "steps": [
+              {
+                "index": 0,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "需要先检索 Pixel 4 语音转文字相关模型名称。",
+                "elapsedMs": 934,
+                "promptTokens": 874,
+                "completionTokens": 47
+              },
+              {
+                "index": 1,
+                "type": "TOOL",
+                "tool": "search",
+                "args": {
+                  "query": "Pixel 4 声音直接转文字 专门模型 名称",
+                  "topK": 6
+                },
+                "summary": "检索「Pixel 4 声音直接转文字 专门模型 名称」（全片）命中 12 行（#11、#12、#13、#14、#17、#18、#19、#20）；需要相邻上下文时用 read_range",
+                "elapsedMs": 323
+              },
+              {
+                "index": 2,
+                "type": "OBSERVE",
+                "tool": "",
+                "args": {},
+                "summary": "检索「Pixel 4 声音直接转文字 专门模型 名称」（全片）命中 12 行（#11、#12、#13、#14、#17、#18、#19、#20）；需要相邻上下文时用 read_range；累计证据 12 行，覆盖 3 段",
+                "elapsedMs": 0
+              },
+              {
+                "index": 3,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "证据已明确：Pixel 4 使用的是 RNN transducer 模型 [#31][#32]，而非 Seq2Seq 模型。所需信息已在已获证据中，无需再调用工具。",
+                "elapsedMs": 1252,
+                "promptTokens": 2345,
+                "completionTokens": 108
+              },
+              {
+                "index": 4,
+                "type": "FINAL",
+                "tool": "",
+                "args": {},
+                "summary": "回答完成",
+                "elapsedMs": 0
+              }
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 2,
+          "inlineMarkers": 2,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      },
+      "oneShot": {
+        "latencyMs": 963,
+        "response": {
+          "answer": "Pixel 4 把声音讯号直接转成文字时，用的不是 Seq2Seq model，而是一个叫作 RNN transducer 的模型 [#31] [#32]。",
+          "citations": [
+            {
+              "seq": 31,
+              "startSeconds": 930.0,
+              "endSeconds": 960.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 32,
+              "startSeconds": 960.0,
+              "endSeconds": 990.0,
+              "frameUrl": null
+            }
+          ],
+          "trace": {
+            "route": "CHAPTERS",
+            "chapters": [
+              1,
+              0
+            ],
+            "lines": [
+              3,
+              11,
+              12,
+              13,
+              14,
+              18,
+              19,
+              20,
+              30,
+              31,
+              32,
+              33
+            ],
+            "outlineMiss": false,
+            "explicitTime": null,
+            "dense": true,
+            "bm25": true,
+            "timeFallback": false,
+            "embeddingMs": 1,
+            "framesFetched": 0,
+            "providerCalls": 1,
+            "elapsedMs": 951,
+            "contextChars": 2682,
+            "outlineChars": 160,
+            "evidenceRows": 12,
+            "historyChars": 0,
+            "summaryChars": 0,
+            "previousRows": 0,
+            "previousLines": [],
+            "currentLines": [
+              3,
+              11,
+              12,
+              13,
+              14,
+              18,
+              19,
+              20,
+              30,
+              31,
+              32,
+              33
+            ],
+            "promptTokens": 1699,
+            "completionTokens": 54,
+            "citableLines": [
+              3,
+              11,
+              12,
+              13,
+              14,
+              18,
+              19,
+              20,
+              30,
+              31,
+              32,
+              33
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 2,
+          "inlineMarkers": 2,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      }
+    },
+    {
+      "id": "Q07",
+      "type": "paraphrase",
+      "question": "句子分析的答案明明是一棵树，怎么把它写成模型可以挨个吐出来的东西？",
+      "referenceAnswer": "把包含句法类别和成对括号的树线性化成序列，括号保留嵌套关系。",
+      "referenceEvidence": [
+        "把包含句法类别和成对括号的树线性化成序列，括号保留嵌套关系。"
+      ],
+      "gtRanges": [
+        [
+          1050,
+          1074
+        ]
+      ],
+      "conversationId": 137,
+      "agent": {
+        "latencyMs": 2709,
+        "response": {
+          "conversationId": 137,
+          "messageId": 1122,
+          "answer": "把树状结构“硬写成”一串可逐个生成的 token 序列即可：用括号表示层级，例如 S ( NP ( ... ) VP ( ... ) )，这串带左右括号的 Sequence 就完整代表原来的 tree structure。具体流程是先把 tree 转成这个 Sequence，训练一个 Seq2Seq model 读入原句子、逐个吐出这串括号文字，再把这串文字解析回树状结构，于是就能用 Seq2Seq 硬做文法剖析（parsing）[#35][#36]。这种做法有实际论文依据，即《Grammar as a Foreign Language》[#37]。",
+          "citations": [
+            {
+              "seq": 35,
+              "startSeconds": 1050.0,
+              "endSeconds": 1080.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 36,
+              "startSeconds": 1080.0,
+              "endSeconds": 1110.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 37,
+              "startSeconds": 1110.0,
+              "endSeconds": 1140.0,
+              "frameUrl": null
+            }
+          ],
+          "agent": {
+            "status": "SUCCEEDED",
+            "iterations": 2,
+            "toolCalls": 1,
+            "elapsedMs": 2680,
+            "steps": [
+              {
+                "index": 0,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "问题问的是句子分析（句法分析）的树形结构如何序列化成模型可以逐项生成的形式。这是一个长视频中的具体技术点，先做一次主题检索。",
+                "elapsedMs": 945,
+                "promptTokens": 877,
+                "completionTokens": 72
+              },
+              {
+                "index": 1,
+                "type": "TOOL",
+                "tool": "search",
+                "args": {
+                  "query": "句子分析 树 序列化 模型 逐个输出 编码",
+                  "topK": 8
+                },
+                "summary": "检索「句子分析 树 序列化 模型 逐个输出 编码」（全片）命中 12 行（#5、#6、#17、#30、#31、#32、#35、#36）；需要相邻上下文时用 read_range",
+                "elapsedMs": 87
+              },
+              {
+                "index": 2,
+                "type": "OBSERVE",
+                "tool": "",
+                "args": {},
+                "summary": "检索「句子分析 树 序列化 模型 逐个输出 编码」（全片）命中 12 行（#5、#6、#17、#30、#31、#32、#35、#36）；需要相邻上下文时用 read_range；累计证据 12 行，覆盖 6 段",
+                "elapsedMs": 0
+              },
+              {
+                "index": 3,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "已有证据覆盖核心机制：树可写成带括号的序列，再转回树，用Seq2Seq硬解（#35、#36、#37）。问题问的是“怎么写成模型可以挨个吐出来的东西”，即序列化方式与还原步骤，证据足够。剩余轮数1但无需再调用工具。",
+                "elapsedMs": 1646,
+                "promptTokens": 2246,
+                "completionTokens": 223
+              },
+              {
+                "index": 4,
+                "type": "FINAL",
+                "tool": "",
+                "args": {},
+                "summary": "回答完成",
+                "elapsedMs": 0
+              }
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 3,
+          "inlineMarkers": 3,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      },
+      "oneShot": {
+        "latencyMs": 809,
+        "response": {
+          "answer": "语法剖析产生的树状结构可以先对应转换成一个带括号标记的序列，从而用 Seq2Seq 模型按序列输出 [#35][#36]。例如该序列包含 S、左括号、右括号，以及其中的 noun phrase、NP 等成分标记 [#35]。把树结构转成序列后，就可以训练 Seq2Seq 模型读入句子并直接输出这一串文字，再把这串文字转回树状结构 [#36]。",
+          "citations": [
+            {
+              "seq": 35,
+              "startSeconds": 1050.0,
+              "endSeconds": 1080.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 36,
+              "startSeconds": 1080.0,
+              "endSeconds": 1110.0,
+              "frameUrl": null
+            }
+          ],
+          "trace": {
+            "route": "CHAPTERS",
+            "chapters": [
+              1,
+              0
+            ],
+            "lines": [
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              33,
+              34,
+              35,
+              36,
+              43,
+              44
+            ],
+            "outlineMiss": false,
+            "explicitTime": null,
+            "dense": true,
+            "bm25": true,
+            "timeFallback": false,
+            "embeddingMs": 2,
+            "framesFetched": 0,
+            "providerCalls": 1,
+            "elapsedMs": 794,
+            "contextChars": 2875,
+            "outlineChars": 160,
+            "evidenceRows": 12,
+            "historyChars": 0,
+            "summaryChars": 0,
+            "previousRows": 0,
+            "previousLines": [],
+            "currentLines": [
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              33,
+              34,
+              35,
+              36,
+              43,
+              44
+            ],
+            "promptTokens": 1654,
+            "completionTokens": 112,
+            "citableLines": [
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              33,
+              34,
+              35,
+              36,
+              43,
+              44
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 2,
+          "inlineMarkers": 2,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      }
+    },
+    {
+      "id": "Q08",
+      "type": "reason",
+      "question": "给文章贴标签，为什么每篇都拿分数最高的三个可能不合适？用序列模型后标签数量由谁决定？",
+      "referenceAnswer": "每篇文章实际所属的类别数不同。 序列模型自己决定输出多少个标签。",
+      "referenceEvidence": [
+        "每篇文章实际所属的类别数不同。",
+        "序列模型自己决定输出多少个标签。"
+      ],
+      "gtRanges": [
+        [
+          1283,
+          1295
+        ],
+        [
+          1307,
+          1318
+        ]
+      ],
+      "conversationId": 138,
+      "agent": {
+        "latencyMs": 2862,
+        "response": {
+          "conversationId": 138,
+          "messageId": 1124,
+          "answer": "因为每篇文章对应的类别数目本来就不一样（有的一个、有的两个、有的三个），直接取分数最高的前三名并不能得到好结果 [#42][#43]。改用序列模型（seq2seq）后，标签数量由机器自己决定，即由机器决定输出序列的长度、每篇文章属于几个类别 [#43][#44]。",
+          "citations": [
+            {
+              "seq": 42,
+              "startSeconds": 1260.0,
+              "endSeconds": 1290.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 43,
+              "startSeconds": 1290.0,
+              "endSeconds": 1320.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 44,
+              "startSeconds": 1320.0,
+              "endSeconds": 1350.0,
+              "frameUrl": null
+            }
+          ],
+          "agent": {
+            "status": "SUCCEEDED",
+            "iterations": 2,
+            "toolCalls": 1,
+            "elapsedMs": 2838,
+            "steps": [
+              {
+                "index": 0,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "先检索问题核心：为何每篇只取分数最高三个标签不合适，以及序列模型后标签数量由谁决定。",
+                "elapsedMs": 1198,
+                "promptTokens": 885,
+                "completionTokens": 67
+              },
+              {
+                "index": 1,
+                "type": "TOOL",
+                "tool": "search",
+                "args": {
+                  "query": "给文章贴标签 取分数最高的三个标签 不合适 序列模型 标签数量由谁决定",
+                  "topK": 8
+                },
+                "summary": "检索「给文章贴标签 取分数最高的三个标签 不合适 序列模型 标签数量由谁决定」（全片）命中 12 行（#3、#4、#5、#6、#7、#37、#40、#41）；需要相邻上下文时用 read_range",
+                "elapsedMs": 86
+              },
+              {
+                "index": 2,
+                "type": "OBSERVE",
+                "tool": "",
+                "args": {},
+                "summary": "检索「给文章贴标签 取分数最高的三个标签 不合适 序列模型 标签数量由谁决定」（全片）命中 12 行（#3、#4、#5、#6、#7、#37、#40、#41）；需要相邻上下文时用 read_range；累计证据 12 行，覆盖 3 段",
+                "elapsedMs": 0
+              },
+              {
+                "index": 3,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "问题两点均有证据：#42/#43说明固定取分数最高前三名不合适（各文章类别数不同）；#43/#44说明序列模型下由机器决定输出几个类别。证据足够，返回 final。",
+                "elapsedMs": 1551,
+                "promptTokens": 2236,
+                "completionTokens": 138
+              },
+              {
+                "index": 4,
+                "type": "FINAL",
+                "tool": "",
+                "args": {},
+                "summary": "回答完成",
+                "elapsedMs": 0
+              }
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 3,
+          "inlineMarkers": 3,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      },
+      "oneShot": {
+        "latencyMs": 1321,
+        "response": {
+          "answer": "每篇文章对应的类别数量并不相同，有的文章对应两个类别、有的是一个、有的是三个，因此统一取分数最高的前三名来当作输出，显然不一定能得到好的结果 [#42][#43]。改用序列到序列模型后，输出序列的长度由机器自己决定，也就是由机器决定每篇文章要属于多少个类别 [#43][#44]。",
+          "citations": [
+            {
+              "seq": 42,
+              "startSeconds": 1260.0,
+              "endSeconds": 1290.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 43,
+              "startSeconds": 1290.0,
+              "endSeconds": 1320.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 44,
+              "startSeconds": 1320.0,
+              "endSeconds": 1350.0,
+              "frameUrl": null
+            }
+          ],
+          "trace": {
+            "route": "CHAPTERS",
+            "chapters": [
+              1,
+              0
+            ],
+            "lines": [
+              4,
+              6,
+              7,
+              25,
+              26,
+              27,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45
+            ],
+            "outlineMiss": false,
+            "explicitTime": null,
+            "dense": true,
+            "bm25": true,
+            "timeFallback": false,
+            "embeddingMs": 2,
+            "framesFetched": 0,
+            "providerCalls": 1,
+            "elapsedMs": 1308,
+            "contextChars": 2942,
+            "outlineChars": 160,
+            "evidenceRows": 12,
+            "historyChars": 0,
+            "summaryChars": 0,
+            "previousRows": 0,
+            "previousLines": [],
+            "currentLines": [
+              4,
+              6,
+              7,
+              25,
+              26,
+              27,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45
+            ],
+            "promptTokens": 1656,
+            "completionTokens": 93,
+            "citableLines": [
+              4,
+              6,
+              7,
+              25,
+              26,
+              27,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 3,
+          "inlineMarkers": 3,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      }
+    },
+    {
+      "id": "Q09",
+      "type": "exact",
+      "question": "讲者问文法剖析论文作者训练有什么诀窍，对方说没用 Adam，那实际用了什么？",
+      "referenceAnswer": "普通梯度下降，第一次训练就成功了。",
+      "referenceEvidence": [
+        "普通梯度下降，第一次训练就成功了。"
+      ],
+      "gtRanges": [
+        [
+          1184,
+          1193
+        ]
+      ],
+      "conversationId": 139,
+      "agent": {
+        "latencyMs": 2759,
+        "response": {
+          "conversationId": 139,
+          "messageId": 1126,
+          "answer": "对方说自己连 Adam 都没用，是直接用 gradient descent（梯度下降）训练的，而且第一次训练就成功了，只是为了冲到 state of the art 才稍微调了一下参数 [#39]。",
+          "citations": [
+            {
+              "seq": 39,
+              "startSeconds": 1170.0,
+              "endSeconds": 1200.0,
+              "frameUrl": null
+            }
+          ],
+          "agent": {
+            "status": "SUCCEEDED",
+            "iterations": 2,
+            "toolCalls": 1,
+            "elapsedMs": 2737,
+            "steps": [
+              {
+                "index": 0,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "先在全部章节检索“文法剖析论文作者训练诀窍 优化器 Adam”相关内容。",
+                "elapsedMs": 1302,
+                "promptTokens": 881,
+                "completionTokens": 53
+              },
+              {
+                "index": 1,
+                "type": "TOOL",
+                "tool": "search",
+                "args": {
+                  "query": "文法剖析 论文作者 训练 诀窍 Adam 优化器",
+                  "topK": 8
+                },
+                "summary": "检索「文法剖析 论文作者 训练 诀窍 Adam 优化器」（全片）命中 12 行（#32、#33、#34、#35、#36、#37、#38、#39）；需要相邻上下文时用 read_range",
+                "elapsedMs": 23
+              },
+              {
+                "index": 2,
+                "type": "OBSERVE",
+                "tool": "",
+                "args": {},
+                "summary": "检索「文法剖析 论文作者 训练 诀窍 Adam 优化器」（全片）命中 12 行（#32、#33、#34、#35、#36、#37、#38、#39）；需要相邻上下文时用 read_range；累计证据 12 行，覆盖 2 段",
+                "elapsedMs": 0
+              },
+              {
+                "index": 3,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "证据已完整：讲者问 Oriol Vinyals 训练 Seq2Seq 有无 tips，对方说连 Adam 都没用，直接用 gradient descent 训练（#39）。无需再调用工具。",
+                "elapsedMs": 1410,
+                "promptTokens": 2189,
+                "completionTokens": 101
+              },
+              {
+                "index": 4,
+                "type": "FINAL",
+                "tool": "",
+                "args": {},
+                "summary": "回答完成",
+                "elapsedMs": 0
+              }
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 1,
+          "inlineMarkers": 1,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      },
+      "oneShot": {
+        "latencyMs": 1221,
+        "response": {
+          "answer": "对方说自己连 Adam 都没有用，直接使用 gradient descent 训练 [#39]。",
+          "citations": [
+            {
+              "seq": 39,
+              "startSeconds": 1170.0,
+              "endSeconds": 1200.0,
+              "frameUrl": null
+            }
+          ],
+          "trace": {
+            "route": "CHAPTERS",
+            "chapters": [
+              1,
+              0
+            ],
+            "lines": [
+              3,
+              22,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              49
+            ],
+            "outlineMiss": false,
+            "explicitTime": null,
+            "dense": true,
+            "bm25": true,
+            "timeFallback": false,
+            "embeddingMs": 2,
+            "framesFetched": 0,
+            "providerCalls": 1,
+            "elapsedMs": 1206,
+            "contextChars": 2890,
+            "outlineChars": 160,
+            "evidenceRows": 12,
+            "historyChars": 0,
+            "summaryChars": 0,
+            "previousRows": 0,
+            "previousLines": [],
+            "currentLines": [
+              3,
+              22,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              49
+            ],
+            "promptTokens": 1582,
+            "completionTokens": 33,
+            "citableLines": [
+              3,
+              22,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              49
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 1,
+          "inlineMarkers": 1,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      }
+    },
+    {
+      "id": "Q13",
+      "type": "cross_chapter",
+      "question": "同样做台语，听台语写中文，以及把中文读成台语，这两个演示各有没有经过中间拼音？",
+      "referenceAnswer": "听写翻译直接把声音映射到中文，没先转音标。 合成先把中文转成台罗拼音，再由拼音生成声音。",
+      "referenceEvidence": [
+        "听写翻译直接把声音映射到中文，没先转音标。",
+        "合成先把中文转成台罗拼音，再由拼音生成声音。"
+      ],
+      "gtRanges": [
+        [
+          397,
+          412
+        ],
+        [
+          600,
+          610
+        ]
+      ],
+      "conversationId": 140,
+      "agent": {
+        "latencyMs": 2448,
+        "response": {
+          "conversationId": 140,
+          "messageId": 1128,
+          "answer": "两者不同：①“听台语、写中文”的语音辨识演示没有经过中间拼音——讲者明确说虽然台语有台罗拼音这类音标，也许可以先辨识成音标再转中文，但“也没有这样做”，而是直接训练一个模型，输入声音讯号、输出直接就是中文文字 [#13]。②反过来“把中文读成台语”的语音合成演示则经过了中间拼音——讲者说明现在还不是真正端到端，模型仍分两阶，先把中文文字转成台语的台罗拼音（比喻为台语的 KK 音标），再把台罗拼音转成声音讯号 [#19][#20]。",
+          "citations": [
+            {
+              "seq": 13,
+              "startSeconds": 390.0,
+              "endSeconds": 420.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 19,
+              "startSeconds": 570.0,
+              "endSeconds": 600.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 20,
+              "startSeconds": 600.0,
+              "endSeconds": 630.0,
+              "frameUrl": null
+            }
+          ],
+          "agent": {
+            "status": "SUCCEEDED",
+            "iterations": 2,
+            "toolCalls": 1,
+            "elapsedMs": 2424,
+            "steps": [
+              {
+                "index": 0,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "问题涉及两种台语演示：听台语写中文 vs 把中文读成台语，各自是否经过中间拼音。先检索相关演示内容。",
+                "elapsedMs": 618,
+                "promptTokens": 886,
+                "completionTokens": 71
+              },
+              {
+                "index": 1,
+                "type": "TOOL",
+                "tool": "search",
+                "args": {
+                  "query": "台语 听台语写中文 中文读成台语 拼音 演示",
+                  "topK": 8
+                },
+                "summary": "检索「台语 听台语写中文 中文读成台语 拼音 演示」（全片）命中 12 行（#9、#10、#11、#12、#13、#14、#17、#18）；需要相邻上下文时用 read_range",
+                "elapsedMs": 16
+              },
+              {
+                "index": 2,
+                "type": "OBSERVE",
+                "tool": "",
+                "args": {},
+                "summary": "检索「台语 听台语写中文 中文读成台语 拼音 演示」（全片）命中 12 行（#9、#10、#11、#12、#13、#14、#17、#18）；需要相邻上下文时用 read_range；累计证据 12 行，覆盖 2 段",
+                "elapsedMs": 0
+              },
+              {
+                "index": 3,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "已有证据覆盖两个方向：台语语音辨识（#13 明确说没有先辨识成音标当中间，直接声音到中文）和台语语音合成（#19-#20 明确说分两阶，先把中文转成台罗拼音再转声音）。证据足够回答。（反思：问题问两个演示是否经过中间拼音：#13 否定前者，#20 肯定后者。）",
+                "elapsedMs": 1789,
+                "promptTokens": 2358,
+                "completionTokens": 248
+              },
+              {
+                "index": 4,
+                "type": "FINAL",
+                "tool": "",
+                "args": {},
+                "summary": "回答完成",
+                "elapsedMs": 0
+              }
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 3,
+          "inlineMarkers": 3,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      },
+      "oneShot": {
+        "latencyMs": 1426,
+        "response": {
+          "answer": "听台语写中文的辨识演示没有经过中间拼音：训练时直接把声音讯号作为输入、把中文文字作为输出，并未先辨识成台罗拼音等音标再转成中文 [#13]。把中文读成台语的合成演示则经过中间拼音：模型分两阶，先把中文文字转成台语的台罗拼音（类似台语KK音标），再把该拼音转成声音讯号，目前还没有做真正的端到端模型 [#19][#20]。",
+          "citations": [
+            {
+              "seq": 13,
+              "startSeconds": 390.0,
+              "endSeconds": 420.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 19,
+              "startSeconds": 570.0,
+              "endSeconds": 600.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 20,
+              "startSeconds": 600.0,
+              "endSeconds": 630.0,
+              "frameUrl": null
+            }
+          ],
+          "trace": {
+            "route": "CROSS_CHAPTER",
+            "chapters": [],
+            "lines": [
+              9,
+              10,
+              12,
+              13,
+              14,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22
+            ],
+            "outlineMiss": false,
+            "explicitTime": null,
+            "dense": true,
+            "bm25": true,
+            "timeFallback": false,
+            "embeddingMs": 2,
+            "framesFetched": 0,
+            "providerCalls": 1,
+            "elapsedMs": 1413,
+            "contextChars": 2608,
+            "outlineChars": 160,
+            "evidenceRows": 12,
+            "historyChars": 0,
+            "summaryChars": 0,
+            "previousRows": 0,
+            "previousLines": [],
+            "currentLines": [
+              9,
+              10,
+              12,
+              13,
+              14,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22
+            ],
+            "promptTokens": 1760,
+            "completionTokens": 124,
+            "citableLines": [
+              9,
+              10,
+              12,
+              13,
+              14,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 3,
+          "inlineMarkers": 3,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      }
+    },
+    {
+      "id": "Q14",
+      "type": "global",
+      "question": "帮我从应用一直串到结构复习一下：乡土剧例子的训练输入和目标是什么，一般的序列模型两部分怎么分工，编码器图里的 Add & Norm 又是哪两步？",
+      "referenceAnswer": "输入是台语声音，训练目标是相应的中文文字。 编码器处理输入序列，解码器根据处理结果产生输出序列。 先把输入通过残差连接加到输出上，再做层归一化。",
+      "referenceEvidence": [
+        "输入是台语声音，训练目标是相应的中文文字。",
+        "编码器处理输入序列，解码器根据处理结果产生输出序列。",
+        "先把输入通过残差连接加到输出上，再做层归一化。"
+      ],
+      "gtRanges": [
+        [
+          332,
+          337
+        ],
+        [
+          1378,
+          1397
+        ],
+        [
+          1802,
+          1816
+        ]
+      ],
+      "conversationId": 141,
+      "agent": {
+        "latencyMs": 5328,
+        "response": {
+          "conversationId": 141,
+          "messageId": 1130,
+          "answer": "乡土剧例子：训练输入是台语的声音讯号（从乡土剧的台语语音提取），目标是直接输出中文文字，也就是用「台语语音—中文字幕」的对应资料训练一个语音辨识/翻译模型，输入声音讯号、输出中文句子 [#11][#13]；课程还提到实验室载了约一千五百小时乡土剧资料来硬 train，不做台罗拼音中介，直接声音到中文文字 [#12][#13][#14]。一般序列模型（Seq2Seq）分两块：Encoder 负责处理输入 sequence，把处理好的结果丢给 Decoder，由 Decoder 决定输出什么样的 sequence [#45][#46]。编码器图中的 Add & Norm：现有证据只确认了 block 内会把输入 vector 加到 self-attention 输出上（残差相加，如 A+B），随后才是该 block 的输出 [#49][#52][#61]，但「Add & Norm」中 Norm 的具体步骤（layer normalization）在这段证据里未直接出现。",
+          "citations": [
+            {
+              "seq": 11,
+              "startSeconds": 330.0,
+              "endSeconds": 360.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 12,
+              "startSeconds": 360.0,
+              "endSeconds": 390.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 13,
+              "startSeconds": 390.0,
+              "endSeconds": 420.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 14,
+              "startSeconds": 420.0,
+              "endSeconds": 450.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 45,
+              "startSeconds": 1350.0,
+              "endSeconds": 1380.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 46,
+              "startSeconds": 1380.0,
+              "endSeconds": 1410.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 49,
+              "startSeconds": 1470.0,
+              "endSeconds": 1500.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 52,
+              "startSeconds": 1560.0,
+              "endSeconds": 1590.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 61,
+              "startSeconds": 1830.0,
+              "endSeconds": 1860.0,
+              "frameUrl": null
+            }
+          ],
+          "agent": {
+            "status": "SUCCEEDED",
+            "iterations": 3,
+            "toolCalls": 2,
+            "elapsedMs": 5296,
+            "steps": [
+              {
+                "index": 0,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "问题包含三部分：乡土剧例子的训练输入/目标、序列模型两部分分工、编码器 Add & Norm 两步。先用 search 定位相关内容。",
+                "elapsedMs": 1442,
+                "promptTokens": 897,
+                "completionTokens": 69
+              },
+              {
+                "index": 1,
+                "type": "TOOL",
+                "tool": "search",
+                "args": {
+                  "query": "乡土剧 训练输入 目标 序列模型 编码器 Add & Norm",
+                  "topK": 8
+                },
+                "summary": "检索「乡土剧 训练输入 目标 序列模型 编码器 Add & Norm」（全片）命中 12 行（#10、#11、#12、#13、#14、#22、#30、#31）；需要相邻上下文时用 read_range",
+                "elapsedMs": 17
+              },
+              {
+                "index": 2,
+                "type": "OBSERVE",
+                "tool": "",
+                "args": {},
+                "summary": "检索「乡土剧 训练输入 目标 序列模型 编码器 Add & Norm」（全片）命中 12 行（#10、#11、#12、#13、#14、#22、#30、#31）；需要相邻上下文时用 read_range；累计证据 12 行，覆盖 5 段",
+                "elapsedMs": 0
+              },
+              {
+                "index": 3,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "乡土剧例子（训练输入/目标）已由 #10-#13 覆盖；Encoder/Decoder 分工需确认 #48 是否明确说明 Decoder；Add & Norm 两步已由 #60 明确。剩余轮数 1，但工具调用剩余 2，可再补一次检索确认序列模型两部分分工。",
+                "elapsedMs": 1165,
+                "promptTokens": 2311,
+                "completionTokens": 107
+              },
+              {
+                "index": 4,
+                "type": "TOOL",
+                "tool": "search",
+                "args": {
+                  "query": "Seq2Seq Encoder Decoder 分工 输入一排向量 输出 生成",
+                  "topK": 6
+                },
+                "summary": "检索「Seq2Seq Encoder Decoder 分工 输入一排向量 输出 生成」（全片）命中 8 行（#45、#46、#47、#48、#49、#50、#51、#52）；需要相邻上下文时用 read_range",
+                "elapsedMs": 91
+              },
+              {
+                "index": 5,
+                "type": "OBSERVE",
+                "tool": "",
+                "args": {},
+                "summary": "检索「Seq2Seq Encoder Decoder 分工 输入一排向量 输出 生成」（全片）命中 8 行（#45、#46、#47、#48、#49、#50、#51、#52）；需要相邻上下文时用 read_range；累计证据 12 行，覆盖 5 段",
+                "elapsedMs": 0
+              },
+              {
+                "index": 6,
+                "type": "PLAN",
+                "tool": "",
+                "args": {},
+                "summary": "已获证据覆盖：乡土剧训练输入/目标（#11、#13）、Seq2Seq 分工（#45、#46）、Encoder Add & Norm 前后（#52 提到残差相加，但图层 Add & Norm 的“两步”即 residual + layer normalization 未在证据中完整出现，属未确认点）。剩余轮数为0，直接作答并把未确认点写入 gaps。",
+                "elapsedMs": 2576,
+                "promptTokens": 2328,
+                "completionTokens": 398
+              },
+              {
+                "index": 7,
+                "type": "FINAL",
+                "tool": "",
+                "args": {},
+                "summary": "回答完成",
+                "elapsedMs": 0
+              }
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 9,
+          "inlineMarkers": 9,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      },
+      "oneShot": {
+        "latencyMs": 2027,
+        "response": {
+          "answer": "乡土剧例子中，训练资料是台语语音讯号与中文字幕的对应关系 [#11]；模型直接以声音讯号为输入、以中文文字为输出，中间不先转成音标 [#13]。一般 seq2seq 模型分为 Encoder 和 Decoder 两块：Encoder 处理输入的 sequence，再把处理结果交给 Decoder，由 Decoder 决定输出什么样的 sequence [#45][#46]。编码器图里的 Add & Norm 是 residual 加 layer normalization：self-attention 后加上 residual connection，再过 layer normalization [#60]；前馈网络之后再做一次 residual 加 layer normalization [#60][#61]。",
+          "citations": [
+            {
+              "seq": 11,
+              "startSeconds": 330.0,
+              "endSeconds": 360.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 13,
+              "startSeconds": 390.0,
+              "endSeconds": 420.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 45,
+              "startSeconds": 1350.0,
+              "endSeconds": 1380.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 46,
+              "startSeconds": 1380.0,
+              "endSeconds": 1410.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 60,
+              "startSeconds": 1800.0,
+              "endSeconds": 1830.0,
+              "frameUrl": null
+            },
+            {
+              "seq": 61,
+              "startSeconds": 1830.0,
+              "endSeconds": 1860.0,
+              "frameUrl": null
+            }
+          ],
+          "trace": {
+            "route": "CROSS_CHAPTER",
+            "chapters": [],
+            "lines": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              45,
+              46,
+              50,
+              56,
+              59,
+              60,
+              61
+            ],
+            "outlineMiss": false,
+            "explicitTime": null,
+            "dense": true,
+            "bm25": true,
+            "timeFallback": false,
+            "embeddingMs": 2,
+            "framesFetched": 0,
+            "providerCalls": 1,
+            "elapsedMs": 2014,
+            "contextChars": 3055,
+            "outlineChars": 236,
+            "evidenceRows": 12,
+            "historyChars": 0,
+            "summaryChars": 0,
+            "previousRows": 0,
+            "previousLines": [],
+            "currentLines": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              45,
+              46,
+              50,
+              56,
+              59,
+              60,
+              61
+            ],
+            "promptTokens": 1704,
+            "completionTokens": 165,
+            "citableLines": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              45,
+              46,
+              50,
+              56,
+              59,
+              60,
+              61
+            ]
+          }
+        },
+        "citationCheck": {
+          "ok": true,
+          "citations": 6,
+          "inlineMarkers": 6,
+          "invalidSeqs": [],
+          "missingInlineSeqs": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "runSha256": {
+    "memory": "420b467daa55b5ef2b0e4675198c8641a32947de126113f93b0fa60ef4998c18",
+    "no-history": "76a07353f60deab310e01d1170b68918efc6ca6ece2093f05c89aafa5ebd08db",
+    "no-evidence": "0b609ebeb0bdf8249503aa41b5e6ec603a5a7089998548977d7cfa252d17ae8f"
+  },
+  "judgmentsSha256": "902a991d9d06d7f2c847d55bc4942a1c9523bbbde9ec8a778d0760176027184b",
+  "M01Controls": {
+    "no-history": {
+      "correct": false,
+      "grounded": false,
+      "reason": "回答材料不足，无引用。对照 #12 的原始语音，讲者确实说出了该数字。"
+    },
+    "no-evidence": {
+      "correct": false,
+      "grounded": false,
+      "reason": "虽引用 #12、#14，却断言语音无法证明讲者说过这个数字。#12 正是讲者亲口说明资料时长的语音行。"
+    }
+  }
+}

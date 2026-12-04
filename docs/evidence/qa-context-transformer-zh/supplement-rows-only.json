@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "variant": "rows-only",
+    "model": "deepseek-flash",
+    "modelKind": "model",
+    "taskId": 1,
+    "generation": 1,
+    "frozenCorpus": true,
+    "timelineSha256": "0af2be43393531960499e71aae771d0699e216a8f1393ac1f06267cf6ef77096",
+    "chaptersSha256": "d15902dde6a4327b7ead4b8dd5f38f28dbe98794e377de6165fbdb05811c4fa4",
+    "questionsSha256": "485156dcfeece7f31a3f0452b6ec0f14c544d1678297cc69fb7339c5ca6b7daa"
+  },
+  "startedAt": "2026-12-01T08:25:27.838602+00:00",
+  "records": {
+    "S01": {
+      "response": {
+        "answer": "这堂课围绕 Sequence-to-sequence 模型展开：先提出输出长度需由机器自行决定的问题，并举例说明 input 和 output 都是 sequence、但 output 长度未知的应用场景 [#2]；接着以台语语音转中文文字为例，说明可用 YouTube 乡土剧的台语语音与中文字幕对应关系来训练模型 [#11]。课程还展示了树状结构可硬看作 Sequence 的视角 [#35]，并介绍 seq2seq 由 Encoder 处理输入 sequence、再交给 Decoder 决定输出 sequence，其起源可追溯到 2014 年 9 月的论文 [#46]。最后讲解 Transformer 类 encoder 架构中的 self-attention、positional encoding 与 Multi-Head self-attention [#59]，并指出原始论文设计未必最优，例如层归一化位置仍有研究讨论空间 [#62]。",
+        "citations": [
+          {
+            "seq": 2,
+            "startSeconds": 60.0,
+            "endSeconds": 90.0,
+            "frameUrl": null
+          },
+          {
+            "seq": 11,
+            "startSeconds": 330.0,
+            "endSeconds": 360.0,
+            "frameUrl": null
+          },
+          {
+            "seq": 35,
+            "startSeconds": 1050.0,
+            "endSeconds": 1080.0,
+            "frameUrl": null
+          },
+          {
+            "seq": 46,
+            "startSeconds": 1380.0,
+            "endSeconds": 1410.0,
+            "frameUrl": null
+          },
+          {
+            "seq": 59,
+            "startSeconds": 1770.0,
+            "endSeconds": 1800.0,
+            "frameUrl": null
+          },
+          {
+            "seq": 62,
+            "startSeconds": 1860.0,
+            "endSeconds": 1890.0,
+            "frameUrl": null
+          }
+        ],
+        "trace": {
+          "route": "GLOBAL_SUMMARY",
+          "chapters": [],
+          "lines": [
+            2,
+            11,
+            35,
+            46,
+            59,
+            62
+          ],
+          "outlineMiss": false,
+          "explicitTime": null,
+          "dense": true,
+          "bm25": true,
+          "timeFallback": false,
+          "embeddingMs": 64,
+          "framesFetched": 0,
+          "providerCalls": 1,
+          "elapsedMs": 2138,
+          "contextChars": 1442,
+          "outlineChars": 0,
+          "evidenceRows": 6,
+          "promptTokens": 869,
+          "completionTokens": 204
+        }
+      },
+      "citations": {
+        "checked": 6,
+        "invalid": 0
+      },
+      "latencyMs": 2144,
+      "attempts": [
+        {
+          "startedAt": "2026-12-01T08:25:27.838857+00:00",
+          "outcome": "answered",
+          "latencyMs": 2144,
+          "finishedAt": "2026-12-01T08:25:29.982753+00:00"
+        }
+      ]
+    }
+  },
+  "availability": {
+    "plannedQuestions": 1,
+    "attemptedQuestions": 1,
+    "answered": 1,
+    "unattempted": 0,
+    "unresolved": 0,
+    "firstAttemptAnswered": 1,
+    "answeredAfterRetry": 0,
+    "askAttempts": 1,
+    "questionUnavailableAttempts": 0,
+    "environmentErrorAttempts": 0,
+    "totalAttemptLatencyMs": 2144
+  }
+}

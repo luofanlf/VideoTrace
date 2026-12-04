@@ -1,0 +1,26 @@
+{
+  "rubric": "strict: all reference answer points must be present; partial credit is not counted as correct",
+  "reviewer": "assistant single-pass review against the pre-registered reference answers",
+  "reviewedAt": "2026-12-04T20:37:11+08:00",
+  "records": [
+    {"id": "Q01", "agentCorrect": true, "oneShotCorrect": true, "note": ""},
+    {"id": "Q02", "agentCorrect": true, "oneShotCorrect": false, "note": "one-shot 返回“现有材料不足以回答”，未利用 #8"},
+    {"id": "Q03", "agentCorrect": true, "oneShotCorrect": true, "note": ""},
+    {"id": "Q05", "agentCorrect": true, "oneShotCorrect": true, "note": ""},
+    {"id": "Q06", "agentCorrect": true, "oneShotCorrect": true, "note": "邻行展开后补齐 #32；展开前首轮曾答成材料不足"},
+    {"id": "Q07", "agentCorrect": true, "oneShotCorrect": true, "note": ""},
+    {"id": "Q08", "agentCorrect": true, "oneShotCorrect": true, "note": ""},
+    {"id": "Q09", "agentCorrect": true, "oneShotCorrect": true, "note": ""},
+    {"id": "Q13", "agentCorrect": true, "oneShotCorrect": true, "note": ""},
+    {"id": "Q14", "agentCorrect": false, "oneShotCorrect": true, "note": "agent 覆盖输入/目标与编码器/解码器，缺 Add & Norm 的 layer norm 一步"}
+  ],
+  "summary": {
+    "agentCorrect": 9,
+    "oneShotCorrect": 9,
+    "total": 10,
+    "singleHopAgentCorrect": "8/8",
+    "singleHopOneShotCorrect": "7/8",
+    "crossChapterAgentCorrect": "1/2",
+    "crossChapterOneShotCorrect": "2/2"
+  }
+}

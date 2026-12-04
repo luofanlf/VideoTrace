@@ -1,0 +1,14 @@
+[
+  {
+    "taskId": 14,
+    "through": 11,
+    "summary": "第1轮 问 台语乡土剧实验收集了多少小时的节目？ 答 实验收集了一千五百个小时的乡土剧资料 。\n第6轮 问 课程为什么把文法分析树转换成带括号的序列？ 答 文法剖析的输入是文字序列，但输出是树状结构，看似不像序列，而树状结构可以硬看作是一个序列，例如用左括号、右括号对应树的层级结构 。先把树状结构转成序列后，就可以用 Seq2Seq mod…\n第10轮 问 那编码器的残差连接如何合并输入和输出呢？ 答 现有材料不足以回答编码器的残差连接具体如何合并输入和输出：证据只说明 self-attention 之后要加上 residual connection，再过 layer normaliz…\n第11轮 问 继续讲这块，图里的 Add 与 Norm 分别做什么？ 答 图中的 Add&norm 指 residual（残差连接）加 layer normalization（层归一化）：self-attention 之后加上 residual …",
+    "latestTurn": 13
+  },
+  {
+    "taskId": 15,
+    "through": 0,
+    "summary": null,
+    "latestTurn": 13
+  }
+]

@@ -1,0 +1,70 @@
+{
+  "purpose": "Pilot before protocol diagnostics; partial, ungraded; excluded from the formal paired study.",
+  "model": "deepseek-flash",
+  "artifactSha256": "7ba11ee2fd03483f855b1100fc0b31cfe3c7d2415b2cd57160b7beb3b73714b6",
+  "arms": {
+    "rows-only": {
+      "startedAt": "2026-12-01T08:16:10.915823+00:00",
+      "input": {
+        "frozenCorpus": true,
+        "timelineSha256": "0af2be43393531960499e71aae771d0699e216a8f1393ac1f06267cf6ef77096",
+        "chaptersSha256": "d15902dde6a4327b7ead4b8dd5f38f28dbe98794e377de6165fbdb05811c4fa4",
+        "questionsSha256": "10a228124bb7c5cdf428aaeb319cd2f52eef1c7e8ddba98bb21bf4d8b5283f10"
+      },
+      "records": {
+        "Q01": {
+          "latencyMs": 3983,
+          "outcome": "answered",
+          "route": "CHAPTERS",
+          "providerCalls": 2,
+          "contextChars": 2521,
+          "outlineChars": 0,
+          "evidenceRows": 12,
+          "promptTokens": 3008,
+          "completionTokens": 158
+        },
+        "Q02": {
+          "latencyMs": 1974,
+          "outcome": "answered",
+          "route": "CHAPTERS",
+          "providerCalls": 2,
+          "contextChars": 2419,
+          "outlineChars": 0,
+          "evidenceRows": 12,
+          "promptTokens": 3072,
+          "completionTokens": 62
+        },
+        "Q03": {
+          "latencyMs": 966,
+          "outcome": "answered",
+          "route": "GLOBAL_FALLBACK",
+          "providerCalls": 1,
+          "contextChars": 2565,
+          "outlineChars": 0,
+          "evidenceRows": 12,
+          "promptTokens": 1553,
+          "completionTokens": 60
+        },
+        "Q04": {
+          "latencyMs": 2140,
+          "error": "HTTP Error 502: Bad Gateway"
+        }
+      }
+    },
+    "rows-outline": {
+      "startedAt": "2026-12-01T08:16:10.914129+00:00",
+      "input": {
+        "frozenCorpus": true,
+        "timelineSha256": "0af2be43393531960499e71aae771d0699e216a8f1393ac1f06267cf6ef77096",
+        "chaptersSha256": "d15902dde6a4327b7ead4b8dd5f38f28dbe98794e377de6165fbdb05811c4fa4",
+        "questionsSha256": "10a228124bb7c5cdf428aaeb319cd2f52eef1c7e8ddba98bb21bf4d8b5283f10"
+      },
+      "records": {
+        "Q01": {
+          "latencyMs": 3857,
+          "error": "HTTP Error 502: Bad Gateway"
+        }
+      }
+    }
+  }
+}

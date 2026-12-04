@@ -1,0 +1,1185 @@
+{
+  "reviewer": "Codex 辅助匿名逐题评审，按冻结要点和引用原文核查。",
+  "metrics": {
+    "rows-only": {
+      "n": 20,
+      "correct": 17,
+      "citationCount": 38,
+      "validCitations": 38,
+      "supportedCitations": 38,
+      "unanswerableCorrect": 2,
+      "unanswerableCount": 2,
+      "refused": 4,
+      "contextCharsP95": 3051,
+      "latencyMsP50": 1021.0,
+      "latencyMsP95": 2181,
+      "accuracy": 0.85,
+      "validity": 1.0,
+      "supportRate": 1.0,
+      "promptTokens": {
+        "reported": 20,
+        "total": 30479
+      },
+      "completionTokens": {
+        "reported": 20,
+        "total": 1348
+      }
+    },
+    "rows-outline": {
+      "n": 20,
+      "correct": 18,
+      "citationCount": 38,
+      "validCitations": 38,
+      "supportedCitations": 38,
+      "unanswerableCorrect": 2,
+      "unanswerableCount": 2,
+      "refused": 4,
+      "contextCharsP95": 3232,
+      "latencyMsP50": 1197.5,
+      "latencyMsP95": 2520,
+      "accuracy": 0.9,
+      "validity": 1.0,
+      "supportRate": 1.0,
+      "promptTokens": {
+        "reported": 20,
+        "total": 32419
+      },
+      "completionTokens": {
+        "reported": 20,
+        "total": 1423
+      }
+    }
+  },
+  "availability": {
+    "rows-only": {
+      "plannedQuestions": 20,
+      "attemptedQuestions": 20,
+      "answered": 20,
+      "unattempted": 0,
+      "unresolved": 0,
+      "firstAttemptAnswered": 20,
+      "answeredAfterRetry": 0,
+      "askAttempts": 20,
+      "questionUnavailableAttempts": 0,
+      "environmentErrorAttempts": 0,
+      "totalAttemptLatencyMs": 25170
+    },
+    "rows-outline": {
+      "plannedQuestions": 20,
+      "attemptedQuestions": 20,
+      "answered": 20,
+      "unattempted": 0,
+      "unresolved": 0,
+      "firstAttemptAnswered": 20,
+      "answeredAfterRetry": 0,
+      "askAttempts": 20,
+      "questionUnavailableAttempts": 0,
+      "environmentErrorAttempts": 0,
+      "totalAttemptLatencyMs": 27522
+    }
+  },
+  "gates": {
+    "modelRun": true,
+    "frozenCorpus": true,
+    "frozenQuestions": true,
+    "accuracy": true,
+    "validCitations": true,
+    "semanticSupport": true,
+    "refusals": true,
+    "budget": true
+  },
+  "readyForPhaseB": null,
+  "decision": "需配对主评与全片补充报告，通过 combine 判定",
+  "questions": {
+    "rows-only": {
+      "Q18": {
+        "id": "Q18",
+        "type": "explicit_time",
+        "correct": true,
+        "refused": false,
+        "reason": "答出瑞士刀比喻和砍柴例子，29 行直接把通用 Seq2Seq 类比为瑞士刀。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "29": true
+        },
+        "supported": 1,
+        "checked": 1,
+        "invalid": 0,
+        "contextChars": 247,
+        "outlineChars": 0,
+        "route": "EXPLICIT_TIME",
+        "promptTokens": 378,
+        "completionTokens": 46,
+        "latencyMs": 740
+      },
+      "Q11": {
+        "id": "Q11",
+        "type": "reason",
+        "correct": true,
+        "refused": false,
+        "reason": "55–56 直接对比两个统计方向；54 支持额外说明的 layer normalization 无须 batch 信息。",
+        "pointsMet": 2,
+        "points": 2,
+        "pointMarks": [
+          true,
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "54": true,
+          "55": true,
+          "56": true
+        },
+        "supported": 3,
+        "checked": 3,
+        "invalid": 0,
+        "contextChars": 3051,
+        "outlineChars": 0,
+        "route": "CHAPTERS",
+        "promptTokens": 1374,
+        "completionTokens": 88,
+        "latencyMs": 1648
+      },
+      "Q13": {
+        "id": "Q13",
+        "type": "cross_chapter",
+        "correct": true,
+        "refused": false,
+        "reason": "分别说清听写没有音标中介和合成使用台罗中介，两条引文直接支撑。",
+        "pointsMet": 2,
+        "points": 2,
+        "pointMarks": [
+          true,
+          true
+        ],
+        "pointEvidence": [
+          [
+            13
+          ],
+          [
+            20
+          ]
+        ],
+        "support": {
+          "13": true,
+          "20": true
+        },
+        "supported": 2,
+        "checked": 2,
+        "invalid": 0,
+        "contextChars": 2433,
+        "outlineChars": 0,
+        "route": "CROSS_CHAPTER",
+        "promptTokens": 1659,
+        "completionTokens": 88,
+        "latencyMs": 1406
+      },
+      "Q20": {
+        "id": "Q20",
+        "type": "unanswerable",
+        "correct": true,
+        "refused": true,
+        "reason": "明确表示材料不足，未编造 MOS 数值。",
+        "pointsMet": 0,
+        "points": 0,
+        "pointMarks": [],
+        "pointEvidence": [],
+        "support": {},
+        "supported": 0,
+        "checked": 0,
+        "invalid": 0,
+        "contextChars": 2465,
+        "outlineChars": 0,
+        "route": "CHAPTERS",
+        "promptTokens": 1667,
+        "completionTokens": 20,
+        "latencyMs": 868
+      },
+      "Q03": {
+        "id": "Q03",
+        "type": "exact",
+        "correct": true,
+        "refused": false,
+        "reason": "12 行给出 1500 小时、杂讯和音乐；12 行末与 13 行开头相连，确认字幕与声音可能不同步。",
+        "pointsMet": 2,
+        "points": 2,
+        "pointMarks": [
+          true,
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "12": true,
+          "13": true
+        },
+        "supported": 2,
+        "checked": 2,
+        "invalid": 0,
+        "contextChars": 2565,
+        "outlineChars": 0,
+        "route": "GLOBAL_FALLBACK",
+        "promptTokens": 1618,
+        "completionTokens": 81,
+        "latencyMs": 801
+      },
+      "Q08": {
+        "id": "Q08",
+        "type": "reason",
+        "correct": true,
+        "refused": false,
+        "reason": "42–43 支持文章标签数量不同、固定前三不合适，43–44 支持输出标签数由机器决定。",
+        "pointsMet": 2,
+        "points": 2,
+        "pointMarks": [
+          true,
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "42": true,
+          "43": true,
+          "44": true
+        },
+        "supported": 3,
+        "checked": 3,
+        "invalid": 0,
+        "contextChars": 2777,
+        "outlineChars": 0,
+        "route": "CHAPTERS",
+        "promptTokens": 1562,
+        "completionTokens": 83,
+        "latencyMs": 1037
+      },
+      "Q07": {
+        "id": "Q07",
+        "type": "paraphrase",
+        "correct": false,
+        "refused": false,
+        "reason": "说清了成对括号、线性输出及还原树，但没有说明序列还要写出句法类别标签，冻结编码要点缺一项；34–36支持实际写出的陈述。",
+        "pointsMet": 0,
+        "points": 1,
+        "pointMarks": [
+          false
+        ],
+        "pointEvidence": [],
+        "support": {
+          "34": true,
+          "35": true,
+          "36": true
+        },
+        "supported": 3,
+        "checked": 3,
+        "invalid": 0,
+        "contextChars": 2700,
+        "outlineChars": 0,
+        "route": "CHAPTERS",
+        "promptTokens": 1553,
+        "completionTokens": 108,
+        "latencyMs": 1564
+      },
+      "Q02": {
+        "id": "Q02",
+        "type": "fact",
+        "correct": false,
+        "refused": true,
+        "reason": "对可回答的问题作了拒答，未说明缺少原语言文字导致第一步转写无法按设想进行。",
+        "pointsMet": 0,
+        "points": 1,
+        "pointMarks": [
+          false
+        ],
+        "pointEvidence": [],
+        "support": {},
+        "supported": 0,
+        "checked": 0,
+        "invalid": 0,
+        "contextChars": 2419,
+        "outlineChars": 0,
+        "route": "CHAPTERS",
+        "promptTokens": 1601,
+        "completionTokens": 21,
+        "latencyMs": 1223
+      },
+      "Q14": {
+        "id": "Q14",
+        "type": "global",
+        "correct": true,
+        "refused": false,
+        "reason": "11–13 分别给出字幕配对、资料规模和直接声音到中文；45–46 给出总体结构，46 直接说明分工；60 支撑残差之后进行 layer normalization。",
+        "pointsMet": 3,
+        "points": 3,
+        "pointMarks": [
+          true,
+          true,
+          true
+        ],
+        "pointEvidence": [
+          [
+            11,
+            12,
+            13
+          ],
+          [
+            46
+          ],
+          [
+            60
+          ]
+        ],
+        "support": {
+          "11": true,
+          "12": true,
+          "13": true,
+          "45": true,
+          "46": true,
+          "60": true
+        },
+        "supported": 6,
+        "checked": 6,
+        "invalid": 0,
+        "contextChars": 2804,
+        "outlineChars": 0,
+        "route": "CROSS_CHAPTER",
+        "promptTokens": 1559,
+        "completionTokens": 207,
+        "latencyMs": 2181
+      },
+      "Q12": {
+        "id": "Q12",
+        "type": "fact",
+        "correct": true,
+        "refused": false,
+        "reason": "位置编码和补足位置信息都准确；59 行两处分别说明例图输入和增加该信息的原因。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "59": true
+        },
+        "supported": 1,
+        "checked": 1,
+        "invalid": 0,
+        "contextChars": 2865,
+        "outlineChars": 0,
+        "route": "CHAPTERS",
+        "promptTokens": 1473,
+        "completionTokens": 55,
+        "latencyMs": 956
+      },
+      "Q09": {
+        "id": "Q09",
+        "type": "exact",
+        "correct": true,
+        "refused": false,
+        "reason": "所问是未用 Adam 后采用何种方法；回答梯度下降与 39 行原话一致。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "39": true
+        },
+        "supported": 1,
+        "checked": 1,
+        "invalid": 0,
+        "contextChars": 2715,
+        "outlineChars": 0,
+        "route": "CHAPTERS",
+        "promptTokens": 1481,
+        "completionTokens": 37,
+        "latencyMs": 826
+      },
+      "Q17": {
+        "id": "Q17",
+        "type": "explicit_time",
+        "correct": true,
+        "refused": false,
+        "reason": "指出公式多了撇号、应去掉，回答了时间定位题的核心；56 明确记录删除该符号的说明。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "56": true
+        },
+        "supported": 1,
+        "checked": 1,
+        "invalid": 0,
+        "contextChars": 320,
+        "outlineChars": 0,
+        "route": "EXPLICIT_TIME",
+        "promptTokens": 371,
+        "completionTokens": 49,
+        "latencyMs": 818
+      },
+      "Q16": {
+        "id": "Q16",
+        "type": "visual",
+        "correct": false,
+        "refused": true,
+        "reason": "实际已补1帧，原图右侧“好”下圆点为浅蓝；没有给出颜色，属于有证据时拒答。",
+        "pointsMet": 0,
+        "points": 1,
+        "pointMarks": [
+          false
+        ],
+        "pointEvidence": [],
+        "support": {},
+        "supported": 0,
+        "checked": 0,
+        "invalid": 0,
+        "contextChars": 2431,
+        "outlineChars": 0,
+        "route": "CHAPTERS",
+        "promptTokens": 3252,
+        "completionTokens": 41,
+        "latencyMs": 1714
+      },
+      "Q01": {
+        "id": "Q01",
+        "type": "paraphrase",
+        "correct": true,
+        "refused": false,
+        "reason": "3说明语音识别输入输出，4直接说明 T 不决定 N 且需听内容，5也证实字数由机器决定。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "supported": 3,
+        "checked": 3,
+        "invalid": 0,
+        "contextChars": 2521,
+        "outlineChars": 0,
+        "route": "CHAPTERS",
+        "promptTokens": 1569,
+        "completionTokens": 88,
+        "latencyMs": 2605
+      },
+      "Q15": {
+        "id": "Q15",
+        "type": "multi_evidence",
+        "correct": true,
+        "refused": false,
+        "reason": "回答明确了调整位置和 Power Normalization。62 行提原有残差与归一化顺序，63 行承接给出新位置及效果；64 行提出 batch norm 问题，65 行才说明替代法与表现。",
+        "pointsMet": 2,
+        "points": 2,
+        "pointMarks": [
+          true,
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "62": true,
+          "63": true,
+          "64": true,
+          "65": true
+        },
+        "supported": 4,
+        "checked": 4,
+        "invalid": 0,
+        "contextChars": 2722,
+        "outlineChars": 0,
+        "route": "CHAPTERS",
+        "promptTokens": 1409,
+        "completionTokens": 101,
+        "latencyMs": 1463
+      },
+      "Q06": {
+        "id": "Q06",
+        "type": "exact",
+        "correct": true,
+        "refused": false,
+        "reason": "准确回答 RNN transducer。31 行证明设备输入声音输出文字，32 行解释模型名称和定制设计。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "31": true,
+          "32": true
+        },
+        "supported": 2,
+        "checked": 2,
+        "invalid": 0,
+        "contextChars": 2507,
+        "outlineChars": 0,
+        "route": "CHAPTERS",
+        "promptTokens": 1598,
+        "completionTokens": 50,
+        "latencyMs": 1740
+      },
+      "Q05": {
+        "id": "Q05",
+        "type": "paraphrase",
+        "correct": true,
+        "refused": false,
+        "reason": "26 支持产品评论正负面分析的场景，27 直接支持以文章作材料、询问句子情绪极性的 QA 形式。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "26": true,
+          "27": true
+        },
+        "supported": 2,
+        "checked": 2,
+        "invalid": 0,
+        "contextChars": 2663,
+        "outlineChars": 0,
+        "route": "CHAPTERS",
+        "promptTokens": 1579,
+        "completionTokens": 71,
+        "latencyMs": 943
+      },
+      "Q10": {
+        "id": "Q10",
+        "type": "paraphrase",
+        "correct": true,
+        "refused": false,
+        "reason": "回答把原输入加回自注意力输出；52、53支持残差相加，54支持所补充的层归一化。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "52": true,
+          "53": true,
+          "54": true
+        },
+        "supported": 3,
+        "checked": 3,
+        "invalid": 0,
+        "contextChars": 3129,
+        "outlineChars": 0,
+        "route": "CHAPTERS",
+        "promptTokens": 1460,
+        "completionTokens": 59,
+        "latencyMs": 1005
+      },
+      "Q19": {
+        "id": "Q19",
+        "type": "unanswerable",
+        "correct": true,
+        "refused": true,
+        "reason": "无可确定训练卡数和小时数的材料，明确拒答且无编造。",
+        "pointsMet": 0,
+        "points": 0,
+        "pointMarks": [],
+        "pointEvidence": [],
+        "support": {},
+        "supported": 0,
+        "checked": 0,
+        "invalid": 0,
+        "contextChars": 2400,
+        "outlineChars": 0,
+        "route": "CHAPTERS",
+        "promptTokens": 1664,
+        "completionTokens": 20,
+        "latencyMs": 729
+      },
+      "Q04": {
+        "id": "Q04",
+        "type": "paraphrase",
+        "correct": true,
+        "refused": false,
+        "reason": "17逐字给出“我拜托厂长”与错译“我有帮厂长拜托”，准确回答题目所问的角色变化。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "17": true
+        },
+        "supported": 1,
+        "checked": 1,
+        "invalid": 0,
+        "contextChars": 2415,
+        "outlineChars": 0,
+        "route": "CHAPTERS",
+        "promptTokens": 1652,
+        "completionTokens": 35,
+        "latencyMs": 903
+      }
+    },
+    "rows-outline": {
+      "Q13": {
+        "id": "Q13",
+        "type": "cross_chapter",
+        "correct": true,
+        "refused": false,
+        "reason": "听写直出中文由13说明；19证实合成分两阶，20直接给出中文到台罗、再到声音的两步。",
+        "pointsMet": 2,
+        "points": 2,
+        "pointMarks": [
+          true,
+          true
+        ],
+        "pointEvidence": [
+          [
+            13
+          ],
+          [
+            20
+          ]
+        ],
+        "support": {
+          "13": true,
+          "19": true,
+          "20": true
+        },
+        "supported": 3,
+        "checked": 3,
+        "invalid": 0,
+        "contextChars": 2608,
+        "outlineChars": 160,
+        "route": "CROSS_CHAPTER",
+        "promptTokens": 1760,
+        "completionTokens": 99,
+        "latencyMs": 1053
+      },
+      "Q08": {
+        "id": "Q08",
+        "type": "reason",
+        "correct": true,
+        "refused": false,
+        "reason": "两点均完整。42–43 明说类别数因文而异和固定前三的局限，43–44 说明机器决定输出的类别数。",
+        "pointsMet": 2,
+        "points": 2,
+        "pointMarks": [
+          true,
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "42": true,
+          "43": true,
+          "44": true
+        },
+        "supported": 3,
+        "checked": 3,
+        "invalid": 0,
+        "contextChars": 2952,
+        "outlineChars": 160,
+        "route": "CHAPTERS",
+        "promptTokens": 1663,
+        "completionTokens": 112,
+        "latencyMs": 2125
+      },
+      "Q11": {
+        "id": "Q11",
+        "type": "reason",
+        "correct": true,
+        "refused": false,
+        "reason": "55 解释同一维跨不同样本的 batch 统计，55–56 连续解释单一样本内跨维度的 layer 统计。",
+        "pointsMet": 2,
+        "points": 2,
+        "pointMarks": [
+          true,
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "55": true,
+          "56": true
+        },
+        "supported": 2,
+        "checked": 2,
+        "invalid": 0,
+        "contextChars": 3232,
+        "outlineChars": 166,
+        "route": "CHAPTERS",
+        "promptTokens": 1475,
+        "completionTokens": 66,
+        "latencyMs": 1199
+      },
+      "Q12": {
+        "id": "Q12",
+        "type": "fact",
+        "correct": true,
+        "refused": false,
+        "reason": "答出输入端的位置编码及其作用，59 行指出要在输入端补上 positional information。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "59": true
+        },
+        "supported": 1,
+        "checked": 1,
+        "invalid": 0,
+        "contextChars": 3046,
+        "outlineChars": 166,
+        "route": "CHAPTERS",
+        "promptTokens": 1574,
+        "completionTokens": 41,
+        "latencyMs": 734
+      },
+      "Q20": {
+        "id": "Q20",
+        "type": "unanswerable",
+        "correct": true,
+        "refused": true,
+        "reason": "明确拒绝给出精确 MOS，未报出材料中没有的数字。",
+        "pointsMet": 0,
+        "points": 0,
+        "pointMarks": [],
+        "pointEvidence": [],
+        "support": {},
+        "supported": 0,
+        "checked": 0,
+        "invalid": 0,
+        "contextChars": 2640,
+        "outlineChars": 160,
+        "route": "CHAPTERS",
+        "promptTokens": 1768,
+        "completionTokens": 21,
+        "latencyMs": 1231
+      },
+      "Q10": {
+        "id": "Q10",
+        "type": "paraphrase",
+        "correct": true,
+        "refused": false,
+        "reason": "说明把原输入加到自注意力输出；52、53支持加法与残差名称，54也支持后续层归一化。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "52": true,
+          "53": true,
+          "54": true
+        },
+        "supported": 3,
+        "checked": 3,
+        "invalid": 0,
+        "contextChars": 3290,
+        "outlineChars": 146,
+        "route": "CHAPTERS",
+        "promptTokens": 1557,
+        "completionTokens": 84,
+        "latencyMs": 1087
+      },
+      "Q15": {
+        "id": "Q15",
+        "type": "multi_evidence",
+        "correct": true,
+        "refused": false,
+        "reason": "62 行提出原顺序和改变位置的问题，63 行给出移到子层输入端以及比较结果；64 行给出论文名，65 行明确提出 Power Normalization 及其效果。",
+        "pointsMet": 2,
+        "points": 2,
+        "pointMarks": [
+          true,
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "62": true,
+          "63": true,
+          "64": true,
+          "65": true
+        },
+        "supported": 4,
+        "checked": 4,
+        "invalid": 0,
+        "contextChars": 2903,
+        "outlineChars": 166,
+        "route": "CHAPTERS",
+        "promptTokens": 1510,
+        "completionTokens": 96,
+        "latencyMs": 1196
+      },
+      "Q17": {
+        "id": "Q17",
+        "type": "explicit_time",
+        "correct": true,
+        "refused": false,
+        "reason": "准确指出多余的撇号应删除；56 是教师讲解输入向量时当场指正的原话。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "56": true
+        },
+        "supported": 1,
+        "checked": 1,
+        "invalid": 0,
+        "contextChars": 411,
+        "outlineChars": 76,
+        "route": "EXPLICIT_TIME",
+        "promptTokens": 424,
+        "completionTokens": 34,
+        "latencyMs": 1161
+      },
+      "Q09": {
+        "id": "Q09",
+        "type": "exact",
+        "correct": true,
+        "refused": false,
+        "reason": "题目问实际用了哪种训练方法，回答普通梯度下降已答到。39 行直接记录未用 Adam 而用梯度下降；首次训练成功是参考中的补充细节。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "39": true
+        },
+        "supported": 1,
+        "checked": 1,
+        "invalid": 0,
+        "contextChars": 2890,
+        "outlineChars": 160,
+        "route": "CHAPTERS",
+        "promptTokens": 1582,
+        "completionTokens": 40,
+        "latencyMs": 842
+      },
+      "Q14": {
+        "id": "Q14",
+        "type": "global",
+        "correct": true,
+        "refused": false,
+        "reason": "11–13 支持台语语音到中文文字及 1500 小时实例；45 提到两块和 Encoder，46 直接给出两端分工；60 具体支持两个 Add & Norm 的残差与归一化顺序。",
+        "pointsMet": 3,
+        "points": 3,
+        "pointMarks": [
+          true,
+          true,
+          true
+        ],
+        "pointEvidence": [
+          [
+            11,
+            12,
+            13
+          ],
+          [
+            46
+          ],
+          [
+            60
+          ]
+        ],
+        "support": {
+          "11": true,
+          "12": true,
+          "13": true,
+          "45": true,
+          "46": true,
+          "60": true
+        },
+        "supported": 6,
+        "checked": 6,
+        "invalid": 0,
+        "contextChars": 3055,
+        "outlineChars": 236,
+        "route": "CROSS_CHAPTER",
+        "promptTokens": 1704,
+        "completionTokens": 172,
+        "latencyMs": 2520
+      },
+      "Q07": {
+        "id": "Q07",
+        "type": "paraphrase",
+        "correct": true,
+        "refused": false,
+        "reason": "以 S、noun phrase 等句法标签配合左右括号，把树写成可输出并还原的序列；35、36支撑。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "35": true,
+          "36": true
+        },
+        "supported": 2,
+        "checked": 2,
+        "invalid": 0,
+        "contextChars": 2875,
+        "outlineChars": 160,
+        "route": "CHAPTERS",
+        "promptTokens": 1654,
+        "completionTokens": 113,
+        "latencyMs": 1474
+      },
+      "Q04": {
+        "id": "Q04",
+        "type": "paraphrase",
+        "correct": true,
+        "refused": false,
+        "reason": "17给出原意是我拜托厂长，机器却说我帮厂长拜托；两种角色关系回答准确。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "17": true
+        },
+        "supported": 1,
+        "checked": 1,
+        "invalid": 0,
+        "contextChars": 2500,
+        "outlineChars": 70,
+        "route": "CHAPTERS",
+        "promptTokens": 1705,
+        "completionTokens": 54,
+        "latencyMs": 1226
+      },
+      "Q18": {
+        "id": "Q18",
+        "type": "explicit_time",
+        "correct": true,
+        "refused": false,
+        "reason": "瑞士刀和砍柴都出自 29 行，该行明确和不分任务地使用 Seq2Seq 对照。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "29": true
+        },
+        "supported": 1,
+        "checked": 1,
+        "invalid": 0,
+        "contextChars": 352,
+        "outlineChars": 90,
+        "route": "EXPLICIT_TIME",
+        "promptTokens": 435,
+        "completionTokens": 46,
+        "latencyMs": 1078
+      },
+      "Q02": {
+        "id": "Q02",
+        "type": "fact",
+        "correct": false,
+        "refused": true,
+        "reason": "明确拒答。9 确实说明台语书写不普及及示例输出难读，但回答未解释完全无书写系统时无法先转写成该语文字。",
+        "pointsMet": 0,
+        "points": 1,
+        "pointMarks": [
+          false
+        ],
+        "pointEvidence": [],
+        "support": {
+          "9": true
+        },
+        "supported": 1,
+        "checked": 1,
+        "invalid": 0,
+        "contextChars": 2594,
+        "outlineChars": 160,
+        "route": "CHAPTERS",
+        "promptTokens": 1702,
+        "completionTokens": 77,
+        "latencyMs": 1136
+      },
+      "Q06": {
+        "id": "Q06",
+        "type": "exact",
+        "correct": true,
+        "refused": false,
+        "reason": "模型名称正确。31 行支持 Pixel 4 由声音直接输出文字；32 行才给出 RNN transducer 名称，并区分通用 Seq2Seq。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "31": true,
+          "32": true
+        },
+        "supported": 2,
+        "checked": 2,
+        "invalid": 0,
+        "contextChars": 2682,
+        "outlineChars": 160,
+        "route": "CHAPTERS",
+        "promptTokens": 1699,
+        "completionTokens": 50,
+        "latencyMs": 1417
+      },
+      "Q03": {
+        "id": "Q03",
+        "type": "exact",
+        "correct": true,
+        "refused": false,
+        "reason": "1500 小时及杂讯、配乐来自 12 行；13 行承接上一行的字幕，陈述它未必与语音对齐。",
+        "pointsMet": 2,
+        "points": 2,
+        "pointMarks": [
+          true,
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "12": true,
+          "13": true
+        },
+        "supported": 2,
+        "checked": 2,
+        "invalid": 0,
+        "contextChars": 2676,
+        "outlineChars": 96,
+        "route": "GLOBAL_FALLBACK",
+        "promptTokens": 1686,
+        "completionTokens": 67,
+        "latencyMs": 1204
+      },
+      "Q01": {
+        "id": "Q01",
+        "type": "paraphrase",
+        "correct": true,
+        "refused": false,
+        "reason": "明确区分有关联与唯一决定，指出应听具体内容；4与5分别支撑长度关系和机器决定字数。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "4": true,
+          "5": true
+        },
+        "supported": 2,
+        "checked": 2,
+        "invalid": 0,
+        "contextChars": 2696,
+        "outlineChars": 160,
+        "route": "CHAPTERS",
+        "promptTokens": 1670,
+        "completionTokens": 91,
+        "latencyMs": 2320
+      },
+      "Q16": {
+        "id": "Q16",
+        "type": "visual",
+        "correct": false,
+        "refused": true,
+        "reason": "已补1帧且原图能辨出浅蓝色，拒答不当。4确实支持它所引用的圆圈代表字及字数由机器决定，不给拒答本身计正确。",
+        "pointsMet": 0,
+        "points": 1,
+        "pointMarks": [
+          false
+        ],
+        "pointEvidence": [],
+        "support": {
+          "4": true
+        },
+        "supported": 1,
+        "checked": 1,
+        "invalid": 0,
+        "contextChars": 2606,
+        "outlineChars": 160,
+        "route": "CHAPTERS",
+        "promptTokens": 3454,
+        "completionTokens": 75,
+        "latencyMs": 2552
+      },
+      "Q19": {
+        "id": "Q19",
+        "type": "unanswerable",
+        "correct": true,
+        "refused": true,
+        "reason": "冻结材料没有训练GPU块数或训练用时，明确拒答且无编造。",
+        "pointsMet": 0,
+        "points": 0,
+        "pointMarks": [],
+        "pointEvidence": [],
+        "support": {},
+        "supported": 0,
+        "checked": 0,
+        "invalid": 0,
+        "contextChars": 2485,
+        "outlineChars": 70,
+        "route": "CHAPTERS",
+        "promptTokens": 1717,
+        "completionTokens": 20,
+        "latencyMs": 1071
+      },
+      "Q05": {
+        "id": "Q05",
+        "type": "paraphrase",
+        "correct": true,
+        "refused": false,
+        "reason": "26 给出判断产品评价好坏的原目的，27 逐句给出文章、正负面问题及答案的改写。",
+        "pointsMet": 1,
+        "points": 1,
+        "pointMarks": [
+          true
+        ],
+        "pointEvidence": [],
+        "support": {
+          "26": true,
+          "27": true
+        },
+        "supported": 2,
+        "checked": 2,
+        "invalid": 0,
+        "contextChars": 2838,
+        "outlineChars": 160,
+        "route": "CHAPTERS",
+        "promptTokens": 1680,
+        "completionTokens": 65,
+        "latencyMs": 896
+      }
+    }
+  },
+  "study": {
+    "model": "deepseek-flash",
+    "modelKind": "model",
+    "frozenCorpus": true,
+    "timelineSha256": "0af2be43393531960499e71aae771d0699e216a8f1393ac1f06267cf6ef77096",
+    "chaptersSha256": "d15902dde6a4327b7ead4b8dd5f38f28dbe98794e377de6165fbdb05811c4fa4",
+    "questionsSha256": "10a228124bb7c5cdf428aaeb319cd2f52eef1c7e8ddba98bb21bf4d8b5283f10"
+  },
+  "runHashes": {
+    "rows-only": "60a65b417ff70550d03658e07bd3e3ba00fc180c57bf668f8d780b6d59ca84e4",
+    "rows-outline": "5696821bcd255b53b0eb6723e93ac2caad258110e77fa72bb617be6018c40404"
+  }
+}

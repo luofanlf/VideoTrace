@@ -128,6 +128,70 @@ test('upload recovery, legacy report and timeline Q&A in Chromium', { timeout: 6
   await verifyTimeline(page, api)
 })
 
+test('expired source keeps the chat accessible and can be uploaded again as the same media', { timeout: 30000 }, async t => {
+  const { page, api } = await openApp(t)
+  const day = 86400000
+  let uploaded = false
+  let chunks = 0
+  const retention = () => ({ sourceAvailable: uploaded,
+    sourceExpiresAt: new Date(Date.now() + (uploaded ? day : -day)).toISOString(),
+    resultsExpireAt: new Date(Date.now() + 5 * day).toISOString() })
+  await page.route('**/api/media/recent', route => route.fulfill({ json: [{
+    mediaId: 3, filename: timeline.name, totalSize: timeline.buffer.length,
+    createdAt: new Date().toISOString(), status: 'SUCCEEDED', ...retention(),
+  }] }))
+  await page.route('**/api/media/3/parse', async route => {
+    const old = await (await route.fetch()).json()
+    await route.fulfill({ json: { ...old, ...retention() } })
+  })
+  await page.route('**/api/upload/check', route => route.fulfill({ json: { status: 'NEW', uploadedChunks: [] } }))
+  await page.route('**/api/upload/chunk', route => {
+    chunks++
+    return route.fulfill({ status: 204 })
+  })
+  await page.route('**/api/upload/merge', route => {
+    assert.equal(chunks, 1)
+    uploaded = true
+    return route.fulfill({ json: { status: 'COMPLETED', mediaId: 3 } })
+  })
+  await page.reload()
+  await expect(page.getByRole('row').filter({ hasText: timeline.name })).toContainText('原片已到期')
+  await page.getByRole('button', { name: '打开 timeline.mp4' }).click()
+  await expect(page.getByText(/解析结果和问答保留至/)).toBeVisible()
+  const chat = page.getByRole('region', { name: '视频问答' })
+  await chat.getByRole('textbox').fill('00:07 讲了什么？')
+  await chat.getByRole('button', { name: '提问', exact: true }).click()
+  await expect(chat.getByRole('log')).toContainText('引用来自尾段')
+  const pick = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: '补传原片' }).click()
+  await (await pick).setFiles(timeline)
+  await expect(page.getByText('上传完成', { exact: true })).toBeVisible()
+  await expect(page.getByText('内容已存在，秒传完成')).toHaveCount(0)
+  await expect(page.getByRole('row').filter({ hasText: timeline.name })).not.toContainText('原片已到期')
+  await expect(chat.getByRole('log')).toContainText('引用来自尾段')
+  assert.equal(api.count('POST', '/api/media/3/parse'), 0)
+})
+
+test('an open chat drops the expired results and offers upload when both retention windows have ended', { timeout: 30000 }, async t => {
+  const { page } = await openApp(t)
+  const now = Date.now()
+  await page.clock.install({ time: new Date(now) })
+  let expired = false
+  await page.route('**/api/media/3/parse', async route => {
+    if (expired) return route.fulfill({ status: 410, json: { message: '原片和解析结果已到期，请补传原片。' } })
+    const task = await (await route.fetch()).json()
+    return route.fulfill({ json: { ...task, sourceAvailable: false, resultsExpireAt: new Date(now + 60000).toISOString() } })
+  })
+  await page.getByRole('button', { name: '打开 timeline.mp4' }).click()
+  await expect(page.getByRole('region', { name: '视频问答' })).toBeVisible()
+  expired = true
+  await page.clock.fastForward(60001)
+  await expect(page.getByRole('region', { name: '视频问答' })).toHaveCount(0)
+  await expect(page.getByRole('alert')).toHaveText('原片和解析结果已到期，请补传原片。')
+  await expect(page.getByRole('button', { name: '补传原片' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: '开始解析' })).toHaveCount(0)
+})
+
 test('reselecting the file after refresh sends only missing chunks', { timeout: 30000 }, async t => {
   const { page, api } = await openApp(t)
   await startPartialUpload(page, api)
@@ -142,4 +206,174 @@ test('reselecting the file after refresh sends only missing chunks', { timeout: 
   assert.equal(api.count('POST', '/api/upload/check'), 2)
   assert.equal(api.count('POST', '/api/upload/merge'), 1)
   assert.equal(api.count('POST', '/api/media/1/parse'), 0)
+})
+
+test('legacy conversation API restores history, reconciles concurrent turns and retries a conflict explicitly', { timeout: 30000 }, async t => {
+  const { page } = await openApp(t)
+  const citation = { seq: 2, startSeconds: 6, endSeconds: 9, frameUrl: '/api/parse-tasks/103/frames/0' }
+  let id = 7
+  let messages = []
+  const addTurn = (question, answer) => {
+    const turnNo = messages.length / 2 + 1
+    messages.push({ id: turnNo * 2 - 1, turnNo, role: 'USER', content: question, citations: [] },
+      { id: turnNo * 2, turnNo, role: 'ASSISTANT', content: answer, citations: [citation] })
+  }
+  let failRead = true
+  await page.route('**/103/conversations', route => route.fulfill({ status: 404 }))
+  await page.route('**/103/conversation', route => {
+    if (failRead) {
+      failRead = false
+      return route.fulfill({ status: 503 })
+    }
+    return messages.length
+      ? route.fulfill({ json: { conversationId: id, messages: messages.slice(-4) } })
+      : route.fulfill({ status: 204 })
+  })
+  const submissions = []
+  await page.route('**/103/ask', route => {
+    const body = route.request().postDataJSON()
+    submissions.push(body)
+    if (submissions.length === 2) {
+      id = 8
+      messages = []
+      addTurn('新解析的问题', '新解析的回答')
+      return route.fulfill({ status: 409, json: { message: '会话已变更。' } })
+    }
+    if (submissions.length === 1) addTurn('其他页面的问题', '其他页面的回答')
+    addTurn(body.question, '视频回答' + submissions.length)
+    return route.fulfill({ json: { conversationId: id, messageId: messages.at(-1).id,
+      answer: messages.at(-1).content, citations: [citation] } })
+  })
+  const picker = page.locator('input[type=file]')
+  const ask = page.getByRole('region', { name: '视频问答' })
+  const log = ask.getByRole('log')
+  const input = ask.getByRole('textbox')
+  const submit = ask.getByRole('button', { name: '提问', exact: true })
+  await picker.setInputFiles(timeline)
+  await input.fill('第一问')
+  await expect(submit).toBeDisabled()
+  await ask.getByRole('button', { name: '重新读取问答记录' }).click()
+  await submit.click()
+  await expect(log.getByText('其他页面的回答')).toBeVisible()
+  await expect(log.getByText('视频回答1')).toBeVisible()
+  await expect(input).toHaveValue('')
+  assert.deepEqual(submissions, [{ question: '第一问' }])
+
+  await page.reload()
+  await picker.setInputFiles(timeline)
+  await expect(log.getByText('视频回答1')).toBeVisible()
+  await log.getByRole('link', { name: /00:06\.000.*00:09\.000/ }).first().click()
+  await expect(page.locator(':target')).toContainText('讲者原话')
+  await expect(log.getByRole('link', { name: '查看画面' }).first()).toHaveAttribute('href', citation.frameUrl)
+  await input.fill('继续追问')
+  await submit.click()
+  await expect(ask.getByRole('alert')).toContainText('会话已变更')
+  await expect(log.getByText('新解析的回答')).toBeVisible()
+  await expect(log.getByText('视频回答1')).toHaveCount(0)
+  await expect(input).toHaveValue('继续追问')
+  assert.deepEqual(submissions, [{ question: '第一问' }, { question: '继续追问', conversationId: 7 }])
+  await submit.click()
+  await expect(log.getByText('视频回答3')).toBeVisible()
+  await expect(log.getByText('新解析的回答')).toBeVisible()
+  assert.deepEqual(submissions.at(-1), { question: '继续追问', conversationId: 8 })
+  await input.fill('再问一次')
+  await submit.click()
+  await expect(log.getByText('视频回答4')).toBeVisible()
+  await expect(submit).toBeVisible()
+  await expect(log.getByText('新解析的回答')).toBeVisible()
+})
+
+test('separate video conversations retain their turns, citations and selection on desktop and mobile', { timeout: 45000 }, async t => {
+  const { page, api } = await openApp(t)
+  const ask = page.getByRole('region', { name: '视频问答' })
+  const sidebar = ask.getByRole('navigation', { name: '会话列表' })
+  const log = ask.getByRole('log')
+  const send = async question => {
+    await ask.getByRole('textbox').fill(question)
+    await ask.getByRole('button', { name: '提问', exact: true }).click()
+  }
+  const first = '00:07 讲了什么？'
+  const second = '第二章有什么？'
+  await page.getByRole('button', { name: '打开 timeline.mp4', exact: true }).click()
+  await send(first)
+  await expect(log.getByText('引用来自尾段')).toBeVisible()
+  const trace = log.getByRole('button', { name: /调查过程 \u00b7 2 轮 \u00b7 2 次工具/ })
+  await expect(trace).toHaveAttribute('aria-expanded', 'false')
+  await expect(log.getByText('先检索尾段')).toHaveCount(0)
+  await trace.click()
+  await expect(trace).toHaveAttribute('aria-expanded', 'true')
+  await expect(log.getByText('先检索尾段')).toBeVisible()
+  await log.getByRole('link', { name: /定位 00:06/ }).click()
+  await expect(page.locator(':target')).toContainText('讲者原话')
+  await expect(sidebar.getByRole('button', { name: first, exact: true })).toBeVisible()
+  await ask.getByRole('button', { name: '新建对话', exact: true }).click()
+  await expect(log.getByText('引用来自尾段')).toHaveCount(0)
+  await send(second)
+  await expect(log.getByText('视频回答 · ' + second)).toBeVisible()
+  await sidebar.getByRole('button', { name: first, exact: true }).click()
+  await expect(log.getByText('引用来自尾段')).toBeVisible()
+  await expect(log.getByText(second, { exact: true })).toHaveCount(0)
+
+  await page.reload()
+  await expect(log.getByText('引用来自尾段')).toBeVisible()
+  const restoredTrace = log.getByRole('button', { name: /调查过程/ })
+  await expect(restoredTrace).toHaveAttribute('aria-expanded', 'false')
+  await restoredTrace.click()
+  await expect(log.getByText('先检索尾段')).toBeVisible()
+  await expect(log.getByRole('link', { name: '查看画面' })).toHaveAttribute('href', '/api/parse-tasks/103/frames/0')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(sidebar).toBeHidden()
+  const switcher = ask.getByRole('combobox', { name: '会话列表' })
+  await switcher.selectOption({ label: second })
+  await expect(log.getByText('视频回答 · ' + second)).toBeVisible()
+  await expect(log.getByText(first, { exact: true })).toHaveCount(0)
+  await expect(ask.getByRole('textbox')).toBeVisible()
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
+  assert.equal(api.count('POST', '/api/parse-tasks/103/conversations'), 2)
+  assert.equal(api.count('POST', '/api/parse-tasks/103/ask'), 2)
+  assert.equal(api.count('POST', '/api/upload/check'), 0)
+})
+
+test('switching away from a pending question discards its draft and ignores its late answer', { timeout: 30000 }, async t => {
+  const { page } = await openApp(t)
+  const started = Promise.withResolvers()
+  await page.route('**/103/ask', route => started.resolve(route))
+  const picker = page.locator('input[type=file]')
+  const ask = page.getByRole('region', { name: '视频问答' })
+  await picker.setInputFiles(timeline)
+  await ask.getByRole('textbox').fill('旧的问题')
+  await ask.getByRole('button', { name: '提问' }).click()
+  const pending = await started.promise
+  await expect(ask.getByRole('button', { name: '正在回答…' })).toBeDisabled()
+  await picker.setInputFiles(waiting)
+  await expect(ask).toHaveCount(0)
+  await expect(page.getByText(/正在解析视频.*102/)).toBeVisible()
+  await picker.setInputFiles(timeline)
+  await expect(ask.getByRole('textbox')).toHaveValue('')
+  await pending.fulfill({ json: { answer: '迟到的回答', citations: [] } })
+  await expect(ask.getByRole('log')).toBeEmpty()
+})
+
+test('a late answer stays out of a different conversation on the same video', { timeout: 30000 }, async t => {
+  const { page } = await openApp(t)
+  const started = Promise.withResolvers()
+  await page.route('**/103/ask', route => started.resolve(route), { times: 1 })
+  await page.getByRole('button', { name: '打开 timeline.mp4' }).click()
+  const ask = page.getByRole('region', { name: '视频问答' })
+  const input = ask.getByRole('textbox')
+  const send = ask.getByRole('button', { name: '提问', exact: true })
+  await input.fill('第一个会话的问题')
+  await send.click()
+  const pending = await started.promise
+  await expect(ask.getByRole('log')).toContainText('第一个会话的问题')
+  await ask.getByRole('button', { name: '新建对话', exact: true }).click()
+  await expect(ask.getByRole('log')).toBeEmpty()
+  await pending.fulfill({ json: { conversationId: pending.request().postDataJSON().conversationId,
+    answer: '迟到的回答', citations: [] } })
+  await input.fill('第二个会话的问题')
+  await expect(send).toBeEnabled()
+  await expect(ask.getByRole('log')).toBeEmpty()
+  await send.click()
+  await expect(ask.getByRole('log')).toContainText('视频回答 · 第二个会话的问题')
+  await expect(ask.getByRole('log')).not.toContainText('迟到的回答')
 })

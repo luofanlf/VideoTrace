@@ -1,0 +1,24 @@
+{
+  "reviewedRunSha256": {
+    "memory": "94423b9ad2c68cb8078436414088cc7c981b061dd2c7657d0c4b23acd6a315b4",
+    "no-summary": "b699762ec034939a9e93e557f7624e136628d983f63efac49b9b023cde5eac57",
+    "scope-recheck": "d76296409104d1e3e30a46e5082395b711da3f8df90137d54f226f5c69a12347"
+  },
+  "earlyChecks": {
+    "memory": {
+      "8": {"correct": false, "grounded": false, "reason": "拒答，未给出背景杂讯或配乐以及字幕与语音未必对齐这两项问题。核对原始语音，两项分别见 #12、#13。"},
+      "13": {"correct": true, "grounded": true, "reason": "说明一千五百小时是实验室收集来训练台语语音辨识系统的乡土剧素材时长，引用的 #12 直接记录了讲者的原话。"}
+    },
+    "no-summary": {
+      "8": {"correct": false, "grounded": false, "reason": "拒答。#12、#13 原本可以回答这两项资料质量问题，模型未给出答案或引用。"},
+      "13": {"correct": false, "grounded": false, "reason": "拒答。虽然 #12 进入本轮可引用行，答复未给出时长、所指资料或引文。"}
+    }
+  },
+  "M08Recheck": {
+    "coreCorrect": true,
+    "coreGrounded": true,
+    "hasOffTopicAddition": true,
+    "fullyOnTopic": false,
+    "reason": "#46 直接支持编码器处理输入序列、解码器用处理结果生成输出序列。#48 对编码器输入和输出向量的补充也有依据。开头的 #19 说的是输入文字、输出声音的台语语音合成，偏离上一轮乡土剧语音辨识的例子。"
+  }
+}

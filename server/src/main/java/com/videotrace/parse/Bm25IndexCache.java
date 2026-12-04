@@ -54,6 +54,25 @@ class Bm25IndexCache {
         }
     }
 
+    List<Long> cachedTasks() {
+        lock.readLock().lock();
+        try { return entries.keySet().stream().map(Key::task).distinct().toList(); }
+        finally { lock.readLock().unlock(); }
+    }
+
+    void evict(long task) throws IOException {
+        lock.writeLock().lock();
+        try {
+            var iterator = entries.entrySet().iterator();
+            while (iterator.hasNext()) {
+                var entry = iterator.next();
+                if (entry.getKey().task != task) continue;
+                entry.getValue().index.close();
+                iterator.remove();
+            }
+        } finally { lock.writeLock().unlock(); }
+    }
+
     @PreDestroy
     void close() throws IOException {
         lock.writeLock().lock();

@@ -3,6 +3,7 @@ import { displayTime, observeParse, readParseConfig, resumeParse, timelineEvents
 import AskPanel from './AskPanel.jsx'
 import ReportChapters from './ReportChapters.jsx'
 import ReportSections from './ReportSections.jsx'
+import { watchExpiries, retentionText } from './retention.js'
 
 const statusText = {
   QUEUED: '等待解析', RUNNING: '正在解析视频', SUCCEEDED: '解析完成', FAILED: '解析失败',
@@ -22,10 +23,11 @@ function transcriptLabel(timeline) {
   return timeline.transcriptSource || '语音转写'
 }
 
-export default function ParseTimeline({ mediaId }) {
+export default function ParseTimeline({ mediaId, chatView, onPublished, onReupload, uploadBusy }) {
   const [task, setTask] = useState(null)
   const [config, setConfig] = useState(null)
   const [error, setError] = useState('')
+  const [requiresUpload, setRequiresUpload] = useState(false)
   const [action, setAction] = useState('lookup')
   const request = useRef(null)
 
@@ -36,6 +38,7 @@ export default function ParseTimeline({ mediaId }) {
     request.current = controller
     setAction(nextAction)
     setError('')
+    setRequiresUpload(false)
     try {
       let latestTask = null
       const publish = result => {
@@ -50,7 +53,13 @@ export default function ParseTimeline({ mediaId }) {
         if (!signal.aborted) setConfig(result)
       }
     } catch (cause) {
-      if (!signal.aborted) setError(cause instanceof TypeError ? '无法连接解析服务，恢复连接后可重新查询任务。' : cause.message)
+      if (!signal.aborted) {
+        if (cause.status === 410) {
+          setTask(null)
+          setRequiresUpload(true)
+        }
+        setError(cause instanceof TypeError ? '无法连接解析服务，恢复连接后可重新查询任务。' : cause.message)
+      }
     } finally {
       if (request.current === controller) {
         request.current = null
@@ -67,6 +76,12 @@ export default function ParseTimeline({ mediaId }) {
     }
   }, [load])
 
+  const published = task?.status === 'SUCCEEDED'
+  useEffect(() => { if (published) onPublished?.() }, [published, onPublished])
+  useEffect(() => watchExpiries([task?.sourceExpiresAt, task?.resultsExpireAt], () => {
+    if (Date.parse(task?.resultsExpireAt) <= Date.now()) setTask(null)
+    load()
+  }), [task, load])
   const timeline = task?.status === 'SUCCEEDED' ? task.timeline : null
   const events = useMemo(() => timeline ? timelineEvents(timeline) : [], [timeline])
   const report = timeline?.report
@@ -76,21 +91,25 @@ export default function ParseTimeline({ mediaId }) {
   if (task) description = statusText[task.status] + ' · 任务 ' + task.taskId
 
   return (
-    <section className="parse-panel" aria-labelledby="parse-heading">
-      <div className="transfer-head">
+    <section className={chatView ? 'parse-panel expanded-chat' : 'parse-panel'} aria-label="视频解析结果">
+      {!(chatView && published && timeline && task.pipeline === 'timeline') && <div className="transfer-head">
         <div>
           <h2 id="parse-heading">内容解析</h2>
           <p role="status">{description}</p>
         </div>
-        {error && <button className="secondary" onClick={() => load()}>重新查询</button>}
+        {error && !requiresUpload && <button className="secondary" onClick={() => load()}>重新查询</button>}
+        {requiresUpload && <button className="primary" disabled={uploadBusy} onClick={onReupload}>补传原片</button>}
         {!error && task?.status === 'FAILED' && task.retryable && (
           <button className="primary" disabled={!!action} onClick={() => load('resume', task.taskId)}>继续解析</button>
         )}
         {!error && !action && !task && (
           <button className="primary" disabled={!config?.configured} onClick={() => load('submit')}>开始解析</button>
         )}
-      </div>
+      </div>}
       {(error || task?.status === 'FAILED') && <p className="alert" role="alert">{error || task?.error || '视频解析失败。'}</p>}
+      {retentionText(task) && <div className="task-retention"><p>{retentionText(task)}</p>
+        {task.sourceAvailable === false && <button className="row-link" disabled={uploadBusy} onClick={onReupload}>补传原片</button>}
+      </div>}
       {timeline && (
         <>
           {report && (
@@ -101,8 +120,9 @@ export default function ParseTimeline({ mediaId }) {
               {!!timeline.chapterCount && <ReportChapters key={task.taskId} taskId={task.taskId} events={events} />}
             </section>
           )}
-          {!report && !!timeline.chapterCount && <ReportChapters key={task.taskId} taskId={task.taskId} events={events} title="视频大纲" />}
-          {task.pipeline === 'timeline' && <AskPanel key={'ask-' + task.taskId} taskId={task.taskId} indexStatus={task.indexStatus} events={events} />}
+          {!chatView && !report && !!timeline.chapterCount && <ReportChapters key={task.taskId} taskId={task.taskId} events={events} title="视频大纲" />}
+          {task.pipeline === 'timeline' && <AskPanel key={`${task.taskId}-${task.generation ?? ''}`} taskId={task.taskId} indexStatus={task.indexStatus} generation={task.generation} events={events} />}
+          {chatView && !report && !!timeline.chapterCount && <ReportChapters key={task.taskId} taskId={task.taskId} events={events} title="视频大纲" />}
           <div className="timeline-head">
             <h3>视频时间轴</h3>
             <p>时长 {displayTime(timeline.durationSeconds)} · {timeline.frames.length} 个画面 · {speechLabel}</p>

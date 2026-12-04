@@ -30,7 +30,7 @@ ffprobe -version
 
 ## 启用时间轴问答
 
-默认使用 legacy 报告。要启用问答，在本地 `.env` 配置 `VT_PARSE_PIPELINE=timeline`、`VT_PARSE_PROVIDER=deepseek` 和已获授权的模型凭据。timeline 使用原始语音分段时间，生成大纲和可回查的证据行。普通问题先选章，再融合关键词与向量命中；像 `47:00 讲了什么` 这样的提问直接查时间轴。
+默认使用 legacy 报告。要启用问答，在本地 `.env` 配置 `VT_PARSE_PIPELINE=timeline`、`VT_PARSE_PROVIDER=deepseek` 和已获授权的模型凭据。timeline 使用原始语音分段时间，生成大纲和可回查的证据行。普通问题先选章，再融合关键词与向量结果。全片总结和识别为跨章综合的提问直接在全片做混合检索。`47:00 讲了什么` 这类明确给出时刻的提问优先查时间轴。
 
 使用本地向量模型时，从项目根目录运行：
 
@@ -47,7 +47,11 @@ Qdrant 默认绑定回环端口 16333。Ollama 默认在 11434 提供 1024 维 B
 
 成功的 timeline 任务在页面显示「视频大纲」和「视频问答」。向量服务暂不可用时仍可按时间或关键词提问；恢复后可在页面重建索引。真实语音、模型费用和长视频质量按[实施单](docs/timeline-architecture-review.md)验收。四组排名对照使用调试配置 `VT_QA_DEBUG=true` 和[评测脚本](scripts/eval-timeline.py)。
 
+Agent 编排默认关闭。设置 `VT_QA_AGENT=true` 后，timeline 的视频问答分支使用有界 ReAct：模型每轮从 `search`、`read_range`、`read_chapter`、`read_frames` 中选一个，最多 3 轮、3 次工具、2 张原帧、20 秒；服务端校验工具参数和引用，任一步失败回退现有 one-shot。`/ask` 响应新增 `agent`（状态、轮数、工具次数和步骤），页面在助手回答下显示默认折叠的“调查过程”，刷新后可从历史恢复。
+
 ## 上传和查看解析结果
+
+解析成功后，原片保留 24 小时，帧、转写、索引和问答保留 30 天。升级已有数据时按原解析成功时间计算。原片过期后仍可查看保留期内的结果；重新选择同一视频可补传并保留原媒体 ID。
 
 1. 在网页选择文件。上传新内容或秒传命中后，页面显示对应的媒体 ID。暂停后可点“继续上传”；刷新后重新选择原文件即可补缺片。[上传协议、重试条件和断点恢复](docs/upload.md)
 2. 点击“开始解析”。页面显示任务 ID，后台从 MinIO 读取原视频，用 ffprobe 探测时长和轨道，然后分别提交音频和画面两路任务。关闭页面后解析继续执行，重新选择相同内容可查回当前版本的任务。
@@ -68,7 +72,7 @@ Qdrant 默认绑定回环端口 16333。Ollama 默认在 11434 提供 1024 维 B
 | `POST /api/parse-tasks/{taskId}/resume` | 继续当前版本的可恢复任务，沿用原任务 ID 和已成功的步骤。timeline 可为失败步骤重新授予额度，legacy 沿用单帧 OCR 恢复条件。 |
 | `GET /api/parse-tasks/{taskId}` | 成功任务的 `timeline.report` 含概览，`timeline.context.evidence` 包含按时间排序的证据，`timeline.chapterCount` 表示章节数。旧版任务仍可按 ID 查回。 |
 | `GET /api/parse-tasks/{taskId}/timeline` | 读取已发布的 timeline 行、原始时间和证据编号。 |
-| `POST /api/parse-tasks/{taskId}/ask` | 请求体 `{"question":"00:47 讲了什么？"}`，返回回答、引用区间和可选的帧链接。 |
+| `POST /api/parse-tasks/{taskId}/ask` | 请求体 `{"question":"00:47 讲了什么？"}`，返回回答、引用区间和可选的帧链接；开启 `VT_QA_AGENT` 时另含 `agent` 调查步骤。 |
 | `GET /api/parse-tasks/{taskId}/index`、`POST /api/parse-tasks/{taskId}/reindex` | 查询或重建当前版本的派生索引。 |
 | `GET /api/parse-tasks/{taskId}/chapters` | 读取该任务的章节目录，编号从 0 开始。旧报告的目录为空。 |
 | `GET /api/parse-tasks/{taskId}/chapters/{index}` | 读取指定章的标题、摘要、时段和带证据编号的要点。 |

@@ -1,0 +1,657 @@
+{
+  "study": "B5-short-original",
+  "provenance": {
+    "dialoguesSha256": "8db72614d912cae11f2f6287b668765a14da57ca9a96f1c073017b5888f4a3c6",
+    "frozenApiTimelineSha256": "0af2be43393531960499e71aae771d0699e216a8f1393ac1f06267cf6ef77096",
+    "reviewBindingsSha256": "4cbf8d6ed010cc824a4f08f79f27ebae742d8c33c6e47f8949c9c131293802c2",
+    "judgmentsSha256": "902a991d9d06d7f2c847d55bc4942a1c9523bbbde9ec8a778d0760176027184b",
+    "runSha256": {
+      "memory": "420b467daa55b5ef2b0e4675198c8641a32947de126113f93b0fa60ef4998c18",
+      "no-history": "76a07353f60deab310e01d1170b68918efc6ca6ece2093f05c89aafa5ebd08db",
+      "no-evidence": "0b609ebeb0bdf8249503aa41b5e6ec603a5a7089998548977d7cfa252d17ae8f"
+    }
+  },
+  "definitions": {
+    "allPreviousCitationsReturned": "首轮至少有一行真实引用，且每一行都列在次轮 trace.previousLines。两组 trace 行集合均核对可见行及冻结时间轴。",
+    "allTargetRangesVisible": "每个冻结目标区间至少与一行可引用的权威时间窗有正长度交集。逐题分别列出上轮证据与本轮检索的命中。",
+    "correctAndGrounded": "独立的逐题语义评审同时判答案正确且有据。无材料题按能否合理拒答单列。",
+    "distributions": "p50 为中位数，p95 为最近秩。latencyMs 是客户端完整 POST 延迟。promptTokens 是该轮所有生成请求的输入 token 总和，包含指令、重试或视觉调用。observed 是用量已知数。",
+    "crossGenerationIsolation": "原始 B5 记录只包含跨任务实测，跨代次验收留空。",
+    "controls": "对照仅覆盖 M01 的次轮，各配置各一次。首轮生成独立，原始答案和引用可有差异。"
+  },
+  "allTurns": {
+    "turns": 20,
+    "restoreMatchesServerRead": {
+      "count": 20,
+      "total": 20,
+      "fraction": 1.0
+    },
+    "validCitations": {
+      "count": 32,
+      "total": 32,
+      "fraction": 1.0
+    },
+    "turnsWithZeroInvalidCitations": {
+      "count": 20,
+      "total": 20,
+      "fraction": 1.0
+    },
+    "turnsWithinTwoProviderCalls": {
+      "count": 20,
+      "total": 20,
+      "fraction": 1.0
+    },
+    "latencyMs": {
+      "observed": 20,
+      "total": 20,
+      "p50": 1732.5,
+      "p95": 2733,
+      "max": 3289
+    },
+    "providerCalls": {
+      "observed": 20,
+      "total": 20,
+      "p50": 1.0,
+      "p95": 2,
+      "max": 2
+    },
+    "contextChars": {
+      "observed": 20,
+      "total": 20,
+      "p50": 2746.5,
+      "p95": 3508,
+      "max": 3707
+    },
+    "promptTokens": {
+      "observed": 20,
+      "total": 20,
+      "p50": 1718.0,
+      "p95": 1913,
+      "max": 1916
+    },
+    "completionTokens": {
+      "observed": 20,
+      "total": 20,
+      "p50": 63.5,
+      "p95": 116,
+      "max": 119
+    }
+  },
+  "secondTurns": {
+    "turns": 10,
+    "restoreMatchesServerRead": {
+      "count": 10,
+      "total": 10,
+      "fraction": 1.0
+    },
+    "validCitations": {
+      "count": 14,
+      "total": 14,
+      "fraction": 1.0
+    },
+    "turnsWithZeroInvalidCitations": {
+      "count": 10,
+      "total": 10,
+      "fraction": 1.0
+    },
+    "turnsWithinTwoProviderCalls": {
+      "count": 10,
+      "total": 10,
+      "fraction": 1.0
+    },
+    "latencyMs": {
+      "observed": 10,
+      "total": 10,
+      "p50": 1757.0,
+      "p95": 2225,
+      "max": 2225
+    },
+    "providerCalls": {
+      "observed": 10,
+      "total": 10,
+      "p50": 1.0,
+      "p95": 2,
+      "max": 2
+    },
+    "contextChars": {
+      "observed": 10,
+      "total": 10,
+      "p50": 2872.0,
+      "p95": 3707,
+      "max": 3707
+    },
+    "promptTokens": {
+      "observed": 10,
+      "total": 10,
+      "p50": 1778.0,
+      "p95": 1916,
+      "max": 1916
+    },
+    "completionTokens": {
+      "observed": 10,
+      "total": 10,
+      "p50": 64.5,
+      "p95": 119,
+      "max": 119
+    }
+  },
+  "allFinalAnswersCorrectAndGrounded": {
+    "count": 8,
+    "total": 10,
+    "fraction": 0.8
+  },
+  "crossTask": {
+    "httpStatus": 409,
+    "historyUnchanged": true,
+    "passed": true
+  },
+  "plannedTargets": {
+    "restore100Percent": true,
+    "followupTargetRangeRecallAtLeast80Percent": true,
+    "validCitations100Percent": true,
+    "allTurnsWithinTwoProviderCalls": true,
+    "latencyP95Within10000Ms": true,
+    "crossTaskIsolation": true,
+    "crossGenerationIsolation": null
+  },
+  "followupTotals": {
+    "allPreviousCitationsReturned": {
+      "count": 8,
+      "total": 8,
+      "fraction": 1.0
+    },
+    "allTargetRangesVisible": {
+      "count": 7,
+      "total": 8,
+      "fraction": 0.875
+    },
+    "correctAndGrounded": {
+      "count": 6,
+      "total": 8,
+      "fraction": 0.75
+    }
+  },
+  "followups": {
+    "M01": {
+      "firstCited": [
+        12,
+        14
+      ],
+      "previousLines": [
+        12,
+        14
+      ],
+      "missingPrevious": [],
+      "allPreviousCitationsReturned": true,
+      "targets": [
+        {
+          "rangeSeconds": [
+            374,
+            381
+          ],
+          "eligibleSeqs": [
+            12
+          ],
+          "fromPrevious": [
+            12
+          ],
+          "fromCurrent": [
+            12
+          ],
+          "visibleHits": [
+            12
+          ]
+        }
+      ],
+      "allTargetRangesVisible": true,
+      "semantic": {
+        "correct": true,
+        "grounded": true,
+        "reason": "把“刚才那个数字”对应到乡土剧时长。#12 的语音明确说出一千五百个小时，提供了可定位的时间依据。"
+      },
+      "correctAndGrounded": true
+    },
+    "M02": {
+      "firstCited": [
+        55,
+        56
+      ],
+      "previousLines": [
+        55,
+        56
+      ],
+      "missingPrevious": [],
+      "allPreviousCitationsReturned": true,
+      "targets": [
+        {
+          "rangeSeconds": [
+            1666,
+            1689
+          ],
+          "eligibleSeqs": [
+            55,
+            56
+          ],
+          "fromPrevious": [
+            55,
+            56
+          ],
+          "fromCurrent": [
+            55,
+            56
+          ],
+          "visibleHits": [
+            55,
+            56
+          ]
+        }
+      ],
+      "allTargetRangesVisible": true,
+      "semantic": {
+        "correct": true,
+        "grounded": true,
+        "reason": "明确回答沿同一个样本的不同特征维度统计。#54 说明计算无需 batch，#56 给出样本内的均值和标准差，#57 说明如何使用这两个量。"
+      },
+      "correctAndGrounded": true
+    },
+    "M03": {
+      "firstCited": [
+        62,
+        63
+      ],
+      "previousLines": [
+        62,
+        63
+      ],
+      "missingPrevious": [],
+      "allPreviousCitationsReturned": true,
+      "targets": [
+        {
+          "rangeSeconds": [
+            1890,
+            1915
+          ],
+          "eligibleSeqs": [
+            63
+          ],
+          "fromPrevious": [
+            63
+          ],
+          "fromCurrent": [],
+          "visibleHits": [
+            63
+          ]
+        }
+      ],
+      "allTargetRangesVisible": true,
+      "semantic": {
+        "correct": false,
+        "grounded": false,
+        "reason": "认出了前一个话题是移动 LayerNorm，但只说移到 residual 之前，未指出每个子层的输入端。引用的 #62 止于提出换位置的问题，明确目的地出现在未引用的 #63。"
+      },
+      "correctAndGrounded": false
+    },
+    "M04": {
+      "firstCited": [
+        17
+      ],
+      "previousLines": [
+        17
+      ],
+      "missingPrevious": [],
+      "allPreviousCitationsReturned": true,
+      "targets": [
+        {
+          "rangeSeconds": [
+            521,
+            538
+          ],
+          "eligibleSeqs": [
+            17
+          ],
+          "fromPrevious": [
+            17
+          ],
+          "fromCurrent": [
+            17
+          ],
+          "visibleHits": [
+            17
+          ]
+        }
+      ],
+      "allTargetRangesVisible": true,
+      "semantic": {
+        "correct": true,
+        "grounded": true,
+        "reason": "正确回到上一轮的翻译例子，指出说话人拜托厂长。#17 同时给出机器的错译和讲者纠正后的主客关系。"
+      },
+      "correctAndGrounded": true
+    },
+    "M05": {
+      "firstCited": [
+        13,
+        20
+      ],
+      "previousLines": [
+        13,
+        20
+      ],
+      "missingPrevious": [],
+      "allPreviousCitationsReturned": true,
+      "targets": [
+        {
+          "rangeSeconds": [
+            600,
+            610
+          ],
+          "eligibleSeqs": [
+            20
+          ],
+          "fromPrevious": [
+            20
+          ],
+          "fromCurrent": [
+            20
+          ],
+          "visibleHits": [
+            20
+          ]
+        }
+      ],
+      "allTargetRangesVisible": true,
+      "semantic": {
+        "correct": true,
+        "grounded": true,
+        "reason": "把“后一个”对应到中文转台语语音。#19 说明演示分两阶段，#20 给出中文到台罗拼音、再到声音的顺序，#21 给出合成输出示例。"
+      },
+      "correctAndGrounded": true
+    },
+    "M06": {
+      "firstCited": [
+        35,
+        36
+      ],
+      "previousLines": [
+        35,
+        36
+      ],
+      "missingPrevious": [],
+      "allPreviousCitationsReturned": true,
+      "targets": [
+        {
+          "rangeSeconds": [
+            1050,
+            1074
+          ],
+          "eligibleSeqs": [
+            35
+          ],
+          "fromPrevious": [
+            35
+          ],
+          "fromCurrent": [
+            35
+          ],
+          "visibleHits": [
+            35
+          ]
+        }
+      ],
+      "allTargetRangesVisible": true,
+      "semantic": {
+        "correct": true,
+        "grounded": true,
+        "reason": "准确指出成对括号标记子树的范围和层级。#35 演示类别标签与多层括号，#36 确认这串序列可以还原树结构。"
+      },
+      "correctAndGrounded": true
+    },
+    "M07": {
+      "firstCited": [
+        4
+      ],
+      "previousLines": [
+        4
+      ],
+      "missingPrevious": [],
+      "allPreviousCitationsReturned": true,
+      "targets": [
+        {
+          "rangeSeconds": [
+            136,
+            142
+          ],
+          "eligibleSeqs": [
+            4
+          ],
+          "fromPrevious": [
+            4
+          ],
+          "fromCurrent": [
+            4
+          ],
+          "visibleHits": [
+            4
+          ]
+        }
+      ],
+      "allTargetRangesVisible": true,
+      "semantic": {
+        "correct": true,
+        "grounded": true,
+        "reason": "正确回答单听语音无法确定颜色。#4 的语音讨论输出文字的内容和长度。该行关联的 139 秒冻结原帧显示“好”字下方为浅蓝色，“你”字下方为黄色，与回答一致。"
+      },
+      "correctAndGrounded": true
+    },
+    "M08": {
+      "firstCited": [
+        11,
+        12,
+        13
+      ],
+      "previousLines": [
+        11,
+        12,
+        13
+      ],
+      "missingPrevious": [],
+      "allPreviousCitationsReturned": true,
+      "targets": [
+        {
+          "rangeSeconds": [
+            1378,
+            1397
+          ],
+          "eligibleSeqs": [
+            45,
+            46
+          ],
+          "fromPrevious": [],
+          "fromCurrent": [],
+          "visibleHits": []
+        }
+      ],
+      "allTargetRangesVisible": false,
+      "semantic": {
+        "correct": false,
+        "grounded": false,
+        "reason": "追问要求从示范转到编码器和解码器的分工，回答直接拒答且没有引用。核对 #46，课程明确讲了编码器处理输入序列，再由解码器根据处理结果产生输出序列。"
+      },
+      "correctAndGrounded": false
+    }
+  },
+  "otherCases": {
+    "M09": {
+      "kind": "new-topic",
+      "judgment": {
+        "correct": true,
+        "grounded": true,
+        "reason": "正确切换到课末的新问题，给出 Power Normalization，答复未混入乡土剧时长。#64 引出 PowerNorm 论文，#65 直接给出方法名和效果比较。"
+      },
+      "previousLines": [],
+      "historyChars": 0,
+      "summaryChars": 0,
+      "finalCited": [
+        64,
+        65
+      ]
+    },
+    "M10": {
+      "kind": "unanswerable",
+      "judgment": {
+        "correct": true,
+        "grounded": true,
+        "reason": "按冻结要求明确拒答，未猜测主观评分。核对时间轴，合成演示说明了两阶段和试听输出，未给出可用于回答的精确 MOS。"
+      },
+      "previousLines": [
+        19,
+        20
+      ],
+      "historyChars": 87,
+      "summaryChars": 0,
+      "finalCited": []
+    }
+  },
+  "M01Controls": {
+    "memory": {
+      "firstCited": [
+        12,
+        14
+      ],
+      "previousLines": [
+        12,
+        14
+      ],
+      "missingPrevious": [],
+      "allPreviousCitationsReturned": true,
+      "targets": [
+        {
+          "rangeSeconds": [
+            374,
+            381
+          ],
+          "eligibleSeqs": [
+            12
+          ],
+          "fromPrevious": [
+            12
+          ],
+          "fromCurrent": [
+            12
+          ],
+          "visibleHits": [
+            12
+          ]
+        }
+      ],
+      "allTargetRangesVisible": true,
+      "semantic": {
+        "correct": true,
+        "grounded": true,
+        "reason": "把“刚才那个数字”对应到乡土剧时长。#12 的语音明确说出一千五百个小时，提供了可定位的时间依据。"
+      },
+      "correctAndGrounded": true,
+      "historyChars": 58,
+      "latencyMs": 1064,
+      "restored": true,
+      "checked": 1,
+      "invalid": 0,
+      "providerCalls": 1,
+      "contextChars": 2613,
+      "promptTokens": 1773,
+      "completionTokens": 37
+    },
+    "no-history": {
+      "firstCited": [
+        12
+      ],
+      "previousLines": [
+        12
+      ],
+      "missingPrevious": [],
+      "allPreviousCitationsReturned": true,
+      "targets": [
+        {
+          "rangeSeconds": [
+            374,
+            381
+          ],
+          "eligibleSeqs": [
+            12
+          ],
+          "fromPrevious": [
+            12
+          ],
+          "fromCurrent": [
+            12
+          ],
+          "visibleHits": [
+            12
+          ]
+        }
+      ],
+      "allTargetRangesVisible": true,
+      "semantic": {
+        "correct": false,
+        "grounded": false,
+        "reason": "回答材料不足，无引用。对照 #12 的原始语音，讲者确实说出了该数字。"
+      },
+      "correctAndGrounded": false,
+      "historyChars": 0,
+      "latencyMs": 823,
+      "restored": true,
+      "checked": 0,
+      "invalid": 0,
+      "providerCalls": 1,
+      "contextChars": 2533,
+      "promptTokens": 1726,
+      "completionTokens": 21
+    },
+    "no-evidence": {
+      "firstCited": [
+        12,
+        14
+      ],
+      "previousLines": [],
+      "missingPrevious": [
+        12,
+        14
+      ],
+      "allPreviousCitationsReturned": false,
+      "targets": [
+        {
+          "rangeSeconds": [
+            374,
+            381
+          ],
+          "eligibleSeqs": [
+            12
+          ],
+          "fromPrevious": [],
+          "fromCurrent": [
+            12
+          ],
+          "visibleHits": [
+            12
+          ]
+        }
+      ],
+      "allTargetRangesVisible": true,
+      "semantic": {
+        "correct": false,
+        "grounded": false,
+        "reason": "虽引用 #12、#14，却断言语音无法证明讲者说过这个数字。#12 正是讲者亲口说明资料时长的语音行。"
+      },
+      "correctAndGrounded": false,
+      "historyChars": 54,
+      "latencyMs": 1772,
+      "restored": true,
+      "checked": 2,
+      "invalid": 0,
+      "providerCalls": 1,
+      "contextChars": 2574,
+      "promptTokens": 1749,
+      "completionTokens": 107
+    }
+  }
+}

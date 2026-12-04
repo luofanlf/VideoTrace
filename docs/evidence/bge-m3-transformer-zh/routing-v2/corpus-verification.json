@@ -1,0 +1,19 @@
+{
+  "taskId": 1,
+  "generation": 1,
+  "sourceSha256": "0a721cd8e92e616b76d73707c605adbc7a30cc00231fd5fe0e9c7b94d9547dff",
+  "corpusHashesChecked": 69,
+  "counts": {
+    "timeline": 66,
+    "chapter": 3
+  },
+  "distance": "Cosine",
+  "dimensions": 1024,
+  "modelHealth": {
+    "model": "BAAI/bge-m3",
+    "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "device": "mps",
+    "dimension": 1024
+  },
+  "applicationJarSha256": "c0c545485690ef4c08f073a2de8d77c9741dbc48eeb416fade6547e052454f77"
+}

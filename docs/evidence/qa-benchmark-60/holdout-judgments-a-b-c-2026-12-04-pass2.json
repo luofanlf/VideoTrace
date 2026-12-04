@@ -1,0 +1,518 @@
+{
+  "run": "docs/evidence/qa-benchmark-60/holdout-run-a-b-c-2026-12-04.json",
+  "model": "deepseek-flash",
+  "judgedAt": "2026-12-04T14:23:00.754794+00:00",
+  "results": {
+    "Q31": {
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "A": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "候选以“材料不足”拒答，但参考答案明确为“变形金刚”，属于错误拒答，未给出关键点且无引用支持。"
+      },
+      "B": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "参考答案为“变形金刚”，候选却称材料不足，未给出正确关键点且无引用支持。"
+      }
+    },
+    "Q32": {
+      "A": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "参考答案明确为 Transformer，候选却称材料不足，属于错误拒答且无引用支持。"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 0,
+        "faithful": 1,
+        "reason": "候选答案只说明作业五使用Sequence-to-sequence模型，未明确指出参考答案要求的Transformer，遗漏关键点；但其表述可由引用原文支持。"
+      }
+    },
+    "Q33": {
+      "A": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "候选未回答问题，给出“材料不足”的拒答，但参考答案明确为 Sequence-to-sequence，关键点缺失且无引用支持。"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "候选未给出英文全称 Sequence-to-sequence，而是错误拒答；参考答案关键点缺失。"
+      }
+    },
+    "Q34": {
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q35": {
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q36": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q37": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q38": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q39": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q40": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q41": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q42": {
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q43": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q44": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q45": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q46": {
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q47": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q48": {
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "A": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "参考答案为 Seq2Seq，候选却称材料不足，遗漏关键点且未提供引用支持。"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q49": {
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q50": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q51": {
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "候选包含“block会重复n次”这一关键点，且引用原文支持；未给出具体 n 不构成矛盾。"
+      }
+    },
+    "Q52": {
+      "A": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "参考答案明确说明仅用 self-attention 缺少位置信息，因此需要位置编码；候选却称材料不足，未回答问题。"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "候选答案错误拒答，未回答 self-attention 缺少位置信息、需加入位置编码这一关键点。"
+      }
+    },
+    "Q53": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q54": {
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q55": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q56": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q57": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q58": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    },
+    "Q59": {
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "参考答案要求先讲聊天机器人，候选答成先讲QA框架、再讲情感分析，关键点错误且排序说法未被引用支持。"
+      },
+      "A": {
+        "correct": 0,
+        "faithful": 0,
+        "reason": "参考答案的关键点是先讲聊天机器人这种 Seq2Seq 应用，候选却答成先说明 Seq2Seq 广泛使用并举例翻译，遗漏聊天机器人；且 Seq2Seq/ChatGPT 对话顺序在引用中无支持。"
+      }
+    },
+    "Q60": {
+      "A": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "B": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      },
+      "C": {
+        "correct": 1,
+        "faithful": 1,
+        "reason": "关键点齐全且引用支持"
+      }
+    }
+  },
+  "errors": []
+}

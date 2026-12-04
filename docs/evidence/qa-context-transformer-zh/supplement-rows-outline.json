@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "variant": "rows-outline",
+    "model": "deepseek-flash",
+    "modelKind": "model",
+    "taskId": 1,
+    "generation": 1,
+    "frozenCorpus": true,
+    "timelineSha256": "0af2be43393531960499e71aae771d0699e216a8f1393ac1f06267cf6ef77096",
+    "chaptersSha256": "d15902dde6a4327b7ead4b8dd5f38f28dbe98794e377de6165fbdb05811c4fa4",
+    "questionsSha256": "485156dcfeece7f31a3f0452b6ec0f14c544d1678297cc69fb7339c5ca6b7daa"
+  },
+  "startedAt": "2026-12-01T08:25:30.152191+00:00",
+  "records": {
+    "S01": {
+      "response": {
+        "answer": "这堂课从“输出长度不定”这一问题切入：作业五的案例中输入是序列、输出也是序列，但输出长度由机器自行决定，这类任务即 Sequence-to-sequence 模型 [#2]。课程以台语语音到中文字幕的直接翻译为例，说明需要台语声音讯号与中文文字的对应资料，并指出 YouTube 乡土剧可提供这种对应关系，从而训练模型 [#11]。随后课程扩展序列模型的应用，并说明树状结构也可硬看作一个序列来处理 [#35]。在模型结构上，seq2seq 由 Encoder 处理输入序列、再把结果交给 Decoder 决定输出序列，课程进而细讲两者内部架构；seq2seq 模型早在 2014 年 9 月已有论文提出 [#46]。最后进入 Transformer 编码器内部：self-attention 的输入端还加上 positional encoding，图中特别标出 Multi-Head Attention 的 self-attention block [#59]；课程也提醒原始论文的编码器设计未必最优，例如有研究质疑 layer normalization 的位置及为何先做 residual 再做 layer normalization [#62]。",
+        "citations": [
+          {
+            "seq": 2,
+            "startSeconds": 60.0,
+            "endSeconds": 90.0,
+            "frameUrl": null
+          },
+          {
+            "seq": 11,
+            "startSeconds": 330.0,
+            "endSeconds": 360.0,
+            "frameUrl": null
+          },
+          {
+            "seq": 35,
+            "startSeconds": 1050.0,
+            "endSeconds": 1080.0,
+            "frameUrl": null
+          },
+          {
+            "seq": 46,
+            "startSeconds": 1380.0,
+            "endSeconds": 1410.0,
+            "frameUrl": null
+          },
+          {
+            "seq": 59,
+            "startSeconds": 1770.0,
+            "endSeconds": 1800.0,
+            "frameUrl": null
+          },
+          {
+            "seq": 62,
+            "startSeconds": 1860.0,
+            "endSeconds": 1890.0,
+            "frameUrl": null
+          }
+        ],
+        "trace": {
+          "route": "GLOBAL_SUMMARY",
+          "chapters": [],
+          "lines": [
+            2,
+            11,
+            35,
+            46,
+            59,
+            62
+          ],
+          "outlineMiss": false,
+          "explicitTime": null,
+          "dense": true,
+          "bm25": true,
+          "timeFallback": false,
+          "embeddingMs": 2,
+          "framesFetched": 0,
+          "providerCalls": 1,
+          "elapsedMs": 2289,
+          "contextChars": 1693,
+          "outlineChars": 236,
+          "evidenceRows": 6,
+          "promptTokens": 1014,
+          "completionTokens": 258
+        }
+      },
+      "citations": {
+        "checked": 6,
+        "invalid": 0
+      },
+      "latencyMs": 2296,
+      "attempts": [
+        {
+          "startedAt": "2026-12-01T08:25:30.152429+00:00",
+          "outcome": "answered",
+          "latencyMs": 2296,
+          "finishedAt": "2026-12-01T08:25:32.448466+00:00"
+        }
+      ]
+    }
+  },
+  "availability": {
+    "plannedQuestions": 1,
+    "attemptedQuestions": 1,
+    "answered": 1,
+    "unattempted": 0,
+    "unresolved": 0,
+    "firstAttemptAnswered": 1,
+    "answeredAfterRetry": 0,
+    "askAttempts": 1,
+    "questionUnavailableAttempts": 0,
+    "environmentErrorAttempts": 0,
+    "totalAttemptLatencyMs": 2296
+  }
+}

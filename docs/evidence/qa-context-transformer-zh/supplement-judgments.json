@@ -1,0 +1,76 @@
+{
+  "format": 2,
+  "reviewer": "Codex 辅助匿名逐题评审，按冻结要点和引用原文核查。",
+  "keySha256": "eacd75497e3927289db45350b6249acc776f8e1f6aaa02effdd074ea678327b6",
+  "judgments": {
+    "A001": {
+      "correct": false,
+      "refused": false,
+      "support": {
+        "2": true,
+        "11": true,
+        "35": true,
+        "46": true,
+        "59": true,
+        "62": true
+      },
+      "reason": "开端以可变长和语音翻译串起 2、11 行，中段用树序列化和编解码分工串起 35、46 行。末段仅列出自注意力、位置编码和多头等名词，提到归一化位置待讨论，但未解释两个构件如何连接。59、62 行确实支撑这两项较弱陈述，不能据此给第三要点。",
+      "points": [
+        {
+          "met": true,
+          "supportedBy": [
+            2,
+            11
+          ]
+        },
+        {
+          "met": true,
+          "supportedBy": [
+            35,
+            46
+          ]
+        },
+        {
+          "met": false,
+          "supportedBy": []
+        }
+      ]
+    },
+    "A002": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "2": true,
+        "11": true,
+        "35": true,
+        "46": true,
+        "59": true,
+        "62": true
+      },
+      "reason": "按顺序给出不定长任务与台语翻译（2、11），树的序列表示与编解码分工（35、46），并说明在自注意力输入端加位置编码（59）、原始结构先残差再归一化（62）。三段各有直接引文依据。",
+      "points": [
+        {
+          "met": true,
+          "supportedBy": [
+            2,
+            11
+          ]
+        },
+        {
+          "met": true,
+          "supportedBy": [
+            35,
+            46
+          ]
+        },
+        {
+          "met": true,
+          "supportedBy": [
+            59,
+            62
+          ]
+        }
+      ]
+    }
+  }
+}

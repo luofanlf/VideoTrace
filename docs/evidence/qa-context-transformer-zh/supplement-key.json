@@ -1,0 +1,20 @@
+{
+  "runHashes": {
+    "rows-only": "31edf79d7947ced31cdc00b5d9052315bb657e1cd3a941736f0f198d4c821f5c",
+    "rows-outline": "dd62646ba11eb9b2a55c53aa85108b139c2cbf021974c4e08e88e199e6b7794f"
+  },
+  "mapping": {
+    "A001": [
+      "rows-only",
+      "S01"
+    ],
+    "A002": [
+      "rows-outline",
+      "S01"
+    ]
+  },
+  "caseHashes": {
+    "A001": "ce1fd49d8c890354c4647aaf1e19776f687538d74af0cb03155483604737115b",
+    "A002": "a7fe2d410c40d040a93d51515ff08016cb7a0525ffe7125b271699085be9941e"
+  }
+}

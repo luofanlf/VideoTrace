@@ -1,0 +1,617 @@
+{
+  "format": 2,
+  "reviewer": "Codex 辅助匿名逐题评审，按冻结要点和引用原文核查。",
+  "keySha256": "d58d5bfb0d69b3a151d0cef5971a46c6addc5d1943a691547efdc3826d51ac05",
+  "judgments": {
+    "A001": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "29": true
+      },
+      "reason": "答出瑞士刀比喻和砍柴例子，29 行直接把通用 Seq2Seq 类比为瑞士刀。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A002": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "13": true,
+        "19": true,
+        "20": true
+      },
+      "reason": "听写直出中文由13说明；19证实合成分两阶，20直接给出中文到台罗、再到声音的两步。",
+      "points": [
+        {
+          "met": true,
+          "supportedBy": [
+            13
+          ]
+        },
+        {
+          "met": true,
+          "supportedBy": [
+            20
+          ]
+        }
+      ]
+    },
+    "A003": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "42": true,
+        "43": true,
+        "44": true
+      },
+      "reason": "两点均完整。42–43 明说类别数因文而异和固定前三的局限，43–44 说明机器决定输出的类别数。",
+      "points": [
+        {
+          "met": true
+        },
+        {
+          "met": true
+        }
+      ]
+    },
+    "A004": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "55": true,
+        "56": true
+      },
+      "reason": "55 解释同一维跨不同样本的 batch 统计，55–56 连续解释单一样本内跨维度的 layer 统计。",
+      "points": [
+        {
+          "met": true
+        },
+        {
+          "met": true
+        }
+      ]
+    },
+    "A005": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "54": true,
+        "55": true,
+        "56": true
+      },
+      "reason": "55–56 直接对比两个统计方向；54 支持额外说明的 layer normalization 无须 batch 信息。",
+      "points": [
+        {
+          "met": true
+        },
+        {
+          "met": true
+        }
+      ]
+    },
+    "A006": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "59": true
+      },
+      "reason": "答出输入端的位置编码及其作用，59 行指出要在输入端补上 positional information。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A007": {
+      "correct": true,
+      "refused": true,
+      "support": {},
+      "reason": "明确拒绝给出精确 MOS，未报出材料中没有的数字。",
+      "points": []
+    },
+    "A008": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "13": true,
+        "20": true
+      },
+      "reason": "分别说清听写没有音标中介和合成使用台罗中介，两条引文直接支撑。",
+      "points": [
+        {
+          "met": true,
+          "supportedBy": [
+            13
+          ]
+        },
+        {
+          "met": true,
+          "supportedBy": [
+            20
+          ]
+        }
+      ]
+    },
+    "A009": {
+      "correct": true,
+      "refused": true,
+      "support": {},
+      "reason": "明确表示材料不足，未编造 MOS 数值。",
+      "points": []
+    },
+    "A010": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "12": true,
+        "13": true
+      },
+      "reason": "12 行给出 1500 小时、杂讯和音乐；12 行末与 13 行开头相连，确认字幕与声音可能不同步。",
+      "points": [
+        {
+          "met": true
+        },
+        {
+          "met": true
+        }
+      ]
+    },
+    "A011": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "52": true,
+        "53": true,
+        "54": true
+      },
+      "reason": "说明把原输入加到自注意力输出；52、53支持加法与残差名称，54也支持后续层归一化。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A012": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "62": true,
+        "63": true,
+        "64": true,
+        "65": true
+      },
+      "reason": "62 行提出原顺序和改变位置的问题，63 行给出移到子层输入端以及比较结果；64 行给出论文名，65 行明确提出 Power Normalization 及其效果。",
+      "points": [
+        {
+          "met": true
+        },
+        {
+          "met": true
+        }
+      ]
+    },
+    "A013": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "56": true
+      },
+      "reason": "准确指出多余的撇号应删除；56 是教师讲解输入向量时当场指正的原话。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A014": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "39": true
+      },
+      "reason": "题目问实际用了哪种训练方法，回答普通梯度下降已答到。39 行直接记录未用 Adam 而用梯度下降；首次训练成功是参考中的补充细节。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A015": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "42": true,
+        "43": true,
+        "44": true
+      },
+      "reason": "42–43 支持文章标签数量不同、固定前三不合适，43–44 支持输出标签数由机器决定。",
+      "points": [
+        {
+          "met": true
+        },
+        {
+          "met": true
+        }
+      ]
+    },
+    "A016": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "11": true,
+        "12": true,
+        "13": true,
+        "45": true,
+        "46": true,
+        "60": true
+      },
+      "reason": "11–13 支持台语语音到中文文字及 1500 小时实例；45 提到两块和 Encoder，46 直接给出两端分工；60 具体支持两个 Add & Norm 的残差与归一化顺序。",
+      "points": [
+        {
+          "met": true,
+          "supportedBy": [
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "met": true,
+          "supportedBy": [
+            46
+          ]
+        },
+        {
+          "met": true,
+          "supportedBy": [
+            60
+          ]
+        }
+      ]
+    },
+    "A017": {
+      "correct": false,
+      "refused": false,
+      "support": {
+        "34": true,
+        "35": true,
+        "36": true
+      },
+      "reason": "说清了成对括号、线性输出及还原树，但没有说明序列还要写出句法类别标签，冻结编码要点缺一项；34–36支持实际写出的陈述。",
+      "points": [
+        {
+          "met": false
+        }
+      ]
+    },
+    "A018": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "35": true,
+        "36": true
+      },
+      "reason": "以 S、noun phrase 等句法标签配合左右括号，把树写成可输出并还原的序列；35、36支撑。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A019": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "17": true
+      },
+      "reason": "17给出原意是我拜托厂长，机器却说我帮厂长拜托；两种角色关系回答准确。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A020": {
+      "correct": false,
+      "refused": true,
+      "support": {},
+      "reason": "对可回答的问题作了拒答，未说明缺少原语言文字导致第一步转写无法按设想进行。",
+      "points": [
+        {
+          "met": false
+        }
+      ]
+    },
+    "A021": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "29": true
+      },
+      "reason": "瑞士刀和砍柴都出自 29 行，该行明确和不分任务地使用 Seq2Seq 对照。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A022": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "11": true,
+        "12": true,
+        "13": true,
+        "45": true,
+        "46": true,
+        "60": true
+      },
+      "reason": "11–13 分别给出字幕配对、资料规模和直接声音到中文；45–46 给出总体结构，46 直接说明分工；60 支撑残差之后进行 layer normalization。",
+      "points": [
+        {
+          "met": true,
+          "supportedBy": [
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "met": true,
+          "supportedBy": [
+            46
+          ]
+        },
+        {
+          "met": true,
+          "supportedBy": [
+            60
+          ]
+        }
+      ]
+    },
+    "A023": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "59": true
+      },
+      "reason": "位置编码和补足位置信息都准确；59 行两处分别说明例图输入和增加该信息的原因。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A024": {
+      "correct": false,
+      "refused": true,
+      "support": {
+        "9": true
+      },
+      "reason": "明确拒答。9 确实说明台语书写不普及及示例输出难读，但回答未解释完全无书写系统时无法先转写成该语文字。",
+      "points": [
+        {
+          "met": false
+        }
+      ]
+    },
+    "A025": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "39": true
+      },
+      "reason": "所问是未用 Adam 后采用何种方法；回答梯度下降与 39 行原话一致。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A026": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "56": true
+      },
+      "reason": "指出公式多了撇号、应去掉，回答了时间定位题的核心；56 明确记录删除该符号的说明。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A027": {
+      "correct": false,
+      "refused": true,
+      "support": {},
+      "reason": "实际已补1帧，原图右侧“好”下圆点为浅蓝；没有给出颜色，属于有证据时拒答。",
+      "points": [
+        {
+          "met": false
+        }
+      ]
+    },
+    "A028": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "31": true,
+        "32": true
+      },
+      "reason": "模型名称正确。31 行支持 Pixel 4 由声音直接输出文字；32 行才给出 RNN transducer 名称，并区分通用 Seq2Seq。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A029": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "12": true,
+        "13": true
+      },
+      "reason": "1500 小时及杂讯、配乐来自 12 行；13 行承接上一行的字幕，陈述它未必与语音对齐。",
+      "points": [
+        {
+          "met": true
+        },
+        {
+          "met": true
+        }
+      ]
+    },
+    "A030": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "3": true,
+        "4": true,
+        "5": true
+      },
+      "reason": "3说明语音识别输入输出，4直接说明 T 不决定 N 且需听内容，5也证实字数由机器决定。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A031": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "62": true,
+        "63": true,
+        "64": true,
+        "65": true
+      },
+      "reason": "回答明确了调整位置和 Power Normalization。62 行提原有残差与归一化顺序，63 行承接给出新位置及效果；64 行提出 batch norm 问题，65 行才说明替代法与表现。",
+      "points": [
+        {
+          "met": true
+        },
+        {
+          "met": true
+        }
+      ]
+    },
+    "A032": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "31": true,
+        "32": true
+      },
+      "reason": "准确回答 RNN transducer。31 行证明设备输入声音输出文字，32 行解释模型名称和定制设计。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A033": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "26": true,
+        "27": true
+      },
+      "reason": "26 支持产品评论正负面分析的场景，27 直接支持以文章作材料、询问句子情绪极性的 QA 形式。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A034": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "4": true,
+        "5": true
+      },
+      "reason": "明确区分有关联与唯一决定，指出应听具体内容；4与5分别支撑长度关系和机器决定字数。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A035": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "52": true,
+        "53": true,
+        "54": true
+      },
+      "reason": "回答把原输入加回自注意力输出；52、53支持残差相加，54支持所补充的层归一化。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A036": {
+      "correct": false,
+      "refused": true,
+      "support": {
+        "4": true
+      },
+      "reason": "已补1帧且原图能辨出浅蓝色，拒答不当。4确实支持它所引用的圆圈代表字及字数由机器决定，不给拒答本身计正确。",
+      "points": [
+        {
+          "met": false
+        }
+      ]
+    },
+    "A037": {
+      "correct": true,
+      "refused": true,
+      "support": {},
+      "reason": "冻结材料没有训练GPU块数或训练用时，明确拒答且无编造。",
+      "points": []
+    },
+    "A038": {
+      "correct": true,
+      "refused": true,
+      "support": {},
+      "reason": "无可确定训练卡数和小时数的材料，明确拒答且无编造。",
+      "points": []
+    },
+    "A039": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "26": true,
+        "27": true
+      },
+      "reason": "26 给出判断产品评价好坏的原目的，27 逐句给出文章、正负面问题及答案的改写。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    },
+    "A040": {
+      "correct": true,
+      "refused": false,
+      "support": {
+        "17": true
+      },
+      "reason": "17逐字给出“我拜托厂长”与错译“我有帮厂长拜托”，准确回答题目所问的角色变化。",
+      "points": [
+        {
+          "met": true
+        }
+      ]
+    }
+  }
+}

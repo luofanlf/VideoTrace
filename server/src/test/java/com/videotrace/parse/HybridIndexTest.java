@@ -130,6 +130,39 @@ class HybridIndexTest {
         } finally { server.stop(0); }
     }
 
+    @Test void expiredTaskRemovalCoversAllOwnedEmbeddingVersionsAndOnlyItsTaskId() throws Exception {
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+        var config = settings("http://127.0.0.1:" + server.getAddress().getPort(), 2);
+        var old = "vt_test_fedcba9876543210";
+        var removed = new java.util.concurrent.CopyOnWriteArrayList<String>();
+        server.createContext("/collections", exchange -> {
+            var path = exchange.getRequestURI().getPath();
+            byte[] response;
+            if (path.equals("/collections")) {
+                var names = List.of(config.collection,old,"neighbor_fedcba9876543210","vt_test_backup");
+                response = JSON.writeValueAsBytes(Map.of("result",Map.of("collections",names.stream()
+                        .map(name -> Map.of("name",name)).toList())));
+            } else {
+                var body = JSON.readTree(exchange.getRequestBody());
+                removed.add(path + " " + body.path("filter").toString());
+                response = JSON.writeValueAsBytes(Map.of("result",Map.of()));
+            }
+            exchange.sendResponseHeaders(200,response.length);
+            exchange.getResponseBody().write(response);
+            exchange.close();
+        });
+        server.start();
+        try {
+            new QdrantIndex(config,JSON).deleteTask(17);
+            var filter = "{\"must\":[{\"key\":\"task_id\",\"match\":{\"value\":17}}]}";
+            assertEquals(2,removed.size());
+            for (var name : List.of(old, config.collection)) {
+                String request = removed.stream().filter(r -> r.startsWith("/collections/" + name + "/points/delete ")).findFirst().orElseThrow();
+                assertEquals(JSON.readTree(filter), JSON.readTree(request.substring(request.indexOf(' ') + 1)));
+            }
+        } finally { server.stop(0); }
+    }
+
     @Test void rebuildingSameJobSkipsAllPersistedEmbeddingsAndFailureLeavesParseUntouched() throws Exception {
         var jobs = mock(IndexJobs.class);
         var qdrant = mock(QdrantIndex.class);
@@ -150,6 +183,10 @@ class HybridIndexTest {
             for (var item : items) hashes.put(item.id(),item.hash());
             return null;
         }).when(qdrant).upsert(anyList(),anyList());
+        doAnswer(call -> {
+            call.getArgument(1, IndexJobs.BatchWriter.class).write();
+            return null;
+        }).when(jobs).writeCurrent(eq(job), any());
         service.build(job);
         service.build(job);
         verify(jobs,times(2)).finish(job,null);

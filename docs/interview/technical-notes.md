@@ -1,5 +1,13 @@
 # VideoTrace 面试技术笔记
 
+## 原视频和解析结果怎样分别到期
+
+成功发布解析结果的事务同时记录两个期限。原片从该视频最近一次解析成功起保留 24 小时，每个任务的帧、转写、索引和会话从该任务成功起保留 30 天。历史任务沿用原成功时间。排队或正在解析的任务仍可读取原片。读取历史问答或重复查询上传状态都不会延长保留期。
+
+上传查重按 MD5 找到媒体后，向 MySQL 核对原片是否仍可使用。到期后重新走分片上传，完整校验通过后恢复同一个媒体 ID，新的原片保留 24 小时。这个阶段仍可打开尚在 30 天内的原有会话。后台清理和补传互斥，补传使用新的对象键，旧版本的延迟删除不会删掉刚上传的原片。[上传查重](../../server/src/main/java/com/videotrace/upload/UploadService.java) · [原片回收](../../server/src/main/java/com/videotrace/upload/SourceRetention.java)
+
+结果到期后，读取接口立即停止提供该任务的数据。后台在数据库事务中移除结果和会话，并保存待清理任务 ID，再按任务清理 MinIO 帧和向量索引。外部服务暂不可用时，后续扫描继续处理。重新解析会分配新的任务 ID，旧任务的清理只作用于原任务。[结果回收](../../server/src/main/java/com/videotrace/parse/ResultRetention.java) · [数据库迁移](../../server/src/main/resources/db/migration/V10__media_retention.sql)
+
 ## 用 CompletableFuture 并行构建 VideoContext
 
 ### 一分钟讲清流程
@@ -80,15 +88,51 @@ python3 scripts/make-parse-fixtures.py /tmp/videotrace-fixtures
 
 ## 时间轴问答如何验证向量检索生效
 
-解析完成后，MySQL 在同一事务保存时间轴、章节和待建索引作业。索引 worker 根据租约领取任务，查询时使用匹配的模型版本。普通问题复用同一个查询向量，先选章，再把 Qdrant 的语义排名和 Lucene 的关键词排名用 RRF 合并；引用从数据库原文和时间生成。[索引生命周期](../../server/src/main/java/com/videotrace/parse/IndexService.java) · [检索实现](../../server/src/main/java/com/videotrace/parse/RetrievalService.java)
+解析完成后，MySQL 在同一事务保存时间轴、章节和待建索引作业。索引 worker 根据租约领取任务，查询时使用匹配的模型版本。全片概括与跨章综合在全片召回。普通问题复用同一个查询向量，先选章，再把 Qdrant 的语义排名和 Lucene 的关键词排名用 RRF 合并；引用从数据库原文和时间生成。[索引生命周期](../../server/src/main/java/com/videotrace/parse/IndexService.java) · [检索实现](../../server/src/main/java/com/videotrace/parse/RetrievalService.java)
 
 验收向量接线时，使用已知向量和真实 Qdrant 容器断言目标行编号。仅检验“回答成功”会掩盖向量通道降级。四组对照再把语义检索收益与章节路由影响分开测量。在 32 分 48 秒的中文课上，BGE-M3 前十比 BM25 多找回 4 段、漏掉 1 段。全片混合找全 23 处标注证据；最多选两章时，一道需要三章的综合题被过滤掉第一章。这个结论来自固定字幕与章节、16 道可排名题；显式时间题和无答案题另计。[检索逐题对照](../evidence/bge-m3-transformer-zh/report.md) · [验收记录](../development-backlog.md#2026-12-01-时间轴问答验收)
+
+放开综合题的章节过滤后，同一题原先漏掉的 05:32–05:37 排到第 2，编解码分工从第 5 到第 6，最终三处材料都保留。其余 19 题逐行排名与最终材料一致。这个收益来自搜索范围的变化，三组固定全片对照的 60 次请求逐题与原结果一致。范围规则只读取提问和已有大纲，无需额外模型调用。调试记录区分主动全片、选章和选章失败回退，能定位证据在哪一步丢失。[逐题复测](../evidence/bge-m3-transformer-zh/routing-v2/report.md)
 
 ## React 页面如何隔离不同视频的异步请求
 
 用户选回文件时，上传逻辑先查服务端已确认的分片，命中秒传后用媒体 ID 查询现有解析任务。只有点击“开始解析”或“继续解析”才会提交任务。页面按媒体 ID 挂载解析组件，切换文件会取消旧的轮询；任务 ID 变化时也会清理章节请求、问答和索引定时器。这样即使先前的视频还在后台解析，页面也只呈现当前视频的结果。[上传组件](../../client/src/App.jsx) · [解析组件](../../client/src/ParseTimeline.jsx)
 
 迁移验收使用同一套 Chromium 场景对照 Vue 和 React 的生产构建。浏览器实际运行哈希 Worker、发送分片并操作页面，测试服务记录请求次数与内容。旧报告中画面、语音和 OCR 同在第 6 秒时，点击 OCR 引用会命中屏幕原文。时间轴任务索引失败时仍能提问，点击回答的时间引用能定位证据，也能打开原帧。[浏览器回归](../../client/test/browser.cjs)
+
+同一视频也可以分开聊几个主题。会话、消息和摘要存入 MySQL，按任务、解析代次和会话 ID 读取。V9 给原会话加上默认标记，旧客户端省略会话 ID 时仍会接着原来的记录提问。新版页面把视频 ID 放进地址，把选中的会话 ID 按任务和代次存在标签页里。切换时取消旧的历史请求，正在生成的回答按会话 ID 投递，所以回到原对话仍能看到它。[会话存储](../../server/src/main/java/com/videotrace/parse/ConversationStore.java) · [问答界面](../../client/src/AskPanel.jsx) · [并发与迁移测试](../../server/src/test/java/com/videotrace/parse/ConversationIntegrationTest.java)
+
+## 单轮问答怎样使用大纲和证据
+
+用户问“这段视频从开头到结尾讲了什么”时，系统把全片章节标题和紧凑摘要交给模型定位主题，同时从不同章节选取真实时间轴行。已有排名中的证据优先，缺少候选的章节补查当前解析代次的一行原文。明确时刻的问题保留直接查时间轴的路径，恰好落在两个章节交界时可见两章大纲。[检索路由](../../server/src/main/java/com/videotrace/parse/RetrievalService.java) · [上下文组装](../../server/src/main/java/com/videotrace/parse/ContextBuilder.java)
+
+模型只能引用实际送入提示词的证据行。服务端核对正文行号与引用数组，再从同一份证据对象填写起止时间。只有图片的行在成功读取原帧之后才可支撑视觉回答。使用同一建索引版本、同一批证据和同一作答模型，启动两个实例切换 `VT_QA_INCLUDE_OUTLINE`，可以分别核对大纲对答案要点、引用支撑和 token 消耗的影响。[问答校验](../../server/src/main/java/com/videotrace/parse/QaService.java) · [配对评测工具](../../scripts/eval-answers.py)
+
+### 闲聊与视频问答怎样分流
+
+“分析一下这段视频”和“我上传的视频有啥”都触发全片概览。系统按分析对象区分范围：“分析刚才上传的视频”会重新查看全片，“分析刚才那个动作”会沿用上轮的时间或片段。即使字幕或关键词没有命中，系统也可以从当前视频的时间轴选取跨章节的代表行。对于只有画面的短片，首轮回答直接查看候选时间段的原帧，最多两张。返回的引用关联到实际读到的画面。用户追问“未找到相关片段是啥意思”时，后端直接解释该提示，这一轮保存在对话中，后续视频追问仍可引用之前的视频证据。[取帧与引用测试](../../server/src/test/java/com/videotrace/parse/QaServiceTest.java) · [提示说明](../../server/src/main/java/com/videotrace/parse/QaNotice.java)
+
+同一个 `/ask` 接受两类消息。问候、致谢等明确社交表达直接生成回复；显式时间或视频内容问题直接检索。遇到可能是日常分享的开放表达，模型先读当前消息和最近的闲聊。能按闲聊回应时，同一次调用就返回答案；需要视频事实时，后端重新用检索结果作答并校验引用。该判断计入每轮最多两次模型调用的预算。闲聊分支不会读视频原文或附帧，返回空引用列表；视频问答沿用原有的证据不足处理。[消息意图](../../server/src/main/java/com/videotrace/parse/ChatIntent.java) · [作答与引用](../../server/src/main/java/com/videotrace/parse/QaService.java)
+
+页面按实际发送顺序恢复所有消息。数据库另外为视频问答编号，升级时把既有消息保留为视频轮。中间插入多轮寒暄后，后端仍可回查最近的视频提问和原始证据，视频摘要也只使用视频轮次。[会话集成用例](../../server/src/test/java/com/videotrace/parse/ConversationIntegrationTest.java)
+
+## 从固定三步演进到有界 ReAct 怎样控制成本
+
+固定三步 RAG 的失败通常不是排序错，而是“只查一次就到答”。多跳、时序、计数题需要先看一批证据，再根据缺口补查。M1 把在线编排换成有界 ReAct：模型每轮从 `search`、`read_range`、`read_chapter` 中选一个工具，或返回最终 JSON；Java 只执行白名单工具，并限制 3 轮 Plan、3 次工具、20 秒和 4 次模型调用。[编排器](../../server/src/main/java/com/videotrace/parse/agent/AgentOrchestrator.java) · [工具注册](../../server/src/main/java/com/videotrace/parse/agent/AgentToolRegistry.java) · [状态提示](../../server/src/main/java/com/videotrace/parse/agent/AgentPrompt.java)
+
+关键是把“模型能做什么”和“系统允许什么”分开。模型可以选择查询词、章节或时间区间；服务端校验章节编号、时间范围、工具参数、证据行号和正文 `[#n]`。工具返回值先写入 `AgentState`，最终答案只能引用状态里实际出现过的行号。参数相同的工具调用按签名去重；格式错误或参数错误最多修复一次，之后回退现有 one-shot。模型调用放在虚拟线程里，用剩余 deadline 等待，超时不会把请求拖过单题预算。[工具实现](../../server/src/main/java/com/videotrace/parse/agent/tools) · [证据状态](../../server/src/main/java/com/videotrace/parse/agent/AgentState.java) · [问答接入](../../server/src/main/java/com/videotrace/parse/ConversationService.java)
+
+`VT_QA_AGENT=true` 时 `/ask` 返回 `agent` trace，关闭时字段省略，原有路径不变。单测覆盖两轮检索后作答、上一轮证据直接作答、非法工具、格式修复、重复调用、参数错误、引用修复、预算耗尽、模型不可用和 deadline 超时。2026-12-04 启动 Compose 的 MySQL/Redis 后，后端 263 项全部通过、0 跳过；其中真实 MySQL 验证了 V11 迁移和启用 Agent 的 `/ask` 分支。随后在冻结的 32 分钟课程上跑了 10 道文本题：Agent 与 one-shot 严格正确率都是 9/10，引用有效率 10/10，Agent 没有 fallback；单跳题 Agent 8/8、one-shot 7/8，跨章题 Agent 1/2、one-shot 2/2。Q14 的缺口是最终证据里没有保留 Add & Norm 的 #60，说明 3 轮/12 行预算对三块证据仍偏紧；Agent token 约为 one-shot 的 2.23 倍，也还没压到 2 倍以内。视觉题 Q16 和 trace 持久化已在 M2 跑通；30 题共享 benchmark 也已完成，结论和置信区间见 30 题报告。[十题对照](../evidence/agent-mvp/report.md) · [编排回归](../../server/src/test/java/com/videotrace/parse/agent/AgentOrchestratorTest.java) · [工具回归](../../server/src/test/java/com/videotrace/parse/agent/tools/AgentToolsTest.java) · [开发清单](../development-backlog.md)
+
+## 视频画面怎样进入有界 ReAct
+
+文本检索只能定位“哪一行提到了这件事”，无法确认图表里的数字、动作或颜色。M2 增加 `read_frames`：模型先 `search`/`read_range` 找到候选行，再用 `seqs` 请求 1–2 张原帧；服务端只从当前任务和当前代次读取 JPEG，单张 512 KiB，最多 2 张。原帧与对应 `EvidenceRef` 一起返回，模型在下一轮 Plan 收到“图 1 对应 [#4]”的映射，引用仍按行号校验。[取帧工具](../../server/src/main/java/com/videotrace/parse/agent/tools/ReadFramesTool.java) · [取帧适配器](../../server/src/main/java/com/videotrace/parse/AgentKnowledgeAdapter.java) · [图片模型适配](../../server/src/main/java/com/videotrace/parse/AgentModelAdapter.java)
+
+画面输入不是自由多模态循环：每轮仍只选一个工具，原帧预算 2 张，图片只进入紧接着的 Plan 调用。这样图片不能被无限重看，也不会把 JPEG 写进 trace。Q16 中 Agent 实际调用了 `read_frames`，读到第 139 秒的“你/好/吗”三个圆点，回答“好”字下方是蓝色；参考答案是“浅蓝色”，严格口径只算部分正确。one-shot 在同一题也会因视觉关键词抓 1 张帧，因此这题只能证明取帧/引用/页面链路可用，不能单独证明 Agent 更好。[Q16 记录](../evidence/agent-mvp/m2-visual-and-trace.md)
+
+调查过程本身要能回看。`qa_agent_run` 保存状态、轮数、工具次数、耗时和完整 `trace_json`，回答消息保存后回填 `message_id`；历史接口按 message 读取最新 trace，AskPanel 用原生 `button` + `aria-expanded` 默认折叠，刷新后仍能展开。默认不自动展开最新回答，答案仍是页面主角。[运行存储](../../server/src/main/java/com/videotrace/parse/agent/AgentRunStore.java) · [历史查询](../../server/src/main/java/com/videotrace/parse/ConversationStore.java) · [调查过程组件](../../client/src/AgentTrace.jsx)
+
+后端 263 项、前端 27 项单测和 8 个 Chromium 场景通过，覆盖原帧读取、图片调用、trace 落库、历史恢复、默认折叠、刷新回看和时间轴跳转。30 题 A/B/C 已跑：A 21/30、B/C 25/30，C 忠实 29/30；正确率提升 +13.3pp，但 95% CI 跨 0，token 2.40 倍、跨章/全局未赢。随后扩到 60 题（30 dev + 30 holdout）：holdout A 24/30、B 28/30、C 27/30，Faithful 24 vs 28/28，token 2.27–2.34 倍；A→B +13.3pp p≈0.125，仍不显著。检索-only 56 题上 HYBRID_GLOBAL R@10 0.914、HYBRID_ROUTED 0.869、DENSE 0.874；holdout R@10 只有 0.83–0.90，说明 20 题的 100% 不能外推。结论仍是 opt-in，跨视频 holdout 待做。[M2 记录](../evidence/agent-mvp/m2-visual-and-trace.md) · [30 题报告](../evidence/qa-benchmark-30/report.md) · [60 题报告](../evidence/qa-benchmark-60/report.md)
 
 ## 后续怎样维护这份笔记
 

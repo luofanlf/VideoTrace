@@ -2,6 +2,7 @@ package com.videotrace.parse;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.IntStream;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,8 @@ public class ParseController {
     record Timeline(double durationSeconds, boolean hasAudio, String transcriptSource,
                     List<Frame> frames, List<VideoParser.Segment> segments, VideoReport report, VideoContext context, int chapterCount) {}
     record TaskView(long taskId, String status, String error, Timeline timeline,
-                    long generation, int attempts, Long queueMs, Long elapsedMs, boolean retryable, String pipeline, String indexStatus, String indexError) {}
+                    long generation, int attempts, Long queueMs, Long elapsedMs, boolean retryable, String pipeline,
+                    String indexStatus, String indexError, boolean sourceAvailable, Instant sourceExpiresAt, Instant resultsExpireAt) {}
 
     private final TaskStore tasks;
     private final ObjectMapper json;
@@ -28,7 +30,7 @@ public class ParseController {
 
     private final TimelineStore timelineStore;
     private final RetrievalService retrieval;
-    private final QaService qa;
+    private final ConversationService conversations;
     private final IndexService indexes;
     private final boolean debug;
 
@@ -40,11 +42,11 @@ public class ParseController {
     @Autowired
     ParseController(TaskStore tasks, ObjectMapper json, VideoParser parser,
                     DeepSeekSettings settings, ChapterStore chapters, TimelineStore timelineStore, RetrievalService retrieval,
-                    QaService qa, IndexService indexes,
+                    ConversationService conversations, IndexService indexes,
                     @Value("${videotrace.qa.debug:${VT_QA_DEBUG:false}}") boolean debug) {
         this.timelineStore = timelineStore;
         this.retrieval = retrieval;
-        this.qa = qa;
+        this.conversations = conversations;
         this.indexes = indexes;
         this.debug = debug;
         this.tasks = tasks;
@@ -64,6 +66,7 @@ public class ParseController {
         if (!settings.configured()) {
             var existing = tasks.lookup(mediaId, settings.version());
             if (existing != null) return ResponseEntity.accepted().body(existing);
+            tasks.requireSourceIfKnown(mediaId);
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "请在服务端配置 DEEPSEEK_API_KEY 并重启");
         }
         return ResponseEntity.accepted().body(tasks.submit(mediaId, settings.version(), true, settings.pipeline()));
@@ -72,7 +75,9 @@ public class ParseController {
     @GetMapping("/media/{mediaId}/parse")
     ResponseEntity<TaskView> lookup(@PathVariable long mediaId) throws Exception {
         TaskStore.Receipt receipt = tasks.lookup(mediaId, settings.version());
-        return receipt == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(view(receipt.taskId()));
+        if (receipt != null) return ResponseEntity.ok(view(receipt.taskId()));
+        tasks.requireSourceIfKnown(mediaId);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/parse-tasks/{taskId}/resume")
@@ -98,16 +103,16 @@ public class ParseController {
             timeline = new Timeline(result.durationSeconds(), result.hasAudio(), result.transcriptSource(),
                     frames, segments, result.report(), context, task.chapterCount());
         }
-        boolean retryable = "FAILED".equals(task.status()) && settings.deepSeek() && settings.configured()
+        boolean retryable = task.sourceAvailable() && "FAILED".equals(task.status()) && settings.deepSeek() && settings.configured()
                 && tasks.canResume(taskId, settings.version());
         IndexService.State state = "timeline".equals(task.pipeline()) && "SUCCEEDED".equals(task.status())
                 ? indexes.status(taskId, task.generation()) : null;
         return new TaskView(task.id(), task.status(), task.error(), timeline, task.generation(), task.attempts(),
                 task.queueMs(), task.elapsedMs(), retryable, task.pipeline(), state == null ? null : state.status(),
-                state == null ? null : state.error());
+                state == null ? null : state.error(), task.sourceAvailable(), task.sourceExpiresAt(), task.resultsExpireAt());
     }
 
-    record Question(String question, RetrievalService.Mode mode) {}
+    record Question(String question, RetrievalService.Mode mode, Long conversationId) {}
 
     @GetMapping("/parse-tasks/{taskId}/timeline")
     List<TimelineEntry> timeline(@PathVariable long taskId) {
@@ -116,12 +121,44 @@ public class ParseController {
     }
 
     @PostMapping("/parse-tasks/{taskId}/ask")
-    QaService.Answer ask(@PathVariable long taskId, @RequestBody Question input) {
+    ConversationService.Answer ask(@PathVariable long taskId, @RequestBody Question input) {
         String question = question(input);
-        var task = publishedTimeline(taskId);
+        return conversations.ask(qaTask(taskId), input.conversationId(), question);
+    }
+
+    @PostMapping("/parse-tasks/{taskId}/ask-single")
+    QaService.Answer askSingle(@PathVariable long taskId, @RequestBody Question input) {
+        if (!debug) throw notFound();
+        String question = question(input);
+        return conversations.single(qaTask(taskId), question);
+    }
+
+    private TaskStore.Task qaTask(long id) {
+        var task = publishedTimeline(id);
         if (!settings.deepSeek() || !settings.configured())
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "请在服务端配置问答模型");
-        return qa.ask(task, question);
+        return task;
+    }
+
+    @GetMapping("/parse-tasks/{taskId}/conversation")
+    ResponseEntity<ConversationService.History> conversation(@PathVariable long taskId) {
+        var history = conversations.latest(publishedTimeline(taskId));
+        return history == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(history);
+    }
+
+    @GetMapping("/parse-tasks/{taskId}/conversations")
+    List<ConversationStore.Session> sessions(@PathVariable long taskId) {
+        return conversations.sessions(publishedTimeline(taskId));
+    }
+
+    @PostMapping("/parse-tasks/{taskId}/conversations")
+    ConversationStore.Session createSession(@PathVariable long taskId) {
+        return conversations.create(publishedTimeline(taskId));
+    }
+
+    @GetMapping("/parse-tasks/{taskId}/conversations/{conversationId}")
+    ConversationService.History history(@PathVariable long taskId, @PathVariable long conversationId) {
+        return conversations.history(publishedTimeline(taskId),conversationId);
     }
 
     @PostMapping("/parse-tasks/{taskId}/retrieve")

@@ -1,0 +1,96 @@
+{
+  "sourceArm": "long-no-summary",
+  "restoredPriorTurns": 7,
+  "identicalPriorMessageTexts": true,
+  "question": "回到第一个乡土剧训练例子，刚才提过的资料质量问题是什么？",
+  "artifactSha256": "55d719233ebd3a08eb4622f424559cda4413459858fd1397b4fb66a0c977b253",
+  "httpStatus": 200,
+  "latencyMs": 1645,
+  "response": {
+    "conversationId": 16,
+    "messageId": 121,
+    "answer": "乡土剧资料存在杂讯和音乐，可以不管它 [#12]；乡土剧字幕不一定与声音对齐，也可以不管它 [#12][#13]。",
+    "citations": [
+      {
+        "seq": 12,
+        "startSeconds": 360.0,
+        "endSeconds": 390.0,
+        "frameUrl": null
+      },
+      {
+        "seq": 13,
+        "startSeconds": 390.0,
+        "endSeconds": 420.0,
+        "frameUrl": null
+      }
+    ],
+    "trace": {
+      "route": "GLOBAL_FALLBACK",
+      "chapters": [],
+      "lines": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        24,
+        25,
+        26,
+        38,
+        43,
+        55
+      ],
+      "outlineMiss": true,
+      "explicitTime": null,
+      "dense": true,
+      "bm25": true,
+      "timeFallback": false,
+      "embeddingMs": 8,
+      "framesFetched": 0,
+      "providerCalls": 1,
+      "elapsedMs": 1557,
+      "contextChars": 2791,
+      "outlineChars": 96,
+      "evidenceRows": 12,
+      "historyChars": 0,
+      "summaryChars": 0,
+      "previousRows": 0,
+      "previousLines": [],
+      "currentLines": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        24,
+        25,
+        26,
+        38,
+        43,
+        55
+      ],
+      "promptTokens": 1682,
+      "completionTokens": 51,
+      "citableLines": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        24,
+        25,
+        26,
+        38,
+        43,
+        55
+      ]
+    }
+  },
+  "citations": {
+    "checked": 2,
+    "invalid": 0
+  }
+}

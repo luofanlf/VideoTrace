@@ -72,6 +72,10 @@ class ReportChat {
             String content = result.getOutput().getText();
             if (content == null || content.length() > 32_000)
                 throw new TranscriptionClient.Rejected("章节模型响应无效或过长");
+            // EmptyUsage reports zeros even when the provider omitted usage entirely.
+            var nativeUsage = response.getMetadata().getUsage().getNativeUsage();
+            if (nativeUsage instanceof OpenAiApi.Usage usage)
+                return new DeepSeekCalls.Reply(200, content, "", usage.promptTokens(), usage.completionTokens());
             return new DeepSeekCalls.Reply(200, content, "");
         } catch (RestClientResponseException e) {
             var headers = e.getResponseHeaders();

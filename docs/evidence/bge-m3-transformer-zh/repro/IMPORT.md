@@ -38,6 +38,19 @@ curl --fail "$APP_URL/api/parse-tasks/$TASK_ID/index"
 
 等状态变成 `READY` 后再运行四组检索。原始运行使用 1024 维 BGE-M3，修订号为 `5617a9f61b028005a4858fdac845db406aefb181`，Qdrant 使用 Cosine 距离，集合共有 69 个点。线上阈值和 BM25 参数沿用项目默认值。
 
+## Phase A 答案评测的画面输入
+
+对照两种上下文时，让两个应用读取同一份专用数据库和对象存储。先按上面的步骤将冻结字幕导入独立的 `vt-rag-eval-memory-*` Compose 项目，再提供已获授权的本机原帧。元数据中的 SHA-256 标识第 139 秒的 PNG。项目名、样本标识、解析版本、任务代次和覆盖 139 秒的时间窗都在写入时核对。[样本来源与原帧校验值](../source.json)
+
+```sh
+python3 attach_frozen_frame.py --frame "$FRAME_139_PNG" \
+  --compose-dir "$STACK_DIR" --project-name vt-rag-eval-memory-a --task-id "$TASK_ID"
+```
+
+脚本使用 Pillow 和支持 `--aws-sigv4` 的 curl。由 Compose 的 `minio` 服务确定回环地址与访问凭据，目标为应用初始化的 `videotrace` 桶。原图以 JPEG 质量 95、4:4:4 色度采样转换并回读校验，再用一个数据库事务将帧加入任务快照、`parse_evidence` 和覆盖该时刻的 `parse_timeline.src`。同一张 JPEG 可重复挂接。原字幕、行号、检索文字和章节保持原口径，模型看到的图片不带颜色答案标注。
+
+本次使用 Pillow 11.2.1，输出 JPEG 为 33,050 字节，SHA-256 为 `dc9c1c05376af7c72e734d473f264969876370a029e718ba8d103324e01069fa`。`F0` 对应帧编号 0、时间 139 秒、证据行 4（120–150 秒）。可在每个应用上获取 `GET /api/parse-tasks/{taskId}/frames/0` 核对内容和 MIME，并用 `GET /api/parse-tasks/{taskId}/timeline` 核对行的来源。本地原图与 JPEG 保存在评测环境中。
+
 ## 四组评分
 
 将 `VT_REPO` 设置为 VideoTrace 仓库根目录，`EVAL_DIR` 指向包含 `questions.jsonl` 的本评测目录。固定的模型下载和启动方法见仓库 `docs/local-bge-m3.md`。本次在索引端使用 `VT_EMBEDDING_BATCH_SIZE=4`，索引和查询的 `VT_EMBEDDING_REVISION` 相同。

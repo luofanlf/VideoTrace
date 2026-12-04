@@ -1,0 +1,32 @@
+{
+  "title": "VideoTrace shared QA benchmark, 60 questions (30 dev + 30 holdout)",
+  "sourceVideo": "【機器學習2021】Transformer (上)",
+  "sourceTaskId": 155,
+  "durationSeconds": 1968,
+  "timelineRows": 66,
+  "chapters": 3,
+  "splits": {
+    "dev": 30,
+    "holdout": 30
+  },
+  "groups": {
+    "causal": 5,
+    "counting": 4,
+    "cross_chapter": 2,
+    "global": 2,
+    "single_hop": 35,
+    "temporal": 8,
+    "unanswerable": 2,
+    "visual": 2
+  },
+  "questionCount": 60,
+  "sources": {
+    "originalQuestions": "docs/evidence/bge-m3-transformer-zh/questions.jsonl",
+    "devQuestions": "docs/evidence/qa-benchmark-30/questions.jsonl",
+    "rowsSha256": "ed2ae3ee53cb2598765d434093d04067052bfefbc4d0defebded86e39292adb8",
+    "chaptersSha256": "ab2b7edec901ce90b239fc06e9959714820d9e1a84a6124074e34bac7e4383ad",
+    "visualFrame139Sha256": "0431776bd0f6f148a71a0956260d3e5bc90f4b320066f6795772db8ab19ec610"
+  },
+  "questionsSha256": "f8167d1bf329a606e7108e0892cf764df76817cb5860dcc0da4fe2335555ef50",
+  "splitPolicy": "dev = questions already used in M1/M2/30Q tuning; holdout = 30 questions authored after the 30Q run, same video. Cross-video holdout remains future work."
+}

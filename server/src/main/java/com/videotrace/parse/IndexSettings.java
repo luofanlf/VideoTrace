@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 final class IndexSettings {
     final URI embeddings;
     final URI qdrant;
-    final String model, embeddingKey, qdrantKey, collection;
+    final String model, embeddingKey, qdrantKey, collection, collectionPrefix;
     final int dimension, batchSize;
     final float k1, b;
     final double chapterThreshold;
@@ -50,6 +50,7 @@ final class IndexSettings {
         vectorSpace = hash(String.join("\n", "text-strip-1000-codepoints-v1", embeddings.toString(), model, modelRevision, String.valueOf(dimension)));
         version = hash(String.join("\n", "index-v2", vectorSpace,
                 qdrant.toString(), collectionPrefix, "cjk", String.valueOf(k1), String.valueOf(b)));
+        this.collectionPrefix = collectionPrefix;
         collection = collectionPrefix + "_" + vectorSpace.substring(0, 16);
     }
 

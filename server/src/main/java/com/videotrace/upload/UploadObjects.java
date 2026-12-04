@@ -4,6 +4,7 @@ import io.minio.ComposeObjectArgs;
 import io.minio.ComposeSource;
 import io.minio.GetBucketLifecycleArgs;
 import io.minio.GetObjectArgs;
+import io.minio.ListObjectsArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
@@ -20,9 +21,11 @@ import io.minio.messages.RuleFilter;
 import io.minio.messages.Status;
 import jakarta.annotation.PostConstruct;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.IntStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -67,10 +70,10 @@ class UploadObjects {
         }
     }
 
-    String composeAndVerify(String identifier, int count) throws Exception {
+    String composeAndVerify(String identifier, int count, String previousKey) throws Exception {
         List<ComposeSource> sources = IntStream.range(0, count)
                 .mapToObj(i -> ComposeSource.builder().bucket(bucket).object(part(identifier, i)).build()).toList();
-        String key = "videos/" + identifier;
+        String key = sourceKey(identifier, previousKey);
         client.composeObject(ComposeObjectArgs.builder().bucket(bucket).object(key).sources(sources).build());
 
         // A multipart ETag is not the digest of the whole object.
@@ -79,6 +82,23 @@ class UploadObjects {
         }
         client.removeObject(RemoveObjectArgs.builder().bucket(bucket).object(key).build());
         return null;
+    }
+
+    static String sourceKey(String identifier, String previousKey) {
+        // Retrying a failed DB publication uses the same destination. A delayed DELETE of the old key cannot hit it.
+        String base = "videos/" + identifier;
+        return previousKey == null ? base : base + "-" + UUID.nameUUIDFromBytes(previousKey.getBytes(StandardCharsets.UTF_8));
+    }
+
+    void removeSource(String key) throws Exception {
+        var versions = client.listObjects(ListObjectsArgs.builder().bucket(bucket).prefix(key)
+                .recursive(true).includeVersions(true).build());
+        for (var entry : versions) {
+            var object = entry.get();
+            if (!key.equals(object.objectName())) continue;
+            client.removeObject(RemoveObjectArgs.builder().bucket(bucket).object(key)
+                    .versionId(object.versionId()).build());
+        }
     }
 
     void cleanupParts(String identifier, int count) {

@@ -26,7 +26,9 @@ class DeepSeekCalls {
         this.json = json;
     }
 
-    record Reply(int status, String body, String retryAfter) {}
+    record Reply(int status, String body, String retryAfter, Integer promptTokens, Integer completionTokens) {
+        Reply(int status, String body, String retryAfter) { this(status, body, retryAfter, null, null); }
+    }
 
     @FunctionalInterface
     interface Exchange {

@@ -16,6 +16,17 @@ const chapters = [
   { index: 0, title: '开头', startSeconds: 0, endSeconds: 6 },
   { index: 1, title: '尾章', startSeconds: 6, endSeconds: 9 },
 ]
+const agentTrace = {
+  status: 'SUCCEEDED', iterations: 2, toolCalls: 2, elapsedMs: 1800,
+  steps: [
+    { index: 0, type: 'PLAN', tool: '', args: {}, summary: '先检索尾段', elapsedMs: 10, promptTokens: 10, completionTokens: 2 },
+    { index: 1, type: 'TOOL', tool: 'search', args: { query: '尾段' }, summary: '检索「尾段」命中 1 行（#2）', elapsedMs: 20 },
+    { index: 2, type: 'OBSERVE', tool: '', args: {}, summary: '命中 1 行', elapsedMs: 1 },
+    { index: 3, type: 'TOOL', tool: 'read_range', args: { startSeconds: 6, endSeconds: 9 }, summary: '阅读 00:00:06–00:00:09 返回 1 行', elapsedMs: 4 },
+    { index: 4, type: 'PLAN', tool: '', args: {}, summary: '证据足够', elapsedMs: 10 },
+    { index: 5, type: 'FINAL', tool: '', args: {}, summary: '回答完成', elapsedMs: 0 },
+  ],
+}
 
 function snapshot(id) {
   const frameUrl = '/api/parse-tasks/' + id + '/frames/0'
@@ -49,6 +60,15 @@ async function startFixture(dist) {
   const chunkNumbers = []
   const received = new Set()
   const errors = []
+  const conversations = new Map()
+  let nextConversationId = 1
+  let updateNumber = 0
+  const nextTimestamp = () => new Date(Date.UTC(2026, 0, 1) + ++updateNumber * 1000).toISOString()
+  function createConversation() {
+    const conversation = { conversationId: nextConversationId++, title: '新对话', updatedAt: nextTimestamp() }
+    conversations.set(conversation.conversationId, { conversation, messages: [] })
+    return conversation
+  }
   let merged = false
   let submitted = false
   let interruptedChunk = false
@@ -73,6 +93,14 @@ async function startFixture(dist) {
 
     const key = req.method + ' ' + url
     calls.push(key)
+    if (key === 'GET /api/media/recent') {
+      const statuses = [submitted ? 'SUCCEEDED' : null, 'RUNNING', 'SUCCEEDED']
+      return send(200, files.flatMap((file, index) => {
+        if (index === 0 && !merged) return []
+        return [{ mediaId: index + 1, filename: file.name, totalSize: file.buffer.length,
+          createdAt: '2026-01-01T00:00:00Z', status: statuses[index] }]
+      }).reverse())
+    }
     if (key === 'POST /api/upload/check') {
       const info = JSON.parse(await readBody(req))
       const index = identifiers.indexOf(info.identifier)
@@ -123,11 +151,36 @@ async function startFixture(dist) {
         { text: '屏幕依据', startSeconds: 6, endSeconds: 6, evidenceId: 'O0' },
       ] })
     }
+    if (key === 'GET /api/parse-tasks/103/conversations') {
+      const summaries = [...conversations.values()].map(({ conversation }) => conversation)
+      return send(200, summaries.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)))
+    }
+    if (key === 'POST /api/parse-tasks/103/conversations') return send(200, createConversation())
+    const history = /^\/api\/parse-tasks\/103\/conversations\/(\d+)$/.exec(url)
+    if (req.method === 'GET' && history) {
+      const conversationId = Number(history[1])
+      const record = conversations.get(conversationId)
+      return record ? send(200, { conversationId, messages: record.messages }) : send(404)
+    }
+    if (key === 'GET /api/parse-tasks/103/conversation') {
+      const record = conversations.values().next().value
+      return record
+        ? send(200, { conversationId: record.conversation.conversationId, messages: record.messages.slice(-4) })
+        : send(204)
+    }
     if (key === 'POST /api/parse-tasks/103/ask') {
-      assert.deepEqual(JSON.parse(await readBody(req)), { question: '00:07 讲了什么？' })
-      return send(200, { answer: '引用来自尾段', citations: [
+      const { question, conversationId } = JSON.parse(await readBody(req))
+      const { conversation, messages } = conversations.get(conversationId)
+      const turnNo = messages.length / 2 + 1
+      const answer = question === '00:07 讲了什么？' ? '引用来自尾段' : '视频回答 · ' + question
+      const citations = [
         { seq: 2, startSeconds: 6, endSeconds: 9, frameUrl: '/api/parse-tasks/103/frames/0' },
-      ] })
+      ]
+      messages.push({ id: turnNo * 2 - 1, turnNo, role: 'USER', content: question, citations: [] },
+        { id: turnNo * 2, turnNo, role: 'ASSISTANT', content: answer, citations, agent: agentTrace })
+      if (turnNo === 1) conversation.title = question
+      conversation.updatedAt = nextTimestamp()
+      return send(200, { conversationId, messageId: messages.at(-1).id, answer, citations, agent: agentTrace })
     }
     if (key === 'POST /api/parse-tasks/103/reindex') return send(202)
     if (key === 'GET /api/parse-tasks/103/index') return send(200, { status: 'READY' })

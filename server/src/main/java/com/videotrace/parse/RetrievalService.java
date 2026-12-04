@@ -3,6 +3,7 @@ package com.videotrace.parse;
 import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -13,7 +14,7 @@ import org.springframework.stereotype.Service;
 class RetrievalService {
     enum Mode { BM25_ONLY, DENSE_ONLY, HYBRID_GLOBAL, HYBRID_ROUTED }
 
-    record Result(List<TimelineEntry> ranked, List<TimelineEntry> rows, List<Integer> chapters,
+    record Result(RetrievalRoute route, List<TimelineEntry> ranked, List<TimelineEntry> rows, List<Integer> chapters,
                   Double explicitTime, boolean outlineMiss, boolean dense, boolean bm25,
                   boolean timeFallback, long embeddingMs, long elapsedMs, List<Integer> denseSeqs, List<Integer> bm25Seqs) {}
 
@@ -31,13 +32,17 @@ class RetrievalService {
     }
 
     Result retrieve(TaskStore.Task task, String question, Mode mode) {
+        return retrieve(task, question, mode, () -> chapters.outline(task.id()));
+    }
+
+    Result retrieve(TaskStore.Task task, String question, Mode mode, Supplier<List<VideoChapter>> loadOutline) {
         long started = System.nanoTime();
         long id = task.id(), generation = task.generation();
         var explicit = TIME.matcher(question);
         if (explicit.find()) {
             double first = time(explicit);
             var hits = timeline.at(id, generation, first);
-            return new Result(hits, hits.stream().limit(12).toList(), List.of(), first, false, false,
+            return new Result(RetrievalRoute.EXPLICIT_TIME, hits, hits.stream().limit(12).toList(), List.of(), first, false, false,
                     false, false, 0, millis(started), List.of(), List.of());
         }
 
@@ -46,16 +51,21 @@ class RetrievalService {
         long embeddingStart = System.nanoTime();
         List<Double> vector = useDense ? attempt("embedding", () -> indexes.embedQuery(question), List.of()) : List.of();
         long embeddingMs = useDense ? millis(embeddingStart) : 0;
-        boolean routed = mode == Mode.HYBRID_ROUTED;
-        List<VideoChapter> outline = routed ? chapters.outline(id) : List.of();
+        String normalized = RetrievalRoute.normalize(question);
+        RetrievalRoute route = mode == Mode.HYBRID_ROUTED ? RetrievalRoute.intent(normalized) : RetrievalRoute.GLOBAL_BASELINE;
+        List<VideoChapter> outline = route == RetrievalRoute.CHAPTERS || route == RetrievalRoute.GLOBAL_SUMMARY
+                ? loadOutline.get() : List.of();
+        if (route == RetrievalRoute.CHAPTERS && RetrievalRoute.comparesDifferentChapters(normalized, outline))
+            route = RetrievalRoute.CROSS_CHAPTER;
         List<Integer> selected = List.of();
-        if (routed && !outline.isEmpty()) {
+        if (route == RetrievalRoute.CHAPTERS && !outline.isEmpty()) {
             List<Integer> byText = lexicalChapters(question, outline);
             List<Integer> byVector = vector.isEmpty() ? List.of() :
                     attempt("chapter", () -> indexes.dense(id, generation, vector, "chapter", List.of(), 3), List.of());
             selected = fuse(byVector, byText).stream().limit(2).toList();
         }
 
+        if (route == RetrievalRoute.CHAPTERS && selected.isEmpty()) route = RetrievalRoute.GLOBAL_FALLBACK;
         final List<Integer> scope = selected;
         // Each channel fails independently. Virtual threads avoid occupying the HTTP worker while running the other search.
         List<Integer> sparseHits;
@@ -86,14 +96,57 @@ class RetrievalService {
         }
         List<TimelineEntry> rows = display.stream().sorted().map(bySeq::get).filter(Objects::nonNull).toList();
         boolean fallback = false;
-        if (rows.isEmpty() && !scope.isEmpty() && (bm25 || dense)) {
+        if (route == RetrievalRoute.GLOBAL_SUMMARY) {
+            var candidates = new LinkedHashSet<>(ranked);
+            candidates.addAll(rows);
+            rows = summaryRows(id, generation, outline, candidates);
+        } else if (rows.isEmpty() && !scope.isEmpty() && (bm25 || dense)) {
             rows = outline.stream().filter(ch -> scope.contains(ch.index()))
                     .flatMap(ch -> timeline.between(id, generation, ch.startSeconds(), ch.endSeconds()).stream().limit(6))
                     .distinct().sorted(Comparator.comparingInt(TimelineEntry::seq)).limit(12).toList();
             fallback = !rows.isEmpty();
         }
-        return new Result(ranked, rows, scope, null, routed && scope.isEmpty(), dense, bm25,
+        return new Result(route, ranked, rows, scope, null, route == RetrievalRoute.GLOBAL_FALLBACK, dense, bm25,
                 fallback, embeddingMs, millis(started), dense ? denseHits : List.of(), bm25 ? sparseHits : List.of());
+    }
+
+    private List<TimelineEntry> summaryRows(long id, long generation, List<VideoChapter> outline,
+                                            Collection<TimelineEntry> candidates) {
+        final int limit = 12;
+        var chronological = outline.stream().sorted(Comparator.comparingDouble(VideoChapter::startSeconds)).toList();
+        int count = Math.min(limit, chronological.size());
+        var selected = new LinkedHashMap<Integer, TimelineEntry>();
+        var seconds = new ArrayList<TimelineEntry>();
+        for (int i = 0; i < count; i++) {
+            // Spread a short evidence budget over the entire outline, including both endpoints.
+            int index = count == 1 ? 0 : (int) Math.round((double) i * (chronological.size() - 1) / (count - 1));
+            var chapter = chronological.get(index);
+            var hits = candidates.stream().filter(row -> row.startSeconds() < chapter.endSeconds()
+                    && chapter.startSeconds() < row.endSeconds() && !row.text().isBlank()).limit(2).toList();
+            var best = hits.isEmpty()
+                    ? timeline.representative(id, generation, chapter.startSeconds(), chapter.endSeconds())
+                    : hits.getFirst();
+            if (best != null) selected.putIfAbsent(best.seq(), best);
+            if (hits.size() == 2) seconds.add(hits.get(1));
+        }
+        // Add a second relevant source only after every sampled chapter has had a turn.
+        for (var row : seconds) {
+            if (selected.size() == limit) break;
+            selected.putIfAbsent(row.seq(), row);
+        }
+        if (selected.size() < limit && (outline.isEmpty() || selected.isEmpty()
+                || candidates.stream().noneMatch(row -> !row.text().isBlank()))) {
+            for (var row : timeline.sample(id, generation, limit - selected.size()))
+                selected.putIfAbsent(row.seq(), row);
+        }
+        if (outline.isEmpty()) {
+            for (var row : candidates) {
+                if (selected.size() == limit) break;
+                selected.putIfAbsent(row.seq(), row);
+            }
+        }
+        return selected.values().stream().sorted(Comparator.comparingDouble(TimelineEntry::startSeconds)
+                .thenComparingInt(TimelineEntry::seq)).toList();
     }
 
     private static double time(java.util.regex.Matcher match) {

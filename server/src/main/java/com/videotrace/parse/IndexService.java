@@ -116,8 +116,7 @@ class IndexService {
         var vectors = embeddings.embed(texts, false);
         var byText = new HashMap<String,List<Double>>();
         for (int i = 0; i < texts.size(); i++) byText.put(texts.get(i), vectors.get(i));
-        jobs.renew(job);
-        qdrant.upsert(missing, missing.stream().map(item -> byText.get(item.text())).toList());
+        jobs.writeCurrent(job, () -> qdrant.upsert(missing, missing.stream().map(item -> byText.get(item.text())).toList()));
     }
 
     private static String trim(String text) {

@@ -1,6 +1,6 @@
 # 视频报告与追问 Agent 设计
 
-> 2026-12-01：下一阶段方案评审中，优先考虑[时间轴 + 大纲 + BGE-M3/Qdrant + Lucene BM25 混合 RAG 实施单](timeline-architecture-review.md)。本文的章节报告与三工具 ReAct 保留为现有实现和历史设计，执行顺序以新实施单为准。
+> 2026-12-01：下一阶段方案评审中，优先考虑[时间轴 + 大纲 + BGE-M3/Qdrant + Lucene BM25 混合 RAG 实施单](timeline-architecture-review.md)。多轮记忆按[Agent 记忆与多轮问答实施计划](agent-memory-plan.md)执行：v1 用受控状态机，不启用自主 ReAct。本文的章节报告与三工具 ReAct 保留为现有实现和历史设计，执行顺序以新实施单为准。
 
 首次分段报告已接入 Spring AI 的受控工作流。后续追问计划在同一视频的成功解析结果上先做 RAG 检索，再按需要通过 ReAct 补查证据。本文区分现有报告存储与待开发的会话、检索工具。
 

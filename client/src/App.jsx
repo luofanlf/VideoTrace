@@ -1,21 +1,25 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { CHUNK_SIZE } from './hash.js'
 import { prepareFile } from './prepare.js'
 import { uploadFile, validateFile } from './upload.js'
 import ParseTimeline from './ParseTimeline.jsx'
+import Library, { fileSize } from './Library.jsx'
+import WorkspaceHeader from './WorkspaceHeader.jsx'
+import { watchExpiries } from './retention.js'
 
 const labels = {
   hashing: '计算文件指纹', checking: '查询上传记录', uploading: '传输分片',
   merging: '合并并校验文件', paused: '已暂停', done: '上传完成', error: '上传中断',
 }
 
-function size(bytes) {
-  if (bytes < 1024) return bytes + ' B'
-  if (bytes < 1024 ** 2) return (bytes / 1024).toFixed(1) + ' KiB'
-  return (bytes / 1024 ** 2).toFixed(1) + ' MiB'
-}
-
 export default function App() {
+  const initial = new URLSearchParams(window.location.search)
+  const [chat, setChat] = useState(initial.get('view') === 'chat')
+  const [media, setMedia] = useState(Number(initial.get('media')) || null)
+  const [recent, setRecent] = useState([])
+  const [libraryState, setLibraryState] = useState('loading')
+  const libraryRequest = useRef(null)
+  const details = useRef(null)
   const picker = useRef(null)
   const job = useRef(null)
   const [selected, setSelected] = useState(null)
@@ -28,6 +32,58 @@ export default function App() {
     job.current?.abort()
     job.current = null
   }, [])
+
+  const refreshLibrary = useCallback(async () => {
+    libraryRequest.current?.abort()
+    const controller = new AbortController()
+    libraryRequest.current = controller
+    setLibraryState('loading')
+    try {
+      const response = await fetch('/api/media/recent', { signal: controller.signal, cache: 'no-store' })
+      if (!response.ok) throw new Error()
+      const files = await response.json()
+      if (!controller.signal.aborted) { setRecent(files); setLibraryState('ready') }
+    } catch {
+      if (!controller.signal.aborted) setLibraryState('error')
+    }
+  }, [])
+
+  useEffect(() => {
+    refreshLibrary()
+    return () => libraryRequest.current?.abort()
+  }, [refreshLibrary])
+  useEffect(() => watchExpiries(recent.flatMap(item => [item.sourceExpiresAt, item.resultsExpireAt]), refreshLibrary),
+    [recent, refreshLibrary])
+
+  const navigate = useCallback((nextChat, id, replace = false) => {
+    const target = new URL(window.location.href)
+    target.hash = ''
+    if (nextChat) target.searchParams.set('view', 'chat')
+    else target.searchParams.delete('view')
+    if (id) target.searchParams.set('media', id)
+    else target.searchParams.delete('media')
+    if (target.href !== location.href) history[replace ? 'replaceState' : 'pushState'](null, '', target)
+    setChat(nextChat)
+    setMedia(id)
+  }, [])
+  const defaultMedia = recent.find(item => item.status === 'SUCCEEDED')?.mediaId || recent[0]?.mediaId
+  useEffect(() => {
+    if (chat && !media && defaultMedia) navigate(true, defaultMedia, true)
+  }, [chat, media, defaultMedia, navigate])
+  useEffect(() => {
+    const restore = () => {
+      const params = new URLSearchParams(location.search)
+      setChat(params.get('view') === 'chat')
+      setMedia(Number(params.get('media')) || null)
+    }
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [])
+  function openFile(item) {
+    navigate(item.status === 'SUCCEEDED', item.mediaId)
+    if (item.status === 'SUCCEEDED') window.scrollTo(0, 0)
+    else requestAnimationFrame(() => details.current?.scrollIntoView({ block: 'start' }))
+  }
 
   async function start(file, checksum) {
     if (!file || job.current) return
@@ -45,7 +101,13 @@ export default function App() {
         signal.throwIfAborted()
         setPrepared(checksum)
       }
-      await uploadFile(file, checksum, signal, update)
+      await uploadFile(file, checksum, signal, patch => {
+        update(patch)
+        if (!signal.aborted && patch.phase === 'done' && patch.mediaId != null) {
+          navigate(false, patch.mediaId, true)
+          refreshLibrary()
+        }
+      })
     } catch (error) {
       if (job.current !== controller) return
       if (signal.aborted) {
@@ -67,6 +129,7 @@ export default function App() {
       setNotice(error.message)
       return
     }
+    navigate(false, null, true)
     setSelected(file)
     setPrepared(null)
     setState({ bytes: 0, completed: 0 })
@@ -82,9 +145,20 @@ export default function App() {
 
   return (
     <>
-      <header className="mast"><div className="rail"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span className="brand">VideoTrace</span></div></header>
-      <main>
-        <h1>上传文件</h1>
+      <WorkspaceHeader chat={chat} navigate={next => {
+        navigate(next, next ? (media || defaultMedia) : media)
+        window.scrollTo(0, 0)
+      }}/>
+      <main className={chat ? 'workspace chat-workspace' : 'workspace'}>
+        <div className="page-heading">
+          <div><h1>{chat ? '视频问答' : '视频工作台'}</h1><p>{chat ? '围绕视频提问，回看对话与引用的片段。' : '上传视频，管理解析任务与内容问答。'}</p></div>
+          {chat && recent.length > 0 && <label className="media-select">当前视频<select value={media || ''} onChange={e => navigate(true, Number(e.target.value))}>
+            {!recent.some(item => item.mediaId === media) && <option value={media || ''}>{media ? '视频 #' + media : '选择视频'}</option>}
+            {recent.map(item => <option key={item.mediaId} value={item.mediaId}>{item.filename}</option>)}
+          </select></label>}
+        </div>
+        <div hidden={chat}>
+        <div className="intake-grid"><section className="intake"><h2>上传视频</h2>
         <section className={['dropzone', dragging && 'dragging', busy && 'busy'].filter(Boolean).join(' ')}
           onDragEnter={event => { event.preventDefault(); setDragging(!job.current) }}
           onDragOver={event => event.preventDefault()}
@@ -94,19 +168,26 @@ export default function App() {
             setDragging(false)
             choose(event.dataTransfer.files[0])
           }}>
-          <div className="upload-sign" aria-hidden="true">↑</div>
-          <div className="drop-copy"><h2>将文件拖到这里</h2><p>每次上传一个文件，最大 2,050 MiB。<br />上传中断后，重新选择原文件即可续传。</p></div>
+          <div className="upload-sign" aria-hidden="true"><i className="film-back"/><i className="film-front"><b/></i></div>
+          <div className="drop-copy"><h3>将视频拖到这里</h3><p>单文件最大 2,050 MiB，支持断点续传</p></div>
           <input ref={picker} type="file" aria-label="选择要上传的文件" hidden onChange={event => {
             choose(event.target.files[0])
             event.target.value = ''
           }} />
           <button className="primary" disabled={busy} onClick={() => picker.current.click()}>选择文件</button>
         </section>
+        <p className="intake-retention">解析成功后，原片保留 24 小时，关键帧和问答结果保留 30 天。</p>
+        </section>
+        <aside className="workflow"><h2>解析流程</h2>
+          <ol><li><span className="step-icon upload-ico" aria-hidden="true">↑</span><div><h3>上传源文件</h3><p>分片上传，自动校验文件完整性。</p></div></li>
+          <li><span className="step-icon timeline-ico" aria-hidden="true">≡</span><div><h3>生成解析结果</h3><p>按时间整理语音、画面和章节。</p></div></li>
+          <li><span className="step-icon bubble-ico" aria-hidden="true">···</span><div><h3>开始视频问答</h3><p>通过回答中的引用定位原片段。</p></div></li></ol>
+        </aside></div>
         {notice && <p role="alert" className="alert">{notice}</p>}
         {selected && (
           <section className="transfer" aria-label="当前文件">
             <div className="transfer-head">
-              <div><h2>{selected.name}</h2><p>{size(selected.size)} · {totalChunks} 个分片</p></div>
+              <div><h2>{selected.name}</h2><p>{fileSize(selected.size)} · {totalChunks} 个分片</p></div>
               {busy && <button className="secondary" onClick={() => job.current?.abort()}>暂停</button>}
               {['paused', 'error'].includes(phase) && <button className="primary" onClick={() => start(selected, prepared)}>继续上传</button>}
             </div>
@@ -120,7 +201,12 @@ export default function App() {
             </dl>
           </section>
         )}
-        {phase === 'done' && state.mediaId != null && <ParseTimeline key={state.mediaId} mediaId={state.mediaId} />}
+        </div>
+        {media && <div ref={details} className="detail-slot"><ParseTimeline key={media} mediaId={media} chatView={chat}
+          onPublished={refreshLibrary} onReupload={() => picker.current.click()} uploadBusy={busy}/></div>}
+        {chat && !media && <section className="chat-empty"><h2>选择视频开始对话</h2><p>打开已解析的视频，即可创建会话并查看历史消息。</p>
+          <button className="primary" onClick={() => navigate(false, null)}>前往视频工作台</button></section>}
+        {!chat && <Library items={recent} state={libraryState} reload={refreshLibrary} open={openFile}/>}
       </main>
     </>
   )

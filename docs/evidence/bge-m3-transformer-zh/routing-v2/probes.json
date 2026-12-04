@@ -1,0 +1,35 @@
+[
+  {
+    "probe": "full_video",
+    "question": "请总结整段视频的核心观点，梳理这堂课从开头到结尾的思路。",
+    "route": "GLOBAL_SUMMARY",
+    "chapters": [],
+    "bm25": true,
+    "dense": true,
+    "explicitTime": null,
+    "outlineMiss": false
+  },
+  {
+    "probe": "cross_chapter",
+    "question": "请结合第一章和第三章，讲清录音转文字的例子与编码器结构有什么联系。",
+    "route": "CROSS_CHAPTER",
+    "chapters": [],
+    "bm25": true,
+    "dense": true,
+    "explicitTime": null,
+    "outlineMiss": false
+  },
+  {
+    "probe": "chapter_summary",
+    "question": "请概括第二章讲的几种序列模型应用。",
+    "route": "CHAPTERS",
+    "chapters": [
+      1,
+      0
+    ],
+    "bm25": true,
+    "dense": true,
+    "explicitTime": null,
+    "outlineMiss": false
+  }
+]

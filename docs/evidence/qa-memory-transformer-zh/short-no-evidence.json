@@ -1,0 +1,179 @@
+{
+  "meta": {
+    "casesSha256": "8db72614d912cae11f2f6287b668765a14da57ca9a96f1c073017b5888f4a3c6",
+    "tasks": {
+      "M01": 13
+    },
+    "variant": "no-evidence"
+  },
+  "cases": {
+    "M01": {
+      "id": "M01",
+      "taskId": 13,
+      "variant": "no-evidence",
+      "turns": [
+        {
+          "question": "实验室收集了多少小时的乡土剧？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 2,
+            "messageId": 2,
+            "answer": "实验室收集了一千五百个小时的乡土剧资料 [#12][#14]。",
+            "citations": [
+              {
+                "seq": 12,
+                "startSeconds": 360.0,
+                "endSeconds": 390.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 14,
+                "startSeconds": 420.0,
+                "endSeconds": 450.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "GLOBAL_FALLBACK",
+              "chapters": [],
+              "lines": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                19,
+                20,
+                21,
+                30,
+                43,
+                44
+              ],
+              "outlineMiss": true,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 891,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 3018,
+              "contextChars": 2636,
+              "outlineChars": 96,
+              "evidenceRows": 12,
+              "historyChars": 0,
+              "summaryChars": 0,
+              "previousRows": 0,
+              "previousLines": [],
+              "currentLines": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                19,
+                20,
+                21,
+                30,
+                43,
+                44
+              ],
+              "promptTokens": 1713,
+              "completionTokens": 34
+            }
+          },
+          "latencyMs": 3103,
+          "citations": {
+            "checked": 2,
+            "invalid": 0
+          },
+          "restored": true
+        },
+        {
+          "question": "刚才那个数字，讲者也念了吗？请给出数字和时间依据。",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 2,
+            "messageId": 12,
+            "answer": "现有材料不足以回答：检索范围内可引用的证据行中，没有出现讲者念出“一千五百个小时”这一数字的语音记录。相关说法只出现在转述性语音证据中：实验室载了一千五百个小时的乡土剧资料 [#12]；机器听了一千五百个小时的乡土剧 [#14]。这些证据行只说明内容提及该数字，不能证明讲者在对应时间点念出了它。",
+            "citations": [
+              {
+                "seq": 12,
+                "startSeconds": 360.0,
+                "endSeconds": 390.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 14,
+                "startSeconds": 420.0,
+                "endSeconds": 450.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                0
+              ],
+              "lines": [
+                3,
+                4,
+                5,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                19,
+                20
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 339,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1745,
+              "contextChars": 2574,
+              "outlineChars": 70,
+              "evidenceRows": 12,
+              "historyChars": 54,
+              "summaryChars": 0,
+              "previousRows": 0,
+              "previousLines": [],
+              "currentLines": [
+                3,
+                4,
+                5,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                19,
+                20
+              ],
+              "promptTokens": 1749,
+              "completionTokens": 107
+            }
+          },
+          "latencyMs": 1772,
+          "citations": {
+            "checked": 2,
+            "invalid": 0
+          },
+          "restored": true
+        }
+      ],
+      "freshStatus": 204
+    }
+  }
+}

@@ -1,0 +1,1662 @@
+{
+  "meta": {
+    "casesSha256": "8db72614d912cae11f2f6287b668765a14da57ca9a96f1c073017b5888f4a3c6",
+    "tasks": {
+      "M01": 2,
+      "M02": 3,
+      "M03": 4,
+      "M04": 5,
+      "M05": 6,
+      "M06": 7,
+      "M07": 8,
+      "M08": 9,
+      "M09": 10,
+      "M10": 11
+    },
+    "variant": "memory"
+  },
+  "cases": {
+    "M01": {
+      "id": "M01",
+      "taskId": 2,
+      "variant": "memory",
+      "turns": [
+        {
+          "question": "实验室收集了多少小时的乡土剧？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 3,
+            "messageId": 4,
+            "answer": "实验室收集并使用了 1500 小时的乡土剧资料 [#12][#14]。",
+            "citations": [
+              {
+                "seq": 12,
+                "startSeconds": 360.0,
+                "endSeconds": 390.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 14,
+                "startSeconds": 420.0,
+                "endSeconds": 450.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "GLOBAL_FALLBACK",
+              "chapters": [],
+              "lines": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                19,
+                20,
+                21,
+                30,
+                43,
+                44
+              ],
+              "outlineMiss": true,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 928,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 3212,
+              "contextChars": 2636,
+              "outlineChars": 96,
+              "evidenceRows": 12,
+              "historyChars": 0,
+              "summaryChars": 0,
+              "previousRows": 0,
+              "previousLines": [],
+              "currentLines": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                19,
+                20,
+                21,
+                30,
+                43,
+                44
+              ],
+              "promptTokens": 1713,
+              "completionTokens": 36
+            }
+          },
+          "latencyMs": 3289,
+          "citations": {
+            "checked": 2,
+            "invalid": 0
+          },
+          "restored": true
+        },
+        {
+          "question": "刚才那个数字，讲者也念了吗？请给出数字和时间依据。",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 3,
+            "messageId": 10,
+            "answer": "讲者在说明实验室收集乡土剧资料时念出了“一千五百个小时”这一数字 [#12]。",
+            "citations": [
+              {
+                "seq": 12,
+                "startSeconds": 360.0,
+                "endSeconds": 390.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                0
+              ],
+              "lines": [
+                3,
+                4,
+                5,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                19,
+                20
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 94,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1029,
+              "contextChars": 2613,
+              "outlineChars": 70,
+              "evidenceRows": 12,
+              "historyChars": 58,
+              "summaryChars": 0,
+              "previousRows": 2,
+              "previousLines": [
+                12,
+                14
+              ],
+              "currentLines": [
+                3,
+                4,
+                5,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                19,
+                20
+              ],
+              "promptTokens": 1773,
+              "completionTokens": 37
+            }
+          },
+          "latencyMs": 1064,
+          "citations": {
+            "checked": 1,
+            "invalid": 0
+          },
+          "restored": true
+        }
+      ],
+      "freshStatus": 204
+    },
+    "M02": {
+      "id": "M02",
+      "taskId": 3,
+      "variant": "memory",
+      "turns": [
+        {
+          "question": "在课程里 batch normalization 和 layer normalization 分别沿哪个方向求统计量？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 4,
+            "messageId": 14,
+            "answer": "batch normalization 对同一个 dimension、不同 example 的 feature 计算 mean 和 standard deviation [#55]。layer normalization 则对同一个 example 内不同 dimension 计算 mean 和 standard deviation [#55][#56]。",
+            "citations": [
+              {
+                "seq": 55,
+                "startSeconds": 1650.0,
+                "endSeconds": 1680.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 56,
+                "startSeconds": 1680.0,
+                "endSeconds": 1710.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                2,
+                1
+              ],
+              "lines": [
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 97,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1230,
+              "contextChars": 3233,
+              "outlineChars": 166,
+              "evidenceRows": 12,
+              "historyChars": 0,
+              "summaryChars": 0,
+              "previousRows": 0,
+              "previousLines": [],
+              "currentLines": [
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65
+              ],
+              "promptTokens": 1477,
+              "completionTokens": 64
+            }
+          },
+          "latencyMs": 1256,
+          "citations": {
+            "checked": 2,
+            "invalid": 0
+          },
+          "restored": true
+        },
+        {
+          "question": "那 LayerNorm 呢，再具体说一下是在同一个样本内还是跨样本？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 4,
+            "messageId": 16,
+            "answer": "LayerNorm 是在同一个样本内、跨不同维度计算的：它不考虑 batch 的信息，输入一个向量、输出另一个向量 [#54]。它是对同一个 example 里面不同的 dimension 去计算 mean 和 standard deviation [#56]。算出 mean 和 standard deviation 后，就把输入向量每一个 dimension 减掉 mean、再除以 standard deviation，得到 layer normalization 的输出 [#57]。",
+            "citations": [
+              {
+                "seq": 54,
+                "startSeconds": 1620.0,
+                "endSeconds": 1650.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 56,
+                "startSeconds": 1680.0,
+                "endSeconds": 1710.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 57,
+                "startSeconds": 1710.0,
+                "endSeconds": 1740.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                2,
+                1
+              ],
+              "lines": [
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 136,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1708,
+              "contextChars": 3508,
+              "outlineChars": 166,
+              "evidenceRows": 12,
+              "historyChars": 246,
+              "summaryChars": 0,
+              "previousRows": 2,
+              "previousLines": [
+                55,
+                56
+              ],
+              "currentLines": [
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65
+              ],
+              "promptTokens": 1584,
+              "completionTokens": 100
+            }
+          },
+          "latencyMs": 1735,
+          "citations": {
+            "checked": 3,
+            "invalid": 0
+          },
+          "restored": true
+        }
+      ],
+      "freshStatus": 204
+    },
+    "M03": {
+      "id": "M03",
+      "taskId": 4,
+      "variant": "memory",
+      "turns": [
+        {
+          "question": "课末讲改进归一化提到哪两种方向？按出现先后分别介绍。",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 5,
+            "messageId": 18,
+            "answer": "课末提到对原始 Transformer 归一化设计的两种改进方向。第一种是质疑层归一化的位置：即为什么先做残差再做层归一化，能否改变这个顺序 [#62]。第二种是把层归一化放到每个 block 的 input，也就是调整 block 内顺序，先做残差再加层归一化；证据指出图中右侧更换顺序后的 Transformer 结果会比较好 [#63]。",
+            "citations": [
+              {
+                "seq": 62,
+                "startSeconds": 1860.0,
+                "endSeconds": 1890.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 63,
+                "startSeconds": 1890.0,
+                "endSeconds": 1920.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                2,
+                1
+              ],
+              "lines": [
+                23,
+                42,
+                46,
+                47,
+                48,
+                52,
+                53,
+                54,
+                59,
+                60,
+                62,
+                63
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 87,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1709,
+              "contextChars": 3159,
+              "outlineChars": 166,
+              "evidenceRows": 12,
+              "historyChars": 0,
+              "summaryChars": 0,
+              "previousRows": 0,
+              "previousLines": [],
+              "currentLines": [
+                23,
+                42,
+                46,
+                47,
+                48,
+                52,
+                53,
+                54,
+                59,
+                60,
+                62,
+                63
+              ],
+              "promptTokens": 1561,
+              "completionTokens": 101
+            }
+          },
+          "latencyMs": 1730,
+          "citations": {
+            "checked": 2,
+            "invalid": 0
+          },
+          "restored": true
+        },
+        {
+          "question": "不是后一个，是前一个。它具体把什么移到了哪里？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 5,
+            "messageId": 20,
+            "answer": "前一个改进方向是质疑层归一化的位置：原本先做残差再做层归一化，它问能否改变这个顺序，把 layer normalization 移到 residual 之前（即不再先做 residual 再做 layer normalization）[#62]。",
+            "citations": [
+              {
+                "seq": 62,
+                "startSeconds": 1860.0,
+                "endSeconds": 1890.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                2,
+                1
+              ],
+              "lines": [
+                63,
+                32,
+                42,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                54,
+                60,
+                62,
+                64
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 112,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1750,
+              "contextChars": 3707,
+              "outlineChars": 166,
+              "evidenceRows": 13,
+              "historyChars": 206,
+              "summaryChars": 0,
+              "previousRows": 2,
+              "previousLines": [
+                62,
+                63
+              ],
+              "currentLines": [
+                32,
+                42,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                54,
+                60,
+                62,
+                64
+              ],
+              "promptTokens": 1783,
+              "completionTokens": 67
+            }
+          },
+          "latencyMs": 1779,
+          "citations": {
+            "checked": 1,
+            "invalid": 0
+          },
+          "restored": true
+        }
+      ],
+      "freshStatus": 204
+    },
+    "M04": {
+      "id": "M04",
+      "taskId": 5,
+      "variant": "memory",
+      "turns": [
+        {
+          "question": "乡土剧口语翻译示范里厂长那句话怎样翻错了？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 6,
+            "messageId": 22,
+            "answer": "机器把「我有跟厂长拜托」（台语）输出成「我有帮厂长拜托」；这句话需要倒装，正确意思是「我拜托厂长」，机器在台语转中文需要倒装的部分没有学好 [#17]。",
+            "citations": [
+              {
+                "seq": 17,
+                "startSeconds": 510.0,
+                "endSeconds": 540.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                0
+              ],
+              "lines": [
+                5,
+                6,
+                7,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 112,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1468,
+              "contextChars": 2476,
+              "outlineChars": 70,
+              "evidenceRows": 12,
+              "historyChars": 0,
+              "summaryChars": 0,
+              "previousRows": 0,
+              "previousLines": [],
+              "currentLines": [
+                5,
+                6,
+                7,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18
+              ],
+              "promptTokens": 1679,
+              "completionTokens": 63
+            }
+          },
+          "latencyMs": 1499,
+          "citations": {
+            "checked": 1,
+            "invalid": 0
+          },
+          "restored": true
+        },
+        {
+          "question": "刚才那个例子里，原本到底是谁拜托谁？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 6,
+            "messageId": 24,
+            "answer": "原本是说话者「我」拜托厂长；机器把台语「我有跟厂长拜托」错输出成「我有帮厂长拜托」，而这句话需要倒装，正确意思是「我拜托厂长」[#17]。",
+            "citations": [
+              {
+                "seq": 17,
+                "startSeconds": 510.0,
+                "endSeconds": 540.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                0
+              ],
+              "lines": [
+                6,
+                7,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 110,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1145,
+              "contextChars": 2648,
+              "outlineChars": 70,
+              "evidenceRows": 12,
+              "historyChars": 105,
+              "summaryChars": 0,
+              "previousRows": 1,
+              "previousLines": [
+                17
+              ],
+              "currentLines": [
+                6,
+                7,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18
+              ],
+              "promptTokens": 1792,
+              "completionTokens": 62
+            }
+          },
+          "latencyMs": 1164,
+          "citations": {
+            "checked": 1,
+            "invalid": 0
+          },
+          "restored": true
+        }
+      ],
+      "freshStatus": 204
+    },
+    "M05": {
+      "id": "M05",
+      "taskId": 6,
+      "variant": "memory",
+      "turns": [
+        {
+          "question": "听台语写中文、把中文读成台语，这两个演示怎么处理拼音？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 7,
+            "messageId": 26,
+            "answer": "两个演示对拼音的处理并不相同。听台语写中文的演示是直接训练一个模型，输入声音讯号，输出直接就是中文文字；讲者明确说没有先辨识成台罗拼音再转中文，“也没有这样做” [#13]。把中文读成台语的语音合成演示则仍分两阶段，先把中文文字转成台语的台罗拼音，再把台罗拼音转成声音讯号 [#20]。",
+            "citations": [
+              {
+                "seq": 13,
+                "startSeconds": 390.0,
+                "endSeconds": 420.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 20,
+                "startSeconds": 600.0,
+                "endSeconds": 630.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                0,
+                1
+              ],
+              "lines": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 71,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1413,
+              "contextChars": 2638,
+              "outlineChars": 160,
+              "evidenceRows": 12,
+              "historyChars": 0,
+              "summaryChars": 0,
+              "previousRows": 0,
+              "previousLines": [],
+              "currentLines": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              "promptTokens": 1774,
+              "completionTokens": 109
+            }
+          },
+          "latencyMs": 1452,
+          "citations": {
+            "checked": 2,
+            "invalid": 0
+          },
+          "restored": true
+        },
+        {
+          "question": "这两者中，后一个是怎样从文字走到声音的？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 7,
+            "messageId": 28,
+            "answer": "后一个演示（把中文读成台语）目前还不是端到端模型，而是分成两阶 [#19]。第一阶先把中文文字转成台语的台罗拼音，相当于台语的音标 [#20]；第二阶再把台罗拼音转成声音讯号，这一段是一个类似 Transformer 的网络，实际是名为 echotron 的模型，本质上是一个 Seq2Seq 模型 [#20]。经过这两阶，就能合成出台语的声音讯号 [#21]。",
+            "citations": [
+              {
+                "seq": 19,
+                "startSeconds": 570.0,
+                "endSeconds": 600.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 20,
+                "startSeconds": 600.0,
+                "endSeconds": 630.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 21,
+                "startSeconds": 630.0,
+                "endSeconds": 660.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                0,
+                1
+              ],
+              "lines": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 147,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1811,
+              "contextChars": 2855,
+              "outlineChars": 160,
+              "evidenceRows": 12,
+              "historyChars": 178,
+              "summaryChars": 0,
+              "previousRows": 2,
+              "previousLines": [
+                13,
+                20
+              ],
+              "currentLines": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              "promptTokens": 1913,
+              "completionTokens": 119
+            }
+          },
+          "latencyMs": 1841,
+          "citations": {
+            "checked": 3,
+            "invalid": 0
+          },
+          "restored": true
+        }
+      ],
+      "freshStatus": 204
+    },
+    "M06": {
+      "id": "M06",
+      "taskId": 7,
+      "variant": "memory",
+      "turns": [
+        {
+          "question": "讲者怎样把句法树写成模型可以输出的序列？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 8,
+            "messageId": 30,
+            "answer": "讲者说明可以把树状结构对应成一串序列：例如该序列包含 S、左括号、右括号，S 内有 noun phrase 及其左右括号，NP 内再有 is 与形容词片语等 [#35]。这样的一串序列就代表该树状结构；先把树结构转成序列后，就能用 Seq2Seq model 读取句子并输出这串文字，再转回树状结构来做文法剖析 [#36]。",
+            "citations": [
+              {
+                "seq": 35,
+                "startSeconds": 1050.0,
+                "endSeconds": 1080.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 36,
+                "startSeconds": 1080.0,
+                "endSeconds": 1110.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                1,
+                0
+              ],
+              "lines": [
+                4,
+                5,
+                6,
+                7,
+                26,
+                35,
+                36,
+                37,
+                38,
+                43,
+                44,
+                45
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 94,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 2026,
+              "contextChars": 2800,
+              "outlineChars": 160,
+              "evidenceRows": 12,
+              "historyChars": 0,
+              "summaryChars": 0,
+              "previousRows": 0,
+              "previousLines": [],
+              "currentLines": [
+                4,
+                5,
+                6,
+                7,
+                26,
+                35,
+                36,
+                37,
+                38,
+                43,
+                44,
+                45
+              ],
+              "promptTokens": 1642,
+              "completionTokens": 112
+            }
+          },
+          "latencyMs": 2063,
+          "citations": {
+            "checked": 2,
+            "invalid": 0
+          },
+          "restored": true
+        },
+        {
+          "question": "刚才说的那种表示靠什么保留树的嵌套关系？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 8,
+            "messageId": 32,
+            "answer": "树状结构转成的序列用括号标出层级与嵌套：序列中有 S、左括号、右括号，S 内有 noun phrase 及其左右括号，NP 内又有左括号与右括号，并包含后续形容词片语等 [#35]；这串序列就代表该树结构 [#36]。",
+            "citations": [
+              {
+                "seq": 35,
+                "startSeconds": 1050.0,
+                "endSeconds": 1080.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 36,
+                "startSeconds": 1080.0,
+                "endSeconds": 1110.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                1,
+                0
+              ],
+              "lines": [
+                0,
+                1,
+                2,
+                4,
+                5,
+                25,
+                30,
+                31,
+                32,
+                33,
+                35,
+                36
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 281,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1780,
+              "contextChars": 3000,
+              "outlineChars": 160,
+              "evidenceRows": 12,
+              "historyChars": 190,
+              "summaryChars": 0,
+              "previousRows": 2,
+              "previousLines": [
+                35,
+                36
+              ],
+              "currentLines": [
+                0,
+                1,
+                2,
+                4,
+                5,
+                25,
+                30,
+                31,
+                32,
+                33,
+                35,
+                36
+              ],
+              "promptTokens": 1723,
+              "completionTokens": 84
+            }
+          },
+          "latencyMs": 1813,
+          "citations": {
+            "checked": 2,
+            "invalid": 0
+          },
+          "restored": true
+        }
+      ],
+      "freshStatus": 204
+    },
+    "M07": {
+      "id": "M07",
+      "taskId": 8,
+      "variant": "memory",
+      "turns": [
+        {
+          "question": "02:19 原图里，“好”字下方的圆点是什么颜色？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 9,
+            "messageId": 34,
+            "answer": "在图中“好”字下方的圆点是浅蓝色的，而最左侧“你”字下方的圆点是黄色的 [#4]。",
+            "citations": [
+              {
+                "seq": 4,
+                "startSeconds": 120.0,
+                "endSeconds": 150.0,
+                "frameUrl": "/api/parse-tasks/8/frames/0"
+              }
+            ],
+            "trace": {
+              "route": "EXPLICIT_TIME",
+              "chapters": [],
+              "lines": [
+                4
+              ],
+              "outlineMiss": false,
+              "explicitTime": 139.0,
+              "dense": false,
+              "bm25": false,
+              "timeFallback": false,
+              "embeddingMs": 0,
+              "framesFetched": 1,
+              "providerCalls": 2,
+              "elapsedMs": 2073,
+              "contextChars": 338,
+              "outlineChars": 70,
+              "evidenceRows": 1,
+              "historyChars": 0,
+              "summaryChars": 0,
+              "previousRows": 0,
+              "previousLines": [],
+              "currentLines": [
+                4
+              ],
+              "promptTokens": 1145,
+              "completionTokens": 63
+            }
+          },
+          "latencyMs": 2114,
+          "citations": {
+            "checked": 1,
+            "invalid": 0
+          },
+          "restored": true
+        },
+        {
+          "question": "刚才这个颜色，光听那一段语音就能确定吗？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 9,
+            "messageId": 36,
+            "answer": "不能。仅凭语音无法确定画面中圆点的颜色；“好”字下方的圆点是浅蓝色、最左侧“你”字下方的圆点是黄色，这些颜色细节只能从画面看到 [#4]。",
+            "citations": [
+              {
+                "seq": 4,
+                "startSeconds": 120.0,
+                "endSeconds": 150.0,
+                "frameUrl": "/api/parse-tasks/8/frames/0"
+              }
+            ],
+            "trace": {
+              "route": "EXPLICIT_TIME",
+              "chapters": [],
+              "lines": [
+                4
+              ],
+              "outlineMiss": false,
+              "explicitTime": 139.0,
+              "dense": false,
+              "bm25": false,
+              "timeFallback": false,
+              "embeddingMs": 0,
+              "framesFetched": 1,
+              "providerCalls": 2,
+              "elapsedMs": 2188,
+              "contextChars": 457,
+              "outlineChars": 70,
+              "evidenceRows": 1,
+              "historyChars": 74,
+              "summaryChars": 0,
+              "previousRows": 1,
+              "previousLines": [
+                4
+              ],
+              "currentLines": [
+                4
+              ],
+              "promptTokens": 1301,
+              "completionTokens": 103
+            }
+          },
+          "latencyMs": 2225,
+          "citations": {
+            "checked": 1,
+            "invalid": 0
+          },
+          "restored": true
+        }
+      ],
+      "freshStatus": 204
+    },
+    "M08": {
+      "id": "M08",
+      "taskId": 9,
+      "variant": "memory",
+      "turns": [
+        {
+          "question": "讲台语演示时，实验室拿乡土剧语音和字幕怎么训练？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 10,
+            "messageId": 38,
+            "answer": "实验室下载了一千五百个小时的乡土剧资料，用来训练语音辨识系统 [#12]。训练所需的输入输出配对来自乡土剧本身：台语语音配中文字幕，只要把台语语音和中文字幕分别下载下来，就有台语声音讯号与中文之间的对应关系 [#11]。训练时并不先经过台罗拼音等音标作为中介，而是直接训练一个模型，输入声音讯号，输出直接就是中文文字 [#13]。\n没有可回看的相关画面。",
+            "citations": [
+              {
+                "seq": 11,
+                "startSeconds": 330.0,
+                "endSeconds": 360.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 12,
+                "startSeconds": 360.0,
+                "endSeconds": 390.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 13,
+                "startSeconds": 390.0,
+                "endSeconds": 420.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                0,
+                1
+              ],
+              "lines": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 283,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 2683,
+              "contextChars": 2613,
+              "outlineChars": 160,
+              "evidenceRows": 12,
+              "historyChars": 0,
+              "summaryChars": 0,
+              "previousRows": 0,
+              "previousLines": [],
+              "currentLines": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              "promptTokens": 1746,
+              "completionTokens": 116
+            }
+          },
+          "latencyMs": 2733,
+          "citations": {
+            "checked": 3,
+            "invalid": 0
+          },
+          "restored": true
+        },
+        {
+          "question": "从刚才这个输入输出例子接到后面的模型结构：编码器和解码器各负责什么？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 10,
+            "messageId": 40,
+            "answer": "现有材料不足以回答。",
+            "citations": [],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                0,
+                1
+              ],
+              "lines": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 396,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1661,
+              "contextChars": 2889,
+              "outlineChars": 160,
+              "evidenceRows": 12,
+              "historyChars": 209,
+              "summaryChars": 0,
+              "previousRows": 3,
+              "previousLines": [
+                11,
+                12,
+                13
+              ],
+              "currentLines": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              "promptTokens": 1916,
+              "completionTokens": 58
+            }
+          },
+          "latencyMs": 1690,
+          "citations": {
+            "checked": 0,
+            "invalid": 0
+          },
+          "restored": true
+        }
+      ],
+      "freshStatus": 204
+    },
+    "M09": {
+      "id": "M09",
+      "taskId": 10,
+      "variant": "memory",
+      "turns": [
+        {
+          "question": "用乡土剧训练时讲者下载了多少小时？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 11,
+            "messageId": 42,
+            "answer": "讲者实验室下载了一千五百个小时的乡土剧资料用于训练 [#12]。",
+            "citations": [
+              {
+                "seq": 12,
+                "startSeconds": 360.0,
+                "endSeconds": 390.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "GLOBAL_FALLBACK",
+              "chapters": [],
+              "lines": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                22,
+                23,
+                24,
+                39,
+                44
+              ],
+              "outlineMiss": true,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 314,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1307,
+              "contextChars": 2722,
+              "outlineChars": 96,
+              "evidenceRows": 12,
+              "historyChars": 0,
+              "summaryChars": 0,
+              "previousRows": 0,
+              "previousLines": [],
+              "currentLines": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                22,
+                23,
+                24,
+                39,
+                44
+              ],
+              "promptTokens": 1692,
+              "completionTokens": 33
+            }
+          },
+          "latencyMs": 1326,
+          "citations": {
+            "checked": 1,
+            "invalid": 0
+          },
+          "restored": true
+        },
+        {
+          "question": "课末有什么取代 LayerNorm 的新方法？请给出名字。",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 11,
+            "messageId": 44,
+            "answer": "课末提到一篇论文提出以 Power Normalization 取代 Layer Normalization，并称其表现可与 LayerNorm 相当甚至略好 [#64][#65]。",
+            "citations": [
+              {
+                "seq": 64,
+                "startSeconds": 1920.0,
+                "endSeconds": 1950.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 65,
+                "startSeconds": 1950.0,
+                "endSeconds": 1968.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                1,
+                2
+              ],
+              "lines": [
+                32,
+                39,
+                40,
+                42,
+                54,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 126,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1340,
+              "contextChars": 3210,
+              "outlineChars": 166,
+              "evidenceRows": 12,
+              "historyChars": 0,
+              "summaryChars": 0,
+              "previousRows": 0,
+              "previousLines": [],
+              "currentLines": [
+                32,
+                39,
+                40,
+                42,
+                54,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65
+              ],
+              "promptTokens": 1505,
+              "completionTokens": 52
+            }
+          },
+          "latencyMs": 1367,
+          "citations": {
+            "checked": 2,
+            "invalid": 0
+          },
+          "restored": true
+        }
+      ],
+      "freshStatus": 204
+    },
+    "M10": {
+      "id": "M10",
+      "taskId": 11,
+      "variant": "memory",
+      "turns": [
+        {
+          "question": "课程里的中文转台语语音合成分为哪两阶？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 12,
+            "messageId": 46,
+            "answer": "模型先把中文文字转成台语的台罗拼音（类似台语的KK音标）[#19][#20]，再把台语的台罗拼音转成声音讯号[#20]。",
+            "citations": [
+              {
+                "seq": 19,
+                "startSeconds": 570.0,
+                "endSeconds": 600.0,
+                "frameUrl": null
+              },
+              {
+                "seq": 20,
+                "startSeconds": 600.0,
+                "endSeconds": 630.0,
+                "frameUrl": null
+              }
+            ],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                0,
+                1
+              ],
+              "lines": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 83,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1401,
+              "contextChars": 2622,
+              "outlineChars": 160,
+              "evidenceRows": 12,
+              "historyChars": 0,
+              "summaryChars": 0,
+              "previousRows": 0,
+              "previousLines": [],
+              "currentLines": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              "promptTokens": 1760,
+              "completionTokens": 59
+            }
+          },
+          "latencyMs": 1431,
+          "citations": {
+            "checked": 2,
+            "invalid": 0
+          },
+          "restored": true
+        },
+        {
+          "question": "刚才那个系统，听众主观评分 MOS 的精确数值是多少？",
+          "httpStatus": 200,
+          "response": {
+            "conversationId": 12,
+            "messageId": 48,
+            "answer": "现有材料不足以回答。",
+            "citations": [],
+            "trace": {
+              "route": "CHAPTERS",
+              "chapters": [
+                0,
+                1
+              ],
+              "lines": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              "outlineMiss": false,
+              "explicitTime": null,
+              "dense": true,
+              "bm25": true,
+              "timeFallback": false,
+              "embeddingMs": 183,
+              "framesFetched": 0,
+              "providerCalls": 1,
+              "elapsedMs": 1970,
+              "contextChars": 2771,
+              "outlineChars": 160,
+              "evidenceRows": 12,
+              "historyChars": 87,
+              "summaryChars": 0,
+              "previousRows": 2,
+              "previousLines": [
+                19,
+                20
+              ],
+              "currentLines": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              "promptTokens": 1855,
+              "completionTokens": 21
+            }
+          },
+          "latencyMs": 1996,
+          "citations": {
+            "checked": 0,
+            "invalid": 0
+          },
+          "restored": true
+        }
+      ],
+      "freshStatus": 204
+    }
+  },
+  "crossTask": {
+    "httpStatus": 409,
+    "historyUnchanged": true
+  }
+}

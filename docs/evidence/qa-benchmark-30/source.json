@@ -1,0 +1,26 @@
+{
+  "title": "VideoTrace shared QA benchmark, 30 questions",
+  "sourceVideo": "【機器學習2021】Transformer (上)",
+  "sourceTaskId": 155,
+  "durationSeconds": 1968,
+  "timelineRows": 66,
+  "chapters": 3,
+  "questionCount": 30,
+  "groups": {
+    "causal": 2,
+    "counting": 2,
+    "cross_chapter": 2,
+    "global": 2,
+    "single_hop": 14,
+    "temporal": 4,
+    "unanswerable": 2,
+    "visual": 2
+  },
+  "sources": {
+    "originalQuestions": "docs/evidence/bge-m3-transformer-zh/questions.jsonl",
+    "rowsSha256": "ed2ae3ee53cb2598765d434093d04067052bfefbc4d0defebded86e39292adb8",
+    "chaptersSha256": "ab2b7edec901ce90b239fc06e9959714820d9e1a84a6124074e34bac7e4383ad",
+    "visualFrame139Sha256": "0431776bd0f6f148a71a0956260d3e5bc90f4b320066f6795772db8ab19ec610"
+  },
+  "questionsSha256": "a0e44bfaa48ca237141434af0dfaa3cfbb73d1b5a6ba08ec01577ac15a21a0b3"
+}

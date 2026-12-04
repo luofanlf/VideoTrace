@@ -110,10 +110,46 @@ class ChapterStorageIntegrationTest {
         var state = tasks.task(taskId);
         assertNull(state.timeline());
         assertEquals("RUNNING", state.status());
+        assertNull(state.sourceExpiresAt());
+        assertNull(state.resultsExpireAt());
         assertEquals(0, state.chapterCount());
         assertTrue(chapters.context(taskId).evidence().isEmpty());
         assertTrue(chapters.headings(taskId).isEmpty());
         assertTrue(tasks.succeedWithChapters(taskId, generation, timeline, context, approved("O0")));
+    }
+
+    @Test void deadlinesStartOnSuccessAndExpiredSourceDoesNotHideRetainedResults() throws Exception {
+        assertNull(tasks.task(taskId).sourceExpiresAt());
+        assertNull(tasks.task(taskId).resultsExpireAt());
+        assertTrue(tasks.succeedWithChapters(taskId, generation, timeline, context, approved("O0")));
+        var published = controller.view(taskId);
+        assertTrue(published.sourceAvailable());
+        assertEquals(java.time.Duration.ofDays(29), java.time.Duration.between(published.sourceExpiresAt(), published.resultsExpireAt()));
+        assertEquals(86400L, db.queryForObject("""
+                SELECT TIMESTAMPDIFF(SECOND,t.finished_at,m.source_expires_at) FROM parse_task t
+                JOIN media_file m ON m.id=t.media_id WHERE t.id=?
+                """, Long.class, taskId));
+        db.update("UPDATE media_file SET source_expires_at=NOW(6)-INTERVAL 1 SECOND WHERE id=?",mediaId);
+        assertFalse(controller.view(taskId).sourceAvailable());
+        assertEquals(2,controller.chapters(taskId).size());
+        assertEquals("test/tail.jpg",tasks.frameObjectKey(taskId,0));
+        assertEquals(taskId,tasks.submit(mediaId,"chapter-storage-test",false).taskId());
+        assertEquals(410,assertThrows(ResponseStatusException.class,() -> tasks.submit(mediaId,"another-version",false)).getStatusCode().value());
+
+        db.update("UPDATE parse_task SET results_expires_at=NOW(6) WHERE id=?",taskId);
+        assertEquals(410,assertThrows(ResponseStatusException.class,() -> controller.view(taskId)).getStatusCode().value());
+        assertNull(tasks.frameObjectKey(taskId,0));
+        assertNull(tasks.lookup(mediaId,"chapter-storage-test"));
+        var settings = mock(DeepSeekSettings.class);
+        when(settings.version()).thenReturn("chapter-storage-test");
+        var api = new ParseController(tasks, new ObjectMapper(), mock(VideoParser.class),settings,chapters);
+        assertEquals(410,assertThrows(ResponseStatusException.class,() -> api.lookup(mediaId)).getStatusCode().value());
+        db.update("UPDATE media_file SET source_expires_at=NOW(6)+INTERVAL 1 DAY WHERE id=?",mediaId);
+        assertEquals(204,api.lookup(mediaId).getStatusCode().value());
+        var replacement = tasks.submit(mediaId,"chapter-storage-test",false);
+        assertNotEquals(taskId,replacement.taskId());
+        assertEquals("QUEUED",replacement.status());
+        assertEquals(1,db.update("DELETE FROM parse_result_cleanup WHERE task_id=?",taskId));
     }
 
     @Test void refusesToPublishGapsOrMissingTail() {
@@ -142,11 +178,35 @@ class ChapterStorageIntegrationTest {
         assertTrue(checked.all(taskId,generation+1).isEmpty());
         assertEquals(rows,checked.between(taskId,generation,6,7));
         var saved = rows.getFirst();
+        assertEquals(saved, checked.representative(taskId, generation, 6, 7));
+        assertNull(checked.representative(taskId, generation + 1, 6, 7));
+        assertNull(checked.representative(taskId, generation, saved.endSeconds(), saved.endSeconds() + 1));
         assertEquals(rows, checked.at(taskId, generation, saved.startSeconds()));
         assertTrue(checked.at(taskId, generation, saved.endSeconds()).isEmpty());
         assertTrue(checked.at(taskId, generation, Math.nextDown(saved.startSeconds())).isEmpty());
         assertEquals(rows,checked.bySeq(taskId,generation,List.of(0)));
         assertEquals("PENDING",db.queryForObject("SELECT status FROM parse_index_job WHERE task_id=?",String.class,taskId));
+    }
+
+    @Test void previousCitationsReadAtMostThreeRealRowsFromTheSameTaskAndGeneration() {
+        var store = app.getBean(TimelineStore.class);
+        var rows = java.util.stream.IntStream.range(0, 5).mapToObj(i -> new TimelineEntry(i, i, i + 1,
+                "原文 " + i, List.of(new TimelineSource(VideoContext.Source.ASR, "T" + i, null)))).toList();
+        store.save(taskId, generation, rows);
+        assertEquals(List.of(rows.get(0), rows.get(2), rows.get(3)), store.evidenceBySeq(taskId, generation,
+                java.util.Arrays.asList(null, -1, 3, 3, 2, 0, 4)));
+        assertTrue(store.evidenceBySeq(taskId, generation + 1, List.of(0)).isEmpty());
+        assertTrue(store.evidenceBySeq(-1, generation, List.of(0)).isEmpty());
+        assertTrue(store.evidenceBySeq(taskId, generation, List.of(99)).isEmpty());
+    }
+
+    @Test void overviewSampleIncludesOpeningAndClosingFramesAndPrefersTextInMixedBuckets() {
+        var store = app.getBean(TimelineStore.class);
+        var rows = java.util.stream.IntStream.range(0, 15).mapToObj(i -> new TimelineEntry(i, i, i + 1,
+                i == 7 ? "中段字幕" : "", List.of(new TimelineSource(VideoContext.Source.FRAME, "F" + i, i)))).toList();
+        store.save(taskId, generation, rows);
+        assertEquals(List.of(rows.get(0), rows.get(7), rows.get(14)), store.sample(taskId, generation, 3));
+        assertTrue(store.sample(taskId, generation + 1, 3).isEmpty());
     }
 
     @Test void timelineResumeRenewsOnlyFailedStepsAndKeepsLifetimeAttempts() {

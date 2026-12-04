@@ -30,11 +30,12 @@ class ReportChatTest {
             int call = received.incrementAndGet();
             authorization.set(exchange.getRequestHeaders().getFirst("Authorization"));
             payload.set(json.readTree(exchange.getRequestBody().readAllBytes()));
-            byte[] body = json.writeValueAsBytes(call == 1 ? json.createObjectNode().put("error", "busy")
-                    : json.readTree("""
+            var completion = json.readValue("""
                     {"id":"test","model":"deepseek-flash","created":1,"object":"chat.completion",
                      "choices":[{"index":0,"message":{"role":"assistant","content":"{\\"summary\\":\\"完成\\"}"},"finish_reason":"stop"}]}
-                    """));
+                    """, com.fasterxml.jackson.databind.node.ObjectNode.class);
+            if (call == 3) completion.putObject("usage").put("prompt_tokens",64).put("completion_tokens",12).put("total_tokens",76);
+            byte[] body = json.writeValueAsBytes(call == 1 ? json.createObjectNode().put("error", "busy") : completion);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
             exchange.sendResponseHeaders(call == 1 ? 503 : 200, body.length);
             exchange.getResponseBody().write(body);
@@ -60,6 +61,12 @@ class ReportChatTest {
             verify(limits, times(2)).asrWaitMillis();
             verify(store, times(2)).reserveCall(4, 1, "step");
             verify(store).deferAttempt(eq(4L), eq(1L), any());
+            var measured = gateway.askOnce("JSON", "文本", List.of());
+            assertEquals(64, measured.promptTokens());
+            assertEquals(12, measured.completionTokens());
+            var missing = gateway.askOnce("JSON", "文本", List.of());
+            assertNull(missing.promptTokens());
+            assertNull(missing.completionTokens());
         } finally {
             server.stop(0);
         }

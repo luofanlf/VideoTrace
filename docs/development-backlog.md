@@ -1,6 +1,6 @@
 # VideoTrace 开发清单与验收记录
 
-legacy 报告与 timeline 问答均可按配置运行。timeline 已接入 BGE-M3 兼容 embedding、Qdrant 和 Lucene BM25；真实 BGE-M3 已在一段 32 分 48 秒中文课上完成四组检索对照；自动转写、生成答案质量和供应商费用仍待核对。[实施单](timeline-architecture-review.md)
+legacy 报告与 timeline 问答均可按配置运行。timeline 已接入 BGE-M3 兼容 embedding、Qdrant 和 Lucene BM25；真实 BGE-M3 已在一段 32 分 48 秒中文课上完成四组检索对照；冻结字幕上的真实作答与多轮恢复已验收；长视频自动转写质量和供应商费用仍待核对。[实施单](timeline-architecture-review.md)
 
 ## 里程碑
 
@@ -23,6 +23,8 @@ legacy 报告与 timeline 问答均可按配置运行。timeline 已接入 BGE-M
 - 对已建索引的任务原地重建，ASR、大纲和 embedding 新增调用均为 0。数据库用例覆盖待建作业接续、租约到期后的接管及过期 worker 回写。[索引测试](../server/src/test/java/com/videotrace/parse/IndexJobIntegrationTest.java)
 - 浏览器完成上传、解析和提问。输入 `00:07 讲了什么？` 得到 6–9 秒的引用，时间轴锚点存在，对应原帧返回有效 JPEG。模型替身用于验证这条交互链。
 - 四组评测脚本已在同一合成任务运行，2 道普通检索题全部完成四组配对，1 道时间题单独通过。另用真实 BGE-M3 在 32 分 48 秒的中文课上跑了 20 道题。16 道可排名题的全片 BM25、全片向量、全片混合、选章混合 Recall@10 分别为 78.1%、93.8%、100%、97.9%，最终找齐证据分别为 13、15、16、15 题。两道显式时间题均通过，两道材料不足题各组均返回候选，未测生成和拒答。题单、两轮排名、热重放耗时与测试边界见[真实长视频的逐题报告](evidence/bge-m3-transformer-zh/report.md)。标注与运行方法见[四组验收](timeline-architecture-review.md#73-评测集)。
+
+- 检索范围改为全片总结与跨章综合走全片混合，普通问题先选章。冻结的 20 题重跑四组，Q14 从 2/3 到 3/3，16 道可排名题全部拿齐标注时间区间。其余 19 题各自的完整排名和材料均与上轮一致。3 道独立提问另行核对了全片总结、跨章综合与单章概括的分流。题单来自同一堂课，复测仅覆盖检索阶段。[逐题变化与证据](evidence/bge-m3-transformer-zh/routing-v2/report.md)
 
 新增事项从“待开发”开始。实现可运行后标“待验证”。通过对应场景后标“已验证”，填写日期、命令、样例和观察值。调整解析版本、队列或容量后，把受影响的验收项退回“待验证”并补充本轮结果。涉及并发、数据一致性、性能取舍等值得面试讲解的改动，验收时同步更新面试技术笔记，关联代码与对应的实测记录。
 
@@ -98,9 +100,80 @@ python3 scripts/benchmark-parse.py --base-url http://127.0.0.1:19090 \
 
 本轮实现依据[时间轴 + 大纲 + 三步检索实施单](timeline-architecture-review.md)。方案主张先用 ASR-only timeline 跑通三步在线，检索采用 BGE-M3 + Qdrant 的 dense 与 Lucene BM25 混合 RAG，legacy 报告冻结保留，不按“全量重写”执行。
 
+[Agent 记忆计划](agent-memory-plan.md)三阶段已在本机落地。真实单轮答对 18/20，短对话按预期时间窗召回 7/8，13 轮长测最后一轮正确引用首轮事实。9 秒端到端样片通过真实存储、消息队列、索引和本地模型替身检查。[单轮记录](evidence/qa-context-transformer-zh/report.md) · [多轮与摘要记录](evidence/qa-memory-transformer-zh/report.md)
+
 | 待开发或待验证 | 完成条件 |
 | --- | --- |
 | 长视频真实内容质量 | 在已有分段报告能力上，选择一段有明确台词与屏幕文字的长视频，人工核对片尾 OCR、ASR、Critic 的判断，以及全片概览对各段的覆盖和供应商费用。 |
 | 长视频同步基准 | 固定一组有代表性的长视频、编码参数与机器配置，保留实际同步耗时和新任务提交 p95，再决定简历数字。 |
 | DeepSeek 内容质量与双路性能 | 用有已知台词、字幕与切镜的视频逐条核对 ASR、OCR、支撑报告的原始证据与用量，再用无声视频验证仅凭视觉证据生成的报告。固定识别负载和并发度，分别记录串行、并行的两路与汇合耗时。 |
-| 单视频 RAG 与 ReAct 问答 | 会话固定解析版本。首轮由后端检索并把材料交给模型，已有证据足够就直接作答，缺证据时由模型选工具补查。分别验证一次检索答完、跨来源补查和跨轮指代，用更多视频复验章节路由对跨章题的影响。[工具、记忆与 RAG](video-agent-design.md) |
+| 单视频多轮 RAG 与记忆 | 核心功能已验收。当前证据来自一堂课；更多课程上的追问正确率及视频自动解析质量仍待验证。[Agent 记忆计划](agent-memory-plan.md) |
+
+### 2026-12-01 Agent 记忆回归
+
+最终候选的 Java 153 项全部通过，使用独立 MySQL 8、Redis 和真实媒体夹具，零跳过。前端 27 项单测和 4 项 Chromium 浏览器场景通过，覆盖刷新重选、消息追加、原帧和时间跳转、409 后保留草稿、迟到响应隔离及旧接口。Python 14 项评测与评分测试通过。现有 9 秒端到端样片在包含会话与摘要的版本上再次通过，生成 3 行、1 章，4 种检索模式命中，补帧两次作答，同版本重建未产生新模型调用。[短对话与长会话记录](evidence/qa-memory-transformer-zh/report.md)
+
+### 2026-12-02 工作台与多会话问答
+
+工作台可以从最近 20 个上传记录打开视频。问答页支持新建会话、切换历史和刷新恢复选中记录；回答中的时间与原帧沿用原有证据入口。桌面显示会话侧栏，手机使用会话选择框。前端 27 项单测、6 个使用模拟接口的 Chromium 场景通过，包括同一视频切换会话后返回迟到的回答。真实 MySQL 8 的 19 项会话集成测试通过，覆盖旧默认会话、跨会话隔离和完整历史读取。[浏览器回归](../client/test/browser.cjs) · [会话回归](../server/src/test/java/com/videotrace/parse/ConversationIntegrationTest.java)
+
+### 2026-12-04 Agent M0 脚手架
+
+Bounded ReAct 的 M0 只提供领域脚手架和配置，不改变在线问答路径。方案与后续里程碑见 [ReAct Agent MVP](react-agent-mvp.md)。
+
+- 新增 `server/src/main/java/com/videotrace/parse/agent/`：`AgentTool`、`AgentState`、`AgentBudget`、`AgentStep`，以及 `EvidenceRef`、`TimeRange`、`AgentToolCall`、`AgentToolResult`。默认预算为 3 轮、3 次工具、2 张原帧、20 秒；证据行上限 12，答案上限 2000 字符。预算计数只能通过 `AgentBudget` 的 `start*` / `take*` 方法推进，超限返回 `false` 供编排层回退。
+- `V11__qa_agent_run.sql` 创建 `qa_agent_run`，状态覆盖 `RUNNING`、`SUCCEEDED`、`FALLBACK`、`FAILED`，`trace_json` 预留给步骤回放。
+- `VT_QA_AGENT`、`VT_QA_AGENT_MAX_ITERATIONS`、`VT_QA_AGENT_MAX_TOOL_CALLS`、`VT_QA_AGENT_MAX_FRAMES`、`VT_QA_AGENT_DEADLINE_SECONDS` 已加入 `application.properties`，默认关闭。
+- 本轮未接入 `/ask`：开关关闭时 timeline 问答仍走 `QaService` one-shot。新增 19 项 Agent 单测；后端共 223 项、0 失败，44 项依赖外部 MySQL/Redis/MinIO 的集成测试按环境条件跳过，与 M0 前一致。
+- 待验证：在有 MySQL 的环境应用 V11；M1 接入 `AgentOrchestrator` 后，用同一 `/ask` 验证开关开启返回 `agent` trace、关闭保持原响应。
+
+### 2026-12-04 Agent M1 有界循环
+
+`VT_QA_AGENT=true` 且任务为 `timeline` 时，视频问答分支改走 `AgentOrchestrator`；社交、提示解释和 legacy 报告仍走原路径。默认关闭，关闭时 `/ask` 行为不变。
+
+- 模型在 `search`、`read_range`、`read_chapter` 三个只读工具中选择，或直接返回 `final`。`search` 只接受章节或全片，`read_range` 只接受时间区间，`read_chapter` 只读大纲；时间/章节混用会被拒绝。
+- 服务端校验工具白名单、参数范围、章节编号、时间区间、引用行号和正文 `[#n]` 一致性；格式或参数不合规允许一次模型修复，之后回退 one-shot。重复工具调用按参数签名识别，直接回退。
+- 预算为 3 轮 Plan、3 次工具、2 张原帧（M2 已接 `read_frames`）、20 秒 deadline、4 次模型调用。模型调用在虚拟线程中执行并受剩余 deadline 约束；超时、模型错误、工具错误、引用漂移和预算耗尽都会返回带 `FALLBACK` 步骤的 trace，再由 `ConversationService` 调现有 one-shot。
+- `POST /api/parse-tasks/{taskId}/ask` 响应新增 `agent`：状态、轮数、工具次数、耗时和步骤；关闭开关时该字段省略。trace 落库和页面刷新回看已在 M2 完成（见下节）。
+- 新增 36 项测试，覆盖两轮检索后作答、上一轮证据直接作答、非法工具、格式修复、重复调用、参数错误、引用修复、预算耗尽、模型不可用、deadline 超时、三个工具和 Spring 注册。
+- 2026-12-04 全量回归：启动 OrbStack 后运行 `docker compose up -d mysql redis`，再设置 `VT_TEST_MYSQL_PORT=13317`、`VT_TEST_REDIS_PORT=16389`、`VT_PARSE_FIXTURES="$PWD/.local/fixtures"`、`VT_FFMPEG`、`VT_FFPROBE`，后端 262 项全部通过，0 失败、0 跳过。Flyway 在真实 MySQL 8 上验证了 11 个迁移（含 V11 `qa_agent_run`），`ConversationIntegrationTest` 20 项覆盖会话、摘要和启用 Agent 的 `/ask` 分支。
+- 10 道单跳/跨章题与 one-shot 的对照已完成，见下节；`read_frames`、前端调查过程面板和 trace 持久化在 M2 完成，30 题评测已完成（见下节）。
+
+### 2026-12-04 Agent M1 十题对照
+
+使用冻结字幕导入的 32 分钟课程（任务 155，66 行、3 章）跑 10 道文本题：Q01、Q02、Q03、Q05、Q06、Q07、Q08、Q09、Q13、Q14。Agent 每题新建会话，one-shot 走 `/ask-single`，同一 DeepSeek 模型和同一时间轴。
+
+- 严格正确率 **Agent 9/10，one-shot 9/10**；引用有效率两边都是 **10/10**，Agent fallback 为 **0/10**。单跳题 Agent 8/8、one-shot 7/8；跨章题 Agent 1/2、one-shot 2/2。
+- Q02 是 Agent 的收益：one-shot 返回“现有材料不足以回答”，Agent 通过检索和相邻行补到了 #8。Q14 是 Agent 的缺口：三轮内拿到乡土剧和编码器/解码器，但最终证据里没有保留 Add & Norm 的 #60，最后只答出三个要点中的两个。
+- 首轮 Q06 曾因 `search` 只返回命中行而答成材料不足；给 `search` 补即刻相邻行后，拿回 #32，与 one-shot 一致。证据账本也从“只保留最早 12 行”改为保留旧证据前 4 行、新工具前 3 行和最后 1 行、其余按时间分层抽样，避免第二次检索的行被丢掉。
+- 平均 2.1 轮 Plan、1.1 次工具、3.25 秒、p95 5.41 秒；one-shot 平均 1.21 秒、p95 2.03 秒。Agent 模型 token 约为 one-shot 的 **2.23 倍**，略高于 ≤2 倍目标。
+- 可复现脚本：[eval-agent.py](../scripts/eval-agent.py)；原始回答、trace、引用核对：[JSON](evidence/agent-mvp/m1-10q-2026-12-04-v2.json)；逐题评分：[review](evidence/agent-mvp/m1-10q-review.json)；[中文报告](evidence/agent-mvp/report.md)。
+- 下一步优先在 Plan 状态里加入紧凑章节索引，或允许三次工具后一次 finalization，以补 Q14 的 Add & Norm；同时压缩重复证据，把成本压回 2 倍以内。30 题 A/B/C 已完成；60 题（30 dev + 30 holdout）也已完成，下一步跨视频 holdout。
+
+### 2026-12-04 Agent M2 视觉工具与 trace
+
+- `read_frames` 工具按行号读取当前任务的原帧，最多 2 张、单张 512 KiB；`AgentKnowledgeAdapter` 从 MinIO 取 JPEG，`AgentModelAdapter` 以 Spring AI `Media` 送入 DeepSeek；Plan 提示列出“图 1 对应 [#seq]”，画面细节可支撑对应行号。
+- `qa_agent_run` 开始写入 RUNNING，结束后保存状态、轮数、工具次数、token、耗时和 `trace_json`，回答消息保存后回填 `message_id`。历史查询按 message 取最新 trace，助手消息带 `agent`；关闭开关时不写 run。
+- AskPanel 在助手消息下增加“调查过程”按钮，默认 `aria-expanded=false`，点击展开；没有自动展开最新回答。展开显示计划、检索/精读/看画面、观察、回答，读区间步骤带时间轴锚点。刷新后从历史恢复，状态回到折叠。
+- 任务 155 追加第 139 秒原帧（JPEG SHA-256 `dc9c1c05376af7c72e734d473f264969876370a029e718ba8d103324e01069fa`）。Q16 中 Agent 3 轮、`search` + `read_frames`，回答“蓝色”；参考“浅蓝色”，按严格口径部分正确。one-shot 也抓了 1 张帧，因此单题不能证明 Agent 的视觉收益。
+- 回归：后端 263 项、0 失败、0 跳过（真实 MySQL/Redis/fixtures/FFmpeg）；前端单测 27 项、Chromium 8 个场景通过。浏览器场景覆盖默认折叠、点击展开、刷新后回看和 `read_range` 时间跳转。
+- 30 题共享 benchmark 与 A/B/C 已完成：A one-shot 21/30，B/C Agent 25/30；C faithfulness 29/30、幻觉率 3.3%，但正确率对 A 的 +13.3pp 置信区间跨 0，token 2.40 倍、p95 2.5–3.3 倍，跨章/全局未赢。Agent 保留 opt-in，不设默认；60 题（30 dev + 30 holdout）已完成。详见[30 题报告](evidence/qa-benchmark-30/report.md)。
+
+### 2026-12-04 30 题共享 QA benchmark
+
+- 题单：20 道已有 RAG 题 + 10 道新增题，冻结在 `docs/evidence/qa-benchmark-30/questions.jsonl`；30 题、8 个组、SHA-256 `a0e44bfaa48ca237141434af0dfaa3cfbb73d1b5a6ba08ec01577ac15a21a0b3`。
+- A 组 existing one-shot RAG；B 组 Bounded ReAct 禁用 `read_frames`；C 组启用 `read_frames`。两个应用共用 task 155、Qdrant/BGE-M3 索引和 DeepSeek `deepseek-flash`；B 通过 `VT_QA_AGENT_FRAMES=false` 在 19091 启动。
+- 严格正确率 A 21/30、B 25/30、C 25/30；第二次 judge C 27/30。C 忠实 29/30、幻觉率 3.3%，A/B 忠 27/30；引用三组 30/30，fallback 0/30。
+- 配对 A→B/A→C 都是 +13.3pp，bootstrap 95% CI 分别 `[-3.3,+30.0]`、`[-6.7,+33.3]`，McNemar p≈0.29/0.34；30 题只能做方向性判断。C 跨章 1/2（A/B 2/2）、全局 0/2（A 1/2）；C 视觉 1/2（B 0/2，Q16 精确到浅蓝）。
+- 成本：B/C token 121,171/126,287，A 52,555（2.31/2.40 倍）；平均延迟 3.28/3.32s，A 1.23s；p95 7.35/5.49s，A 2.20s。超过 ≤2× 预算。
+- 结论：Agent 方向性优于 one-shot，但不显著、跨章/全局未赢、成本超预算；**保留 opt-in，不设默认**。下一步跨视频 holdout（PlantVillage 或真实解析新视频），修 Q14/Q15/Q23/Q32/Q52 和提示词成本。[30 题报告](evidence/qa-benchmark-30/report.md)
+
+### 2026-12-04 60 题共享 QA benchmark
+
+- 30 题 dev + 30 题 holdout，同一段 32 分钟课程；holdout 在 30Q 结果落盘后编写，未参与调参，但不是跨视频。题单 SHA-256 `f8167d1bf329a606e7108e0892cf764df76817cb5860dcc0da4fe2335555ef50`。
+- holdout 30：A 24/30（80%）、B 28/30（93.3%）、C 27/30（90%）；Faithful A 24、B/C 28；幻觉率 20% vs 6.7%。A→B +13.3pp CI `[+3.3,+26.7]`，McNemar p≈0.125；A→C +10pp，p≈0.25。方向性有，30 题 holdout 不显著。
+- 全部 60：A 45/60（75%）、B 53/60（88.3%）、C 52/60（86.7%）；Faithful A 51、B 55、C 57；A→B +13.3pp p≈0.039，但含 dev，不能当作干净泛化。
+- 成本：60 题 token A 102,595、B 232,536、C 239,684（2.27/2.34 倍）；平均延迟 A 1.10s、B 2.84s、C 2.94s；p95 A 1.73s、B 5.54s、C 5.36s。fallback B/C 各 2/60。
+- 跨章/全局仍输：C 跨章 1/2（A/B 2/2），B/C 全局 0/2（A 1/2）；视觉 C 1/2 vs B 0/2，但不优于 A。
+- 检索-only 56 题：HYBRID_ROUTED R@10 0.869、MRR 0.640、nDCG 0.711；HYBRID_GLOBAL R@10 0.914、MRR 0.683；DENSE R@10 0.874、MRR 0.721；BM25 R@10 0.765。P@10 只有 0.11–0.14，主要是最终 12 行上下文含邻行；holdout 的 R@10（0.83–0.90）明显低于 dev（0.91–0.93）。
+- 结论不变：Agent 方向性优于 one-shot，尤其在单跳/时序/因果；没有跨视频泛化、成本 >2×、跨章/全局短板。保持 opt-in，不设默认。下一步跨视频 holdout（PlantVillage 或真实解析新视频）和 Q14/Q32/Q52 修复。[60 题报告](evidence/qa-benchmark-60/report.md)

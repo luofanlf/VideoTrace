@@ -109,7 +109,7 @@ def evaluate_one(label, mode, raw):
         raise ValueError("检索通道信息无效")
     valid = (not dense and not bm25) if explicit is not None else (bm25, dense) == MODES[mode]
     return {
-        "validMode": valid, "bm25": bm25, "dense": dense, "explicitTime": explicit,
+        "validMode": valid, "route": raw.get("route"), "bm25": bm25, "dense": dense, "explicitTime": explicit,
         "outlineMiss": raw["outlineMiss"], "timeFallback": raw["timeFallback"], "chapters": raw["chapters"],
         "ranked": ranked, "context": context,
         "metrics": score(ranked, context, label["gt_ranges"]) if label["gt_ranges"] and valid else None,
