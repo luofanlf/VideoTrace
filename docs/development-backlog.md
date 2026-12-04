@@ -183,4 +183,4 @@ Bounded ReAct 的 M0 只提供领域脚手架和配置，不改变在线问答�
 
 - 规划文档：[context-memory-upgrade.md](context-memory-upgrade.md)。从 D0 观测与 token 基线开始，依次做 D1 token 预算/manifest、D2 L1 证据安全压缩、D3 L2 窗口与摘要、D4 L3 auto-compact、D5 长会话评测与默认决策。
 - 原则：不直接把预算改成 128k；先量 token/利用率，再做压缩；已引用证据不丢，压缩失败可回滚；每个小迭代单独测试、提交并 push。
-- 当前状态：D0 未开始。
+- 当前状态：D0 已完成。60 题 one-shot 基线：字符平均 2739.7/p95 3223，估算 token 平均 1840.6/p95 2081；单调用无帧 57 题的实际 prompt 平均 1667.5、估算误差 17.85%；16k 试点预算下平均利用率 11.5%。30 轮合成会话确认 token 统计可输出且上下文仍受 8k 字符上限约束。产物 [baseline JSON](evidence/qa-benchmark-60/context-baseline-d0-2026-12-04.json)。下一步 D1 校准 tokenizer 并引入 token 预算/manifest。

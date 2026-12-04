@@ -198,6 +198,7 @@ class QaServiceTest {
         assertEquals(List.of(), answer.trace().previousLines());
         assertEquals(List.of(7), answer.trace().currentLines());
         assertEquals(prompts.getFirst().length(),answer.trace().contextChars());
+        assertTrue(answer.trace().contextTokens() > 0);
         assertTrue(prompts.getFirst().contains("测试章名"));
         assertTrue(answer.trace().outlineChars() > 0);
         assertEquals(200,answer.trace().promptTokens());

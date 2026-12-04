@@ -132,7 +132,11 @@ python3 scripts/make-parse-fixtures.py /tmp/videotrace-fixtures
 
 调查过程本身要能回看。`qa_agent_run` 保存状态、轮数、工具次数、耗时和完整 `trace_json`，回答消息保存后回填 `message_id`；历史接口按 message 读取最新 trace，AskPanel 用原生 `button` + `aria-expanded` 默认折叠，刷新后仍能展开。默认不自动展开最新回答，答案仍是页面主角。[运行存储](../../server/src/main/java/com/videotrace/parse/agent/AgentRunStore.java) · [历史查询](../../server/src/main/java/com/videotrace/parse/ConversationStore.java) · [调查过程组件](../../client/src/AgentTrace.jsx)
 
-后端 264 项、前端 27 项单测和 8 个 Chromium 场景通过，覆盖原帧读取、图片调用、trace 落库、历史恢复、默认折叠、刷新回看和时间轴跳转。30 题 A/B/C 已跑：A 21/30、B/C 25/30，C 忠实 29/30；正确率提升 +13.3pp，但 95% CI 跨 0，token 2.40 倍、跨章/全局未赢。随后扩到 60 题（30 dev + 30 holdout）：holdout A 24/30、B 28/30、C 27/30，Faithful 24 vs 28/28，token 2.27–2.34 倍；A→B +13.3pp p≈0.125，仍不显著。检索-only 56 题上 HYBRID_GLOBAL R@10 0.914、HYBRID_ROUTED 0.869、DENSE 0.874；holdout R@10 只有 0.83–0.90，说明 20 题的 100% 不能外推。结论仍是 opt-in，跨视频 holdout 待做。[M2 记录](../evidence/agent-mvp/m2-visual-and-trace.md) · [30 题报告](../evidence/qa-benchmark-30/report.md) · [60 题报告](../evidence/qa-benchmark-60/report.md)
+后端 268 项、前端 27 项单测和 8 个 Chromium 场景通过，覆盖原帧读取、图片调用、trace 落库、历史恢复、默认折叠、刷新回看和时间轴跳转。30 题 A/B/C 已跑：A 21/30、B/C 25/30，C 忠实 29/30；正确率提升 +13.3pp，但 95% CI 跨 0，token 2.40 倍、跨章/全局未赢。随后扩到 60 题（30 dev + 30 holdout）：holdout A 24/30、B 28/30、C 27/30，Faithful 24 vs 28/28，token 2.27–2.34 倍；A→B +13.3pp p≈0.125，仍不显著。检索-only 56 题上 HYBRID_GLOBAL R@10 0.914、HYBRID_ROUTED 0.869、DENSE 0.874；holdout R@10 只有 0.83–0.90，说明 20 题的 100% 不能外推。结论仍是 opt-in，跨视频 holdout 待做。[M2 记录](../evidence/agent-mvp/m2-visual-and-trace.md) · [30 题报告](../evidence/qa-benchmark-30/report.md) · [60 题报告](../evidence/qa-benchmark-60/report.md)
+
+## 上下文 token 基线（D0）
+
+上下文升级先做观测，不先改行为。`TokenEstimator` 用保守估算把现有 prompt 折算为 token，`ContextStats` 和调试 trace 新增 `contextTokens`；60 题 one-shot 基线为字符平均 2739.7、p95 3223，估算 token 平均 1840.6、p95 2081。只统计单次模型调用且无原帧的 57 题，实际 prompt 平均 1667.5，估算平均误差 17.85%；视觉题和二次调用题单独排除，避免把图片 token 或多调用总量混入误差。以 16k 试点预算计算，平均利用率 11.5%，说明当前 8k 字符预算远低于上限，不能直接把预算放大到 128k。30 轮合成会话仍受 8k 字符上限约束。D1 需要用实测 usage 校准估算，再接入 token 预算和 manifest。[升级计划](../context-memory-upgrade.md) · [基线 JSON](../evidence/qa-benchmark-60/context-baseline-d0-2026-12-04.json) · [估算器](../../server/src/main/java/com/videotrace/parse/TokenEstimator.java)
 
 ## 后续怎样维护这份笔记
 

@@ -85,7 +85,7 @@ final class ContextBuilder {
         var visibleIds = rows.stream().map(TimelineEntry::seq).toList();
         var frames = rows.stream().filter(ContextBuilder::hasFrame).map(TimelineEntry::seq).collect(Collectors.toSet());
         var stats = new ContextStats(text.length(), outline.length(), history.length(), summary.length(),
-                currentIds.size(), previousIds.size(), route);
+                currentIds.size(), previousIds.size(), route, TokenEstimator.estimate(text));
         return new QaContext(text, visibleIds, frames, rows, previousIds, currentIds, stats);
     }
 

@@ -55,6 +55,8 @@ class ContextBuilderTest {
         assertEquals(List.of(5), context.visibleSeqs());
         assertEquals(1, context.stats().currentRows());
         assertEquals(RetrievalRoute.CHAPTERS, context.stats().route());
+        assertEquals(TokenEstimator.estimate(context.text()), context.stats().estimatedTokens());
+        assertTrue(context.stats().estimatedTokens() > 0);
     }
 
     @Test void crossChapterUsesOverlappingEvidenceEvenWhenGlobalRetrievalReturnedNoChapterIds() {
@@ -173,6 +175,21 @@ class ContextBuilderTest {
             assertTrue(index > last, heading);
             last = index;
         }
+    }
+
+    @Test void thirtyTurnSessionExposesTokenEstimateWithoutGrowingUnbounded() {
+        var messages = IntStream.range(0, 60)
+                .mapToObj(i -> new QaMemory.Message(i % 2 == 0 ? "USER" : "ASSISTANT",
+                        "第" + i + "轮 " + "上下文".repeat(40)))
+                .toList();
+        var memory = new QaMemory("早期摘要", messages, List.of());
+        var context = ContextBuilder.build(task, result(RetrievalRoute.GLOBAL_SUMMARY,
+                List.of(speech(3, 6)), List.of(), null), chapters, "30 轮后问什么？", true, memory);
+        assertEquals(TokenEstimator.estimate(context.text()), context.stats().estimatedTokens());
+        assertTrue(context.stats().estimatedTokens() > 0);
+        assertTrue(context.stats().chars() <= 8000);
+        assertTrue(context.text().contains("第56轮"));
+        assertFalse(context.text().contains("第0轮"));
     }
 
     @Test void fullContextDropsSummaryBeforeHistoryAndPreservesEveryEvidenceRow() {
