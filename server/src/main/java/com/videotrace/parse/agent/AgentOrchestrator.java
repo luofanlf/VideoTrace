@@ -73,6 +73,7 @@ public class AgentOrchestrator implements AutoCloseable {
         private AgentState state;
         private List<AgentFrame> pendingFrames = List.of();
         private boolean repaired;
+        private boolean duplicateWarned;
 
         private Run(TaskStore.Task task, String question, String retrievalQuery, QaMemory memory) {
             this.budget = settings.newBudget();
@@ -169,8 +170,15 @@ public class AgentOrchestrator implements AutoCloseable {
                     if (!budget.canReadFrames(requested))
                         return fallback("原帧预算已用尽（最多 " + budget.limits().maxFrames() + " 张）");
                 }
-                if (signatures.contains(signature))
-                    return fallback("重复调用工具：" + action.tool + " " + safe(action.args.toString()));
+                if (signatures.contains(signature)) {
+                    state = state.withStep(AgentStep.observe(state.steps().size(),
+                            "重复调用已忽略：" + action.tool + " " + safe(action.args.toString())
+                                    + "；结果与上次相同，请改用其他工具/参数，或直接回答。", 0));
+                    if (duplicateWarned || !budget.canPlan())
+                        return fallback("重复调用工具：" + action.tool + " " + safe(action.args.toString()));
+                    duplicateWarned = true;
+                    continue;
+                }
                 if (!budget.canCallTool())
                     return fallback("工具调用预算已用尽（最多 " + budget.limits().maxToolCalls() + " 次）");
 

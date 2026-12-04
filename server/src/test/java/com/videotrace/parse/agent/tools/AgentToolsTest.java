@@ -83,6 +83,7 @@ class AgentToolsTest {
         var result = new ReadChapterTool(knowledge).execute(call(Map.of("chapterIndex", 1)));
 
         assertTrue(result.summary().contains("第2章"));
+        assertTrue(result.summary().contains("chapterIndex=1"));
         assertTrue(result.summary().contains("收入拆解"));
         assertTrue(result.evidence().isEmpty());
         assertTrue(result.coverage().isEmpty());

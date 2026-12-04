@@ -156,7 +156,8 @@ Bounded ReAct 的 M0 只提供领域脚手架和配置，不改变在线问答�
 - `qa_agent_run` 开始写入 RUNNING，结束后保存状态、轮数、工具次数、token、耗时和 `trace_json`，回答消息保存后回填 `message_id`。历史查询按 message 取最新 trace，助手消息带 `agent`；关闭开关时不写 run。
 - AskPanel 在助手消息下增加“调查过程”按钮，默认 `aria-expanded=false`，点击展开；没有自动展开最新回答。展开显示计划、检索/精读/看画面、观察、回答，读区间步骤带时间轴锚点。刷新后从历史恢复，状态回到折叠。
 - 任务 155 追加第 139 秒原帧（JPEG SHA-256 `dc9c1c05376af7c72e734d473f264969876370a029e718ba8d103324e01069fa`）。Q16 中 Agent 3 轮、`search` + `read_frames`，回答“蓝色”；参考“浅蓝色”，按严格口径部分正确。one-shot 也抓了 1 张帧，因此单题不能证明 Agent 的视觉收益。
-- 回归：后端 263 项、0 失败、0 跳过（真实 MySQL/Redis/fixtures/FFmpeg）；前端单测 27 项、Chromium 8 个场景通过。浏览器场景覆盖默认折叠、点击展开、刷新后回看和 `read_range` 时间跳转。
+- 回归：后端 264 项、0 失败、0 跳过（真实 MySQL/Redis/fixtures/FFmpeg）；前端单测 27 项、Chromium 8 个场景通过。浏览器场景覆盖默认折叠、点击展开、刷新后回看和 `read_range` 时间跳转。
+- 2026-12-04 修复 Agent 重复调用：`read_chapter` 输出同时标 `第N章` 和 0 起 `chapterIndex`；重复签名第一次只记录观察并重规划，第二次才 fallback。新增“一次恢复/二次回退”两个用例，后端总计 264 项。[编排器](../server/src/main/java/com/videotrace/parse/agent/AgentOrchestrator.java) · [章节工具](../server/src/main/java/com/videotrace/parse/agent/tools/ReadChapterTool.java)
 - 30 题共享 benchmark 与 A/B/C 已完成：A one-shot 21/30，B/C Agent 25/30；C faithfulness 29/30、幻觉率 3.3%，但正确率对 A 的 +13.3pp 置信区间跨 0，token 2.40 倍、p95 2.5–3.3 倍，跨章/全局未赢。Agent 保留 opt-in，不设默认；60 题（30 dev + 30 holdout）已完成。详见[30 题报告](evidence/qa-benchmark-30/report.md)。
 
 ### 2026-12-04 30 题共享 QA benchmark

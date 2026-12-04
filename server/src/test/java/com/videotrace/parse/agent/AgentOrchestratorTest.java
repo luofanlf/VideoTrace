@@ -99,8 +99,30 @@ class AgentOrchestratorTest {
                 outcome.trace().steps().stream().map(AgentStep::type).toList());
     }
 
-    @Test void repeatedToolCallFallsBackWithoutExecutingItAgain() {
+    @Test void repeatedToolCallGetsOneWarningAndCanRecover() {
         var model = new ScriptedModel();
+        model.add(action("search", Map.of("query", "收入")));
+        model.add(action("search", Map.of("query", "收入")));
+        model.add(finalAnswer("第三季度收入增长 [#7]。", List.of(7)));
+        var tool = new FakeTool(new AgentToolResult("命中 1 行", List.of(evidence),
+                List.of(new TimeRange(10, 20)), Map.of()));
+
+        var outcome = run(model, tool, settings(3, 3, 2, 20));
+
+        assertTrue(outcome.succeeded());
+        assertEquals(List.of(7), outcome.citations().stream().map(EvidenceRef::seq).toList());
+        assertEquals(1, tool.calls.size());
+        assertEquals(1, outcome.trace().toolCalls());
+        assertEquals(3, outcome.trace().iterations());
+        assertTrue(outcome.trace().steps().stream().anyMatch(step ->
+                step.type() == StepType.OBSERVE && step.summary().contains("重复调用已忽略")));
+        assertEquals(List.of(StepType.PLAN, StepType.TOOL, StepType.OBSERVE, StepType.PLAN, StepType.OBSERVE,
+                StepType.PLAN, StepType.FINAL), outcome.trace().steps().stream().map(AgentStep::type).toList());
+    }
+
+    @Test void aSecondRepeatedToolCallFallsBack() {
+        var model = new ScriptedModel();
+        model.add(action("search", Map.of("query", "收入")));
         model.add(action("search", Map.of("query", "收入")));
         model.add(action("search", Map.of("query", "收入")));
         var tool = new FakeTool(new AgentToolResult("命中 1 行", List.of(evidence),
@@ -112,7 +134,7 @@ class AgentOrchestratorTest {
         assertTrue(outcome.reason().contains("重复调用"));
         assertEquals(1, tool.calls.size());
         assertEquals(1, outcome.trace().toolCalls());
-        assertEquals(2, outcome.trace().iterations());
+        assertEquals(3, outcome.trace().iterations());
     }
 
     @Test void budgetExhaustionFallsBackAfterTheLastAllowedRound() {

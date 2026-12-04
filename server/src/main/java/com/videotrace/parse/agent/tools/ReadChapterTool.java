@@ -37,7 +37,7 @@ public class ReadChapterTool implements AgentTool {
         VideoChapter chapter = knowledge.chapter(call.taskId(), index);
         if (chapter == null) throw new IllegalArgumentException("找不到第 " + (index + 1) + " 章");
         String title = chapter.title() == null || chapter.title().isBlank() ? "未命名章节" : chapter.title();
-        String summary = "第" + (index + 1) + "章《" + title + "》"
+        String summary = "第" + (index + 1) + "章（chapterIndex=" + index + "）《" + title + "》"
                 + AgentToolSupport.clock(chapter.startSeconds()) + "–" + AgentToolSupport.clock(chapter.endSeconds())
                 + "，摘要 " + clip(chapter.summary(), 120) + "；需要原文请用 read_range";
 

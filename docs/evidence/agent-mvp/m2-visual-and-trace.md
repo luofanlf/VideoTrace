@@ -28,7 +28,7 @@ M2 的代码链路已经跑通：`read_frames` 能从当前任务读取原帧并
 
 | 范围 | 结果 |
 | --- | --- |
-| 后端 | 263 项，0 失败，0 跳过（真实 MySQL/Redis/fixtures/FFmpeg） |
+| 后端 | 264 项，0 失败，0 跳过（真实 MySQL/Redis/fixtures/FFmpeg） |
 | 前端单测 | 27 项通过 |
 | Chromium 场景 | 8 项通过 |
 | MySQL 迁移 | 11 个（含 V11 `qa_agent_run`） |
