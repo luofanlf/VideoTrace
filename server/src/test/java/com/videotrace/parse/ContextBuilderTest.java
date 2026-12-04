@@ -225,6 +225,33 @@ class ContextBuilderTest {
         assertEquals(normal.visibleSeqs(), belowBand.visibleSeqs());
     }
 
+    @Test void l2CompressionShrinksHistoryAndSummaryButKeepsRecentEvidenceVisible() {
+        var rows = IntStream.range(0, 12)
+                .mapToObj(i -> new TimelineEntry(i, i, i + 1, "证".repeat(400), List.of(SPEECH)))
+                .toList();
+        var messages = IntStream.range(0, 60)
+                .mapToObj(i -> new QaMemory.Message(i % 2 == 0 ? "USER" : "ASSISTANT",
+                        "第" + i + "轮 " + "对话".repeat(30)))
+                .toList();
+        var memory = new QaMemory("第1轮事实：讲者用了1500小时。" + "摘".repeat(700), messages, List.of());
+        var budget = new ContextBudget(7000);
+        var policy = new ContextCompressionPolicy(true, 0.0, 0.30, 1.0, 200, 600, 250);
+        var normal = ContextBuilder.build(task, result(RetrievalRoute.GLOBAL_SUMMARY, rows, List.of(), null),
+                chapters, "30 轮后的问题", true, memory, budget, ContextCompressionPolicy.disabled());
+        var l2 = ContextBuilder.build(task, result(RetrievalRoute.GLOBAL_SUMMARY, rows, List.of(), null),
+                chapters, "30 轮后的问题", true, memory, budget, policy);
+
+        assertTrue(normal.manifest().utilization() >= 0.30 && normal.manifest().utilization() < 1.0);
+        assertEquals(ContextManifest.CompressionLevel.L2, l2.manifest().level());
+        assertTrue(l2.stats().summaryChars() <= 250);
+        assertTrue(l2.stats().summaryChars() < normal.stats().summaryChars());
+        assertTrue(l2.stats().historyChars() <= 600);
+        assertEquals(normal.visibleSeqs(), l2.visibleSeqs());
+        assertEquals(normal.evidenceRows(), l2.evidenceRows());
+        assertTrue(l2.text().contains("第1轮事实"));
+        assertTrue(l2.text().contains("第58轮"));
+    }
+
     @Test void fullContextDropsSummaryBeforeHistoryAndPreservesEveryEvidenceRow() {
         var longChapters = IntStream.range(0, 20).mapToObj(i -> chapter(i, "标题", "大".repeat(1000))).toList();
         var rows = IntStream.range(0, 18).mapToObj(i -> new TimelineEntry(i, i, i + 1, "证".repeat(600), List.of(SPEECH))).toList();

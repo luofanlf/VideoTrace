@@ -49,21 +49,27 @@ final class ContextBuilder {
     static QaContext build(TaskStore.Task task, RetrievalService.Result retrieval, List<VideoChapter> allChapters,
                            String question, boolean includeOutline, QaMemory memory, ContextBudget budget,
                            ContextCompressionPolicy policy) {
-        var normal = buildInternal(task, retrieval, allChapters, question, includeOutline, memory, budget, MAX_ROW);
-        if (!policy.enabled() || normal.manifest().utilization() < policy.l1Threshold()
-                || normal.manifest().utilization() >= policy.l2Threshold()) return normal;
+        var normal = buildInternal(task, retrieval, allChapters, question, includeOutline, memory, budget,
+                MAX_ROW, MAX_HISTORY, MAX_SUMMARY);
+        if (!policy.enabled()) return normal;
+        double utilization = normal.manifest().utilization();
+        if (utilization < policy.l1Threshold() || utilization >= policy.l3Threshold()) return normal;
+        boolean l2 = utilization >= policy.l2Threshold();
         var compressed = buildInternal(task, retrieval, allChapters, question, includeOutline, memory, budget,
-                policy.l1RowChars());
-        // L1 only shortens text; any loss of visible seqs or evidence rows rolls back to the normal context.
+                policy.l1RowChars(), l2 ? policy.l2HistoryChars() : MAX_HISTORY,
+                l2 ? policy.l2SummaryChars() : MAX_SUMMARY);
+        // Compression only shortens non-citable text and current evidence text; evidence rows/seqs must not change.
         if (compressed.manifest().utilization() >= normal.manifest().utilization()
                 || !compressed.visibleSeqs().equals(normal.visibleSeqs())
                 || !compressed.evidenceRows().equals(normal.evidenceRows())) return normal;
-        return compressed.withManifest(compressed.manifest().withLevel(ContextManifest.CompressionLevel.L1));
+        return compressed.withManifest(compressed.manifest().withLevel(l2
+                ? ContextManifest.CompressionLevel.L2 : ContextManifest.CompressionLevel.L1));
     }
 
     private static QaContext buildInternal(TaskStore.Task task, RetrievalService.Result retrieval,
                                            List<VideoChapter> allChapters, String question, boolean includeOutline,
-                                           QaMemory memory, ContextBudget budget, int rowChars) {
+                                           QaMemory memory, ContextBudget budget, int rowChars,
+                                           int historyLimit, int summaryLimit) {
         var chapters = allChapters.stream().sorted(Comparator.comparingDouble(VideoChapter::startSeconds)).toList();
         var selected = selectChapters(retrieval, chapters);
         var route = retrieval.route();
@@ -96,9 +102,9 @@ final class ContextBuilder {
         // Allocate the remaining characters to recent dialogue before the older summary.
         int remaining = MAX_CONTEXT - video.length() - outlineSection.length() - previousSection.length()
                 - currentSection.length() - questionSection.length();
-        String history = history(memory.recentMessages(), Math.min(MAX_HISTORY, remaining - HISTORY.length()));
+        String history = history(memory.recentMessages(), Math.min(historyLimit, remaining - HISTORY.length()));
         String historySection = section(HISTORY, history);
-        int summaryBudget = Math.min(MAX_SUMMARY, remaining - historySection.length() - SUMMARY.length());
+        int summaryBudget = Math.min(summaryLimit, remaining - historySection.length() - SUMMARY.length());
         String summary = clip(singleLine(memory.summary()), summaryBudget);
         String text = video + outlineSection + section(SUMMARY, summary) + historySection + previousSection
                 + currentSection + questionSection;
