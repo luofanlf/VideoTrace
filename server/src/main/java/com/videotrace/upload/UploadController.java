@@ -17,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class UploadController {
     public record CheckRequest(String identifier, String filename, long totalSize, int totalChunks) {}
     public record MergeRequest(String identifier) {}
+    public record LinkRequest(String url) {}
     public record UploadStatus(String status, List<Integer> uploadedChunks, Long mediaId) {
         static UploadStatus completed(long id) {
             return new UploadStatus("COMPLETED", List.of(), id);
@@ -25,9 +26,16 @@ public class UploadController {
 
     private static final Logger log = LoggerFactory.getLogger(UploadController.class);
     private final UploadService uploads;
+    private final VideoLinkImporter links;
 
-    public UploadController(UploadService uploads) {
+    public UploadController(UploadService uploads, VideoLinkImporter links) {
         this.uploads = uploads;
+        this.links = links;
+    }
+
+    @PostMapping("/import")
+    public UploadStatus importVideo(@RequestBody LinkRequest request) throws Exception {
+        return links.importVideo(request.url());
     }
 
     @PostMapping("/check")

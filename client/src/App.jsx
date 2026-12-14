@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CHUNK_SIZE } from './hash.js'
 import { prepareFile } from './prepare.js'
-import { uploadFile, validateFile } from './upload.js'
+import { importVideoLink, uploadFile, validateFile } from './upload.js'
 import ParseTimeline from './ParseTimeline.jsx'
 import Library, { fileSize } from './Library.jsx'
 import WorkspaceHeader from './WorkspaceHeader.jsx'
@@ -27,6 +27,8 @@ export default function App() {
   const [state, setState] = useState({})
   const [notice, setNotice] = useState('')
   const [dragging, setDragging] = useState(false)
+  const [linkMode, setLinkMode] = useState(false)
+  const [url, setUrl] = useState('')
 
   useEffect(() => () => {
     job.current?.abort()
@@ -85,6 +87,36 @@ export default function App() {
     else requestAnimationFrame(() => details.current?.scrollIntoView({ block: 'start' }))
   }
 
+  function showMedia(id) {
+    navigate(false, id, true)
+    refreshLibrary()
+  }
+
+  async function importLink(event) {
+    event.preventDefault()
+    if (job.current || !url.trim()) return
+    const controller = new AbortController()
+    job.current = controller
+    setNotice('')
+    setSelected(null)
+    setPrepared(null)
+    setState({ phase: 'importing' })
+    navigate(false, null, true)
+    try {
+      const mediaId = await importVideoLink(url.trim(), controller.signal)
+      if (controller.signal.aborted) return
+      setUrl('')
+      setState({ phase: 'imported', mediaId })
+      showMedia(mediaId)
+    } catch (error) {
+      if (controller.signal.aborted) return
+      setState({})
+      setNotice(error instanceof TypeError ? '连接中断，请刷新最近上传列表确认导入结果。' : error.message)
+    } finally {
+      if (job.current === controller) job.current = null
+    }
+  }
+
   async function start(file, checksum) {
     if (!file || job.current) return
     const controller = new AbortController()
@@ -104,8 +136,7 @@ export default function App() {
       await uploadFile(file, checksum, signal, patch => {
         update(patch)
         if (!signal.aborted && patch.phase === 'done' && patch.mediaId != null) {
-          navigate(false, patch.mediaId, true)
-          refreshLibrary()
+          showMedia(patch.mediaId)
         }
       })
     } catch (error) {
@@ -130,6 +161,7 @@ export default function App() {
       return
     }
     navigate(false, null, true)
+    setLinkMode(false)
     setSelected(file)
     setPrepared(null)
     setState({ bytes: 0, completed: 0 })
@@ -139,7 +171,7 @@ export default function App() {
   const totalChunks = Math.ceil((selected?.size || 0) / CHUNK_SIZE)
   const { phase } = state
   const hashing = phase === 'hashing'
-  const busy = ['hashing', 'checking', 'uploading', 'merging'].includes(phase)
+  const busy = ['hashing', 'checking', 'uploading', 'merging', 'importing'].includes(phase)
   const bytes = hashing ? state.hashBytes : state.bytes
   const percent = selected ? Math.min(100, Math.floor((bytes || 0) * 100 / selected.size)) : 0
 
@@ -158,8 +190,33 @@ export default function App() {
           </select></label>}
         </div>
         <div hidden={chat}>
-        <div className="intake-grid"><section className="intake"><h2>上传视频</h2>
-        <section className={['dropzone', dragging && 'dragging', busy && 'busy'].filter(Boolean).join(' ')}
+        <div className="intake-grid"><section className="intake">
+        <div className="intake-heading"><h2>上传视频</h2>
+          <div className="source-switch" role="group" aria-label="上传方式">
+            <button aria-pressed={!linkMode} disabled={busy} onClick={() => { setLinkMode(false); setNotice('') }}>本地文件</button>
+            <button aria-pressed={linkMode} disabled={busy} onClick={() => { setLinkMode(true); setNotice('') }}>视频链接</button>
+          </div>
+        </div>
+        {linkMode && <form className="dropzone link-import" onSubmit={importLink}>
+          <div className="drop-copy"><h3><label htmlFor="video-url">粘贴视频链接</label></h3>
+            <p id="link-help">支持 B 站播放页、b23.tv 短链和视频文件直链。<br/>请导入已获授权的视频，最大 2,050 MiB。</p>
+          </div>
+          <input id="video-url" aria-describedby="link-help" type="url" placeholder="https://www.bilibili.com/video/BV…"
+            autoComplete="off" spellCheck="false" required maxLength={8192} value={url} disabled={busy}
+            onPaste={event => {
+              const text = event.clipboardData.getData('text')
+              const share = text.match(/https?:\/\/(?:(?:www\.|m\.)?bilibili\.com\/video\/|b23\.tv\/)[^\s]+/i)
+              if (share && text.trim() !== share[0]) {
+                event.preventDefault()
+                setUrl(share[0])
+                setNotice('')
+              }
+            }}
+            onChange={event => { setUrl(event.target.value); setNotice('') }}/>
+          <button className="primary" disabled={busy || !url.trim()}>{phase === 'importing' ? '正在导入…' : '开始导入'}</button>
+          {phase === 'imported' && !url && <p role="status">导入完成 · 媒体 ID {state.mediaId}</p>}
+        </form>}
+        <section hidden={linkMode} className={['dropzone', dragging && 'dragging', busy && 'busy'].filter(Boolean).join(' ')}
           onDragEnter={event => { event.preventDefault(); setDragging(!job.current) }}
           onDragOver={event => event.preventDefault()}
           onDragLeave={event => { if (event.target === event.currentTarget) setDragging(false) }}
@@ -179,12 +236,12 @@ export default function App() {
         <p className="intake-retention">解析成功后，原片保留 24 小时，关键帧和问答结果保留 30 天。</p>
         </section>
         <aside className="workflow"><h2>解析流程</h2>
-          <ol><li><span className="step-icon upload-ico" aria-hidden="true">↑</span><div><h3>上传源文件</h3><p>分片上传，自动校验文件完整性。</p></div></li>
+          <ol><li><span className="step-icon upload-ico" aria-hidden="true">↑</span><div><h3>上传源文件</h3><p>{linkMode ? '下载视频并校验文件完整性。' : '分片上传，自动校验文件完整性。'}</p></div></li>
           <li><span className="step-icon timeline-ico" aria-hidden="true">≡</span><div><h3>生成解析结果</h3><p>按时间整理语音、画面和章节。</p></div></li>
           <li><span className="step-icon bubble-ico" aria-hidden="true">···</span><div><h3>开始视频问答</h3><p>通过回答中的引用定位原片段。</p></div></li></ol>
         </aside></div>
         {notice && <p role="alert" className="alert">{notice}</p>}
-        {selected && (
+        {selected && !linkMode && (
           <section className="transfer" aria-label="当前文件">
             <div className="transfer-head">
               <div><h2>{selected.name}</h2><p>{fileSize(selected.size)} · {totalChunks} 个分片</p></div>

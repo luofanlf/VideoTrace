@@ -93,6 +93,11 @@ public class VideoParser {
 
     public long ffmpegStarts() { return ffmpegStarts.get(); }
 
+    /** Probe the staged "input" file with the same restrictions as a parse task. */
+    public void validateInput(Path directory) throws IOException, InterruptedException {
+        extractor.probe(directory);
+    }
+
     List<VideoWindow> windows(double duration) { return VideoWindow.plan(duration, windowSeconds); }
 
     public Timeline parse(long taskId, long generation, String objectKey, Transcriber transcriber) throws Exception {

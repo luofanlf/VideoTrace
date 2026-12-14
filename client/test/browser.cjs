@@ -121,6 +121,42 @@ async function openApp(t) {
   return { page, api }
 }
 
+test('direct links can be corrected and open the same parse panel on mobile', async t => {
+  const { page, api } = await openApp(t)
+  await page.setViewportSize({ width: 375, height: 760 })
+  const submitted = []
+  await page.route('**/api/upload/import', route => {
+    submitted.push(route.request().postDataJSON())
+    if (submitted.length === 1) return route.fulfill({ status: 422, json: { message: '请使用视频直链' } })
+    return route.fulfill({ json: { status: 'COMPLETED', mediaId: 1 } })
+  })
+  await page.getByRole('button', { name: '视频链接' }).click()
+  const input = page.getByLabel('粘贴视频链接')
+  await input.fill('https://example.com/watch')
+  await page.getByRole('button', { name: '开始导入' }).click()
+  await expect(page.getByRole('alert')).toHaveText('请使用视频直链')
+  const url = 'https://example.com/video.mp4?sig=abc%2Bxyz'
+  await input.fill(url)
+  await input.press('Enter')
+  await expect(page.getByRole('button', { name: '开始解析' })).toBeEnabled()
+  await expect(input).toHaveValue('')
+  assert.deepEqual(submitted[1], { url })
+  assert.equal(api.count('POST', '/api/media/1/parse'), 0)
+  assert.equal(api.count('POST', '/api/upload/check'), 0)
+  assert.equal(await page.locator('.intake').evaluate(el => el.scrollWidth > el.clientWidth), false)
+  await input.evaluate(el => {
+    const clipboardData = new DataTransfer()
+    clipboardData.setData('text/plain', '【课程分享】 https://b23.tv/abc123')
+    el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }))
+  })
+  await expect(input).toHaveValue('https://b23.tv/abc123')
+  await input.press('Enter')
+  await expect(input).toHaveValue('')
+  assert.deepEqual(submitted[2], { url: 'https://b23.tv/abc123' })
+  await page.getByRole('button', { name: '本地文件' }).click()
+  await expect(page.getByRole('button', { name: '选择文件' })).toBeEnabled()
+})
+
 test('upload recovery, legacy report and timeline Q&A in Chromium', { timeout: 60000 }, async t => {
   const { page, api } = await openApp(t)
   await uploadAndResume(page, api)

@@ -22,6 +22,8 @@ import io.minio.messages.Status;
 import jakarta.annotation.PostConstruct;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -70,12 +72,24 @@ class UploadObjects {
         }
     }
 
+    String putAndVerify(String identifier, Path file, String previousKey) throws Exception {
+        String key = sourceKey(identifier, previousKey);
+        try (InputStream source = Files.newInputStream(file)) {
+            client.putObject(PutObjectArgs.builder().bucket(bucket).object(key)
+                    .stream(source, Files.size(file), -1).contentType("application/octet-stream").build());
+        }
+        return verify(identifier, key);
+    }
+
     String composeAndVerify(String identifier, int count, String previousKey) throws Exception {
         List<ComposeSource> sources = IntStream.range(0, count)
                 .mapToObj(i -> ComposeSource.builder().bucket(bucket).object(part(identifier, i)).build()).toList();
         String key = sourceKey(identifier, previousKey);
         client.composeObject(ComposeObjectArgs.builder().bucket(bucket).object(key).sources(sources).build());
+        return verify(identifier, key);
+    }
 
+    private String verify(String identifier, String key) throws Exception {
         // A multipart ETag is not the digest of the whole object.
         try (InputStream input = client.getObject(GetObjectArgs.builder().bucket(bucket).object(key).build())) {
             if (identifier.equals(DigestUtils.md5DigestAsHex(input))) return key;

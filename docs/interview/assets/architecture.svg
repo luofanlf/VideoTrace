@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1500" viewBox="0 0 2200 1500">
+<rect width="2200" height="1500" fill="#F7F8FA"/>
+<g font-family="Hiragino Sans GB, PingFang SC, Microsoft YaHei, sans-serif">
+<text x="70.0" y="76.5" font-size="40" fill="#1F2933" font-weight="600">VideoTrace 架构总览</text>
+<text x="70.0" y="111.0" font-size="17" fill="#5B6773" font-weight="400">写链路发布 (taskId + generation) 到 MySQL，读链路只读已发布结果；MySQL 是唯一事实源，Qdrant / Lucene / Redis 均可重建</text>
+<rect x="50" y="135" width="1040" height="1095" rx="16" fill="#EEF3FB" stroke="#C4D6EF" stroke-width="2"/>
+<rect x="1110" y="135" width="1040" height="1095" rx="16" fill="#EDF7F1" stroke="#BFE0CF" stroke-width="2"/>
+<text x="80.0" y="177.5" font-size="24" fill="#2F5D9E" font-weight="600">写链路：上传 → 解析 → 发布</text>
+<text x="1140.0" y="177.5" font-size="24" fill="#2C7A57" font-weight="600">读链路：路由 → 检索 → 作答</text>
+<text x="1140.0" y="205.5" font-size="14" fill="#2C7A57" font-weight="600">只读已发布快照（taskId + generation）</text>
+<rect x="80" y="220" width="980" height="140" rx="12" fill="#FFFFFF" stroke="#B7C2CE" stroke-width="1"/>
+<rect x="80" y="220" width="6" height="140" rx="3" fill="#2F5D9E"/>
+<circle cx="114" cy="250" r="15" fill="#2F5D9E"/>
+<text x="108.8" y="254.0" font-size="17" fill="#FFFFFF" font-weight="600">1</text>
+<text x="140.0" y="255.0" font-size="22" fill="#1F2933" font-weight="600">上传与秒传</text>
+<text x="867.2" y="253.5" font-size="15" fill="#2F5D9E" font-weight="600">MinIO · Redis · MySQL</text>
+<text x="140.0" y="292.5" font-size="16" fill="#5B6773" font-weight="400">5 MiB 分片 · 3 并发；一次遍历算出整文件 MD5 + 每片 MD5（Web Worker）</text>
+<text x="140.0" y="317.5" font-size="16" fill="#5B6773" font-weight="400">Redis 记已确认分片（24 h）→ MinIO compose → 合并后流式复算整文件 MD5</text>
+<text x="140.0" y="342.5" font-size="16" fill="#5B6773" font-weight="400">media_file 唯一键 = 内容 MD5：断点续传 / 秒传 / 原片过期后恢复同一 mediaId</text>
+<line x1="570.0" y1="360" x2="570.0" y2="392" stroke="#B7C2CE" stroke-width="2" stroke-linecap="round"/>
+<polygon points="573.9,383.9 566.1,383.9 570.0,392" fill="#B7C2CE"/>
+<rect x="80" y="392" width="980" height="112" rx="12" fill="#FFFFFF" stroke="#B7C2CE" stroke-width="1"/>
+<rect x="80" y="392" width="6" height="112" rx="3" fill="#2F5D9E"/>
+<circle cx="114" cy="422" r="15" fill="#2F5D9E"/>
+<text x="108.8" y="426.0" font-size="17" fill="#FFFFFF" font-weight="600">2</text>
+<text x="140.0" y="427.0" font-size="22" fill="#1F2933" font-weight="600">提交与 Outbox</text>
+<text x="990.6" y="425.5" font-size="15" fill="#2F5D9E" font-weight="600">MySQL</text>
+<text x="140.0" y="464.5" font-size="16" fill="#5B6773" font-weight="400">锁 media 行 → (内容 MD5, 解析版本) 去重；已有任务直接复用，不扣令牌</text>
+<text x="140.0" y="489.5" font-size="16" fill="#5B6773" font-weight="400">同一事务写 parse_task + parse_outbox，返回 202；入口令牌桶 20 容量 / 10 QPS</text>
+<line x1="570.0" y1="504" x2="570.0" y2="536" stroke="#B7C2CE" stroke-width="2" stroke-dasharray="7 6" stroke-linecap="round"/>
+<polygon points="573.9,527.9 566.1,527.9 570.0,536" fill="#B7C2CE"/>
+<text x="580.0" y="521.5" font-size="13" fill="#5B6773" font-weight="400">异步</text>
+<rect x="80" y="536" width="980" height="112" rx="12" fill="#FFFFFF" stroke="#B7C2CE" stroke-width="1"/>
+<rect x="80" y="536" width="6" height="112" rx="3" fill="#2F5D9E"/>
+<circle cx="114" cy="566" r="15" fill="#2F5D9E"/>
+<text x="108.8" y="570.0" font-size="17" fill="#FFFFFF" font-weight="600">3</text>
+<text x="140.0" y="571.0" font-size="22" fill="#1F2933" font-weight="600">RocketMQ 调度</text>
+<text x="906.7" y="569.5" font-size="15" fill="#2F5D9E" font-weight="600">RocketMQ · Redis</text>
+<text x="140.0" y="608.5" font-size="16" fill="#5B6773" font-weight="400">Outbox 每 500 ms 扫描；topic/group 后缀 = 解析版本，旧消息不会被新解析器消费</text>
+<text x="140.0" y="633.5" font-size="16" fill="#5B6773" font-weight="400">消费端 Redisson 锁 + 终态双检 + generation 栅栏；拿不到锁直接让出，15 min 后重投</text>
+<line x1="570.0" y1="648" x2="570.0" y2="680" stroke="#B7C2CE" stroke-width="2" stroke-linecap="round"/>
+<polygon points="573.9,671.9 566.1,671.9 570.0,680" fill="#B7C2CE"/>
+<rect x="80" y="680" width="980" height="150" rx="12" fill="#FFFFFF" stroke="#B7C2CE" stroke-width="1"/>
+<rect x="80" y="680" width="6" height="150" rx="3" fill="#2F5D9E"/>
+<circle cx="114" cy="710" r="15" fill="#2F5D9E"/>
+<text x="108.8" y="714.0" font-size="17" fill="#FFFFFF" font-weight="600">4</text>
+<text x="140.0" y="715.0" font-size="22" fill="#1F2933" font-weight="600">双路并行解析</text>
+<text x="892.1" y="713.5" font-size="15" fill="#2F5D9E" font-weight="600">DeepSeek · FFmpeg</text>
+<text x="140.0" y="752.5" font-size="16" fill="#5B6773" font-weight="400">CompletableFuture：ASR（30 s 段）｜抽帧 12/窗 + OCR 4 张/批，thenCombine 等两路都结束</text>
+<text x="140.0" y="777.5" font-size="16" fill="#5B6773" font-weight="400">信号量限 2 个视频、4 个专用线程；证据统一编号 F/O/T，全部使用原片时间</text>
+<text x="140.0" y="802.5" font-size="16" fill="#5B6773" font-weight="400">FFmpeg 900 s 超时强制 kill；临时目录在两路结束后才清理</text>
+<line x1="570.0" y1="830" x2="570.0" y2="862" stroke="#B7C2CE" stroke-width="2" stroke-linecap="round"/>
+<polygon points="573.9,853.9 566.1,853.9 570.0,862" fill="#B7C2CE"/>
+<rect x="80" y="862" width="980" height="140" rx="12" fill="#FFFFFF" stroke="#B7C2CE" stroke-width="1"/>
+<rect x="80" y="862" width="6" height="140" rx="3" fill="#2F5D9E"/>
+<circle cx="114" cy="892" r="15" fill="#2F5D9E"/>
+<text x="108.8" y="896.0" font-size="17" fill="#FFFFFF" font-weight="600">5</text>
+<text x="140.0" y="897.0" font-size="22" fill="#1F2933" font-weight="600">章节 / 大纲与发布</text>
+<text x="898.3" y="895.5" font-size="15" fill="#2F5D9E" font-weight="600">DeepSeek · MySQL</text>
+<text x="140.0" y="934.5" font-size="16" fill="#5B6773" font-weight="400">legacy：每 120 s 一章，Writer → 证据校验 → Critic → 最多 1 次修订</text>
+<text x="140.0" y="959.5" font-size="16" fill="#5B6773" font-weight="400">timeline：300 s/批摘要 → 合并 3–15 章；单事务发布 timeline + chapters + index job</text>
+<text x="140.0" y="984.5" font-size="16" fill="#5B6773" font-weight="400">generation 不匹配则整体回滚，不留下半成品</text>
+<line x1="570.0" y1="1002" x2="570.0" y2="1034" stroke="#B7C2CE" stroke-width="2" stroke-linecap="round"/>
+<polygon points="573.9,1025.9 566.1,1025.9 570.0,1034" fill="#B7C2CE"/>
+<rect x="80" y="1034" width="980" height="150" rx="12" fill="#FFFFFF" stroke="#B7C2CE" stroke-width="1"/>
+<rect x="80" y="1034" width="6" height="150" rx="3" fill="#2F5D9E"/>
+<circle cx="114" cy="1064" r="15" fill="#2F5D9E"/>
+<text x="108.8" y="1068.0" font-size="17" fill="#FFFFFF" font-weight="600">6</text>
+<text x="140.0" y="1069.0" font-size="22" fill="#1F2933" font-weight="600">索引构建</text>
+<text x="839.9" y="1067.5" font-size="15" fill="#2F5D9E" font-weight="600">Qdrant · Lucene · BGE-M3</text>
+<text x="140.0" y="1106.5" font-size="16" fill="#5B6773" font-weight="400">Qdrant：BGE-M3 dense 1024 维，payload 按 task_id + generation + kind 过滤</text>
+<text x="140.0" y="1131.5" font-size="16" fill="#5B6773" font-weight="400">Lucene：CJK 二元分词 + BM25(k1=1.2, b=0.75)，堆内索引，LRU 32</text>
+<text x="140.0" y="1156.5" font-size="16" fill="#5B6773" font-weight="400">租约领取（SKIP LOCKED）；text_hash 相同跳过 embed；确定性 UUIDv5 幂等 upsert</text>
+<rect x="1140" y="220" width="980" height="130" rx="12" fill="#FFFFFF" stroke="#B7C2CE" stroke-width="1"/>
+<rect x="1140" y="220" width="6" height="130" rx="3" fill="#2C7A57"/>
+<circle cx="1174" cy="250" r="15" fill="#2C7A57"/>
+<text x="1168.8" y="254.0" font-size="17" fill="#FFFFFF" font-weight="600">1</text>
+<text x="1200.0" y="255.0" font-size="22" fill="#1F2933" font-weight="600">会话与意图</text>
+<text x="2050.6" y="253.5" font-size="15" fill="#2C7A57" font-weight="600">MySQL</text>
+<text x="1200.0" y="292.5" font-size="16" fill="#5B6773" font-weight="400">会话绑定 taskId + generation；同一会话行锁串行，多会话可并存</text>
+<text x="1200.0" y="317.5" font-size="16" fill="#5B6773" font-weight="400">社交/视频分流；追问改写检索词；topicStart 限定话题范围</text>
+<line x1="1630.0" y1="350" x2="1630.0" y2="382" stroke="#B7C2CE" stroke-width="2" stroke-linecap="round"/>
+<polygon points="1633.9,373.9 1626.1,373.9 1630.0,382" fill="#B7C2CE"/>
+<rect x="1140" y="382" width="980" height="130" rx="12" fill="#FFFFFF" stroke="#B7C2CE" stroke-width="1"/>
+<rect x="1140" y="382" width="6" height="130" rx="3" fill="#2C7A57"/>
+<circle cx="1174" cy="412" r="15" fill="#2C7A57"/>
+<text x="1168.8" y="416.0" font-size="17" fill="#FFFFFF" font-weight="600">2</text>
+<text x="1200.0" y="417.0" font-size="22" fill="#1F2933" font-weight="600">检索路由</text>
+<text x="2050.6" y="415.5" font-size="15" fill="#2C7A57" font-weight="600">MySQL</text>
+<text x="1200.0" y="454.5" font-size="16" fill="#5B6773" font-weight="400">显式时间 → 时间轴直查（不走向量）；总结/跨章 → 全片</text>
+<text x="1200.0" y="479.5" font-size="16" fill="#5B6773" font-weight="400">单章 → 选章 ≤2；选章失败自动回退全片（规则路由，无额外模型调用）</text>
+<line x1="1630.0" y1="512" x2="1630.0" y2="544" stroke="#B7C2CE" stroke-width="2" stroke-linecap="round"/>
+<polygon points="1633.9,535.9 1626.1,535.9 1630.0,544" fill="#B7C2CE"/>
+<rect x="1140" y="544" width="980" height="140" rx="12" fill="#FFFFFF" stroke="#B7C2CE" stroke-width="1"/>
+<rect x="1140" y="544" width="6" height="140" rx="3" fill="#2C7A57"/>
+<circle cx="1174" cy="574" r="15" fill="#2C7A57"/>
+<text x="1168.8" y="578.0" font-size="17" fill="#FFFFFF" font-weight="600">3</text>
+<text x="1200.0" y="579.0" font-size="22" fill="#1F2933" font-weight="600">混合检索</text>
+<text x="1899.9" y="577.5" font-size="15" fill="#2C7A57" font-weight="600">Qdrant · Lucene · BGE-M3</text>
+<text x="1200.0" y="616.5" font-size="16" fill="#5B6773" font-weight="400">Dense top12 + BM25 top12 → RRF(k=60) → 前 8 行 + 邻行，最多 12 行</text>
+<text x="1200.0" y="641.5" font-size="16" fill="#5B6773" font-weight="400">两通道独立降级：向量不可用仍可 BM25 / 时间直查；索引未 READY 自动跳过 dense</text>
+<line x1="1630.0" y1="684" x2="1630.0" y2="716" stroke="#B7C2CE" stroke-width="2" stroke-linecap="round"/>
+<polygon points="1633.9,707.9 1626.1,707.9 1630.0,716" fill="#B7C2CE"/>
+<rect x="1140" y="716" width="980" height="140" rx="12" fill="#FFFFFF" stroke="#B7C2CE" stroke-width="1"/>
+<rect x="1140" y="716" width="6" height="140" rx="3" fill="#2C7A57"/>
+<circle cx="1174" cy="746" r="15" fill="#2C7A57"/>
+<text x="1168.8" y="750.0" font-size="17" fill="#FFFFFF" font-weight="600">4</text>
+<text x="1200.0" y="751.0" font-size="22" fill="#1F2933" font-weight="600">上下文与记忆</text>
+<text x="2050.6" y="749.5" font-size="15" fill="#2C7A57" font-weight="600">MySQL</text>
+<text x="1200.0" y="788.5" font-size="16" fill="#5B6773" font-weight="400">三层记忆：最近两轮｜上一轮引用按 seq 回表｜滚动抽取摘要（摘要不可引用）</text>
+<text x="1200.0" y="813.5" font-size="16" fill="#5B6773" font-weight="400">8k 字符分 section 拼装，证据优先；token 预算只做观测，L1–L3 压缩默认关闭</text>
+<line x1="1630.0" y1="856" x2="1630.0" y2="888" stroke="#B7C2CE" stroke-width="2" stroke-linecap="round"/>
+<polygon points="1633.9,879.9 1626.1,879.9 1630.0,888" fill="#B7C2CE"/>
+<rect x="1140" y="888" width="980" height="160" rx="12" fill="#FFFFFF" stroke="#B7C2CE" stroke-width="1"/>
+<rect x="1140" y="888" width="6" height="160" rx="3" fill="#2C7A57"/>
+<circle cx="1174" cy="918" r="15" fill="#2C7A57"/>
+<text x="1168.8" y="922.0" font-size="17" fill="#FFFFFF" font-weight="600">5</text>
+<text x="1200.0" y="923.0" font-size="22" fill="#1F2933" font-weight="600">作答：one-shot 或 ReAct</text>
+<text x="2030.8" y="921.5" font-size="15" fill="#2C7A57" font-weight="600">DeepSeek</text>
+<text x="1200.0" y="960.5" font-size="16" fill="#5B6773" font-weight="400">JSON 契约：answer + citations + needsFrames；正文 [#n] 与 citations 双向校验</text>
+<text x="1200.0" y="985.5" font-size="16" fill="#5B6773" font-weight="400">ReAct（opt-in）四工具：search / read_range / read_chapter / read_frames</text>
+<text x="1200.0" y="1010.5" font-size="16" fill="#5B6773" font-weight="400">预算 3 轮 · 3 工具 · 2 原帧 · 4 次模型 · 20 s；任何失败回退 one-shot</text>
+<line x1="1630.0" y1="1048" x2="1630.0" y2="1080" stroke="#B7C2CE" stroke-width="2" stroke-linecap="round"/>
+<polygon points="1633.9,1071.9 1626.1,1071.9 1630.0,1080" fill="#B7C2CE"/>
+<rect x="1140" y="1080" width="980" height="104" rx="12" fill="#FFFFFF" stroke="#B7C2CE" stroke-width="1"/>
+<rect x="1140" y="1080" width="6" height="104" rx="3" fill="#2C7A57"/>
+<circle cx="1174" cy="1110" r="15" fill="#2C7A57"/>
+<text x="1168.8" y="1114.0" font-size="17" fill="#FFFFFF" font-weight="600">6</text>
+<text x="1200.0" y="1115.0" font-size="22" fill="#1F2933" font-weight="600">回答与 trace</text>
+<text x="2050.6" y="1113.5" font-size="15" fill="#2C7A57" font-weight="600">MySQL</text>
+<text x="1200.0" y="1152.5" font-size="16" fill="#5B6773" font-weight="400">引用 = 时间区间 + 原帧 URL；qa_agent_run.trace_json 落库</text>
+<text x="1200.0" y="1177.5" font-size="16" fill="#5B6773" font-weight="400">前端「调查过程」默认折叠，刷新后按 message 恢复</text>
+<rect x="50" y="1250" width="2100" height="200" rx="16" fill="#F0F2F5" stroke="#D3DAE2" stroke-width="2"/>
+<text x="80.0" y="1283.5" font-size="21" fill="#1F2933" font-weight="600">共享状态与外部依赖</text>
+<text x="300.0" y="1285.5" font-size="15" fill="#5B6773" font-weight="400">MySQL 存事实；其余为可重建的派生数据或外部服务</text>
+<rect x="65" y="1310" width="245" height="116" rx="10" fill="#FFFFFF" stroke="#E7CB93" stroke-width="1"/>
+<text x="79.0" y="1336.0" font-size="17" fill="#1F2933" font-weight="600">MySQL 8</text>
+<text x="79.0" y="1361.5" font-size="13" fill="#5B6773" font-weight="400">media_file / parse_task / outbox</text>
+<text x="79.0" y="1383.0" font-size="12" fill="#5B6773" font-weight="400">evidence / timeline / conversation</text>
+<rect x="325" y="1310" width="245" height="116" rx="10" fill="#FFFFFF" stroke="#E7CB93" stroke-width="1"/>
+<text x="339.0" y="1336.0" font-size="17" fill="#1F2933" font-weight="600">Redis</text>
+<text x="339.0" y="1362.5" font-size="14" fill="#5B6773" font-weight="400">上传会话与分片 · 令牌桶</text>
+<text x="339.0" y="1384.5" font-size="14" fill="#5B6773" font-weight="400">解析锁 · 查询向量缓存</text>
+<rect x="585" y="1310" width="245" height="116" rx="10" fill="#FFFFFF" stroke="#E7CB93" stroke-width="1"/>
+<text x="599.0" y="1336.0" font-size="17" fill="#1F2933" font-weight="600">MinIO</text>
+<text x="599.0" y="1362.5" font-size="14" fill="#5B6773" font-weight="400">chunks/ · videos/</text>
+<text x="599.0" y="1384.5" font-size="14" fill="#5B6773" font-weight="400">parse-frames/{task}/{gen}/</text>
+<rect x="845" y="1310" width="245" height="116" rx="10" fill="#FFFFFF" stroke="#E7CB93" stroke-width="1"/>
+<text x="859.0" y="1336.0" font-size="17" fill="#1F2933" font-weight="600">RocketMQ</text>
+<text x="859.0" y="1362.5" font-size="14" fill="#5B6773" font-weight="400">版本化 topic / group</text>
+<text x="859.0" y="1384.5" font-size="14" fill="#5B6773" font-weight="400">至少一次 · 失败重投</text>
+<rect x="1105" y="1310" width="245" height="116" rx="10" fill="#FFFFFF" stroke="#E7CB93" stroke-width="1"/>
+<text x="1119.0" y="1336.0" font-size="17" fill="#1F2933" font-weight="600">Qdrant</text>
+<text x="1119.0" y="1362.5" font-size="14" fill="#5B6773" font-weight="400">章节 / 时间轴向量</text>
+<text x="1119.0" y="1384.5" font-size="14" fill="#5B6773" font-weight="400">task + generation 过滤</text>
+<rect x="1365" y="1310" width="245" height="116" rx="10" fill="#FFFFFF" stroke="#E7CB93" stroke-width="1"/>
+<text x="1379.0" y="1336.0" font-size="17" fill="#1F2933" font-weight="600">Lucene</text>
+<text x="1379.0" y="1362.5" font-size="14" fill="#5B6773" font-weight="400">堆内 BM25 索引</text>
+<text x="1379.0" y="1384.5" font-size="14" fill="#5B6773" font-weight="400">LRU 32 · 重启 warm</text>
+<rect x="1625" y="1310" width="245" height="116" rx="10" fill="#FFFFFF" stroke="#E7CB93" stroke-width="1"/>
+<text x="1639.0" y="1336.0" font-size="17" fill="#1F2933" font-weight="600">DeepSeek</text>
+<text x="1639.0" y="1362.5" font-size="14" fill="#5B6773" font-weight="400">ASR · OCR · Chat</text>
+<text x="1639.0" y="1384.5" font-size="14" fill="#5B6773" font-weight="400">解析调用每步 3 次 · 退避</text>
+<rect x="1885" y="1310" width="245" height="116" rx="10" fill="#FFFFFF" stroke="#E7CB93" stroke-width="1"/>
+<text x="1899.0" y="1336.0" font-size="17" fill="#1F2933" font-weight="600">BGE-M3 / Ollama</text>
+<text x="1899.0" y="1362.5" font-size="14" fill="#5B6773" font-weight="400">1024 维 dense</text>
+<text x="1899.0" y="1384.5" font-size="14" fill="#5B6773" font-weight="400">换模型 = 换集合</text>
+<line x1="80" y1="1472" x2="130" y2="1472" stroke="#B7C2CE" stroke-width="2" stroke-linecap="round"/>
+<polygon points="121.9,1468.1 121.9,1475.9 130,1472" fill="#B7C2CE"/>
+<text x="140.0" y="1474.5" font-size="14" fill="#5B6773" font-weight="400">同步数据流</text>
+<line x1="260" y1="1472" x2="310" y2="1472" stroke="#B7C2CE" stroke-width="2" stroke-dasharray="7 6" stroke-linecap="round"/>
+<polygon points="301.9,1468.1 301.9,1475.9 310,1472" fill="#B7C2CE"/>
+<text x="320.0" y="1474.5" font-size="14" fill="#5B6773" font-weight="400">异步 / 事件</text>
+<text x="1629.7" y="1473.5" font-size="13" fill="#5B6773" font-weight="400">源：docs/interview/architecture.md · 生成脚本 assets/render_architecture.py</text>
+</g></svg>

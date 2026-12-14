@@ -5,6 +5,7 @@ import static com.videotrace.upload.UploadController.UploadStatus;
 
 import io.minio.errors.ErrorResponseException;
 import java.io.InputStream;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
@@ -29,6 +30,7 @@ class UploadService {
     private static final Logger log = LoggerFactory.getLogger(UploadService.class);
     private static final int CHUNK_BYTES = 5 * 1024 * 1024;
     private static final int MAX_CHUNKS = 410;
+    static final long MAX_BYTES = (long) MAX_CHUNKS * CHUNK_BYTES;
     private static final String TTL_SECONDS = "86400";
     private static final Pattern MD5 = Pattern.compile("[0-9a-fA-F]{32}");
 
@@ -71,15 +73,19 @@ class UploadService {
         this.retention = retention;
     }
 
+    static boolean validFilename(String name) {
+        return name != null && !name.isBlank() && name.length() <= 255
+                && !name.contains("/") && !name.contains("\\") && name.chars().noneMatch(Character::isISOControl);
+    }
+
     UploadStatus check(CheckRequest request) {
         String id = digest(request.identifier());
         String name = request.filename();
-        if (name == null || name.isBlank() || name.length() > 255 ||
-                name.contains("/") || name.contains("\\") || name.chars().anyMatch(Character::isISOControl)) {
+        if (!validFilename(name)) {
             throw problem(HttpStatus.BAD_REQUEST, "文件名无效");
         }
         long size = request.totalSize();
-        if (size <= 0 || size > (long) MAX_CHUNKS * CHUNK_BYTES ||
+        if (size <= 0 || size > MAX_BYTES ||
                 request.totalChunks() != (size + CHUNK_BYTES - 1) / CHUNK_BYTES) {
             throw problem(HttpStatus.BAD_REQUEST, "文件大小或分片数量无效");
         }
@@ -186,19 +192,43 @@ class UploadService {
                 objects.cleanupParts(id, count);
                 throw problem(HttpStatus.UNPROCESSABLE_ENTITY, "完整文件 MD5 校验失败，已重置进度，请重新上传");
             }
-            media.recordCompletion(id, (String) session.get("name"), size, objectKey);
-            MediaMapper.CompletedMedia receipt = media.findCompleted(id);
-            // MySQL is authoritative. Only remove temporary data after the durable write.
-            objects.cleanupParts(id, count);
-            try {
-                redis.delete(stateKeys(id));
-            } catch (RuntimeException e) {
-                log.warn("Temporary upload metadata cleanup failed for {}", id, e);
-            }
-            return UploadStatus.completed(receipt.id());
+            return publish(id, (String) session.get("name"), size, objectKey, count);
         } finally {
             lock.unlock();
         }
+    }
+
+    UploadStatus storeDownloaded(String id, String name, long size, Path file) throws Exception {
+        RLock lock = locks.getReadWriteLock(stateLock(id)).writeLock();
+        lock.lockInterruptibly();
+        try {
+            var stored = retention.retireLocked(id);
+            if (stored != null && stored.totalSize() != size)
+                throw problem(HttpStatus.CONFLICT, "文件摘要与原片记录的大小不匹配");
+            if (stored != null && stored.available()) return UploadStatus.completed(stored.id());
+            var session = redis.opsForHash().entries(metaKey(id));
+            if (!session.isEmpty() && !Long.toString(size).equals(session.get("size")))
+                throw problem(HttpStatus.CONFLICT, "文件摘要与会话大小不匹配");
+            String key = objects.putAndVerify(id, file, stored == null ? null : stored.objectKey());
+            if (key == null) throw problem(HttpStatus.UNPROCESSABLE_ENTITY, "视频完整性校验失败，请重新导入");
+            int count = session.isEmpty() ? 0 : Integer.parseInt((String) session.get("count"));
+            return publish(id, name, size, key, count);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private UploadStatus publish(String id, String name, long size, String objectKey, int count) {
+        media.recordCompletion(id, name, size, objectKey);
+        MediaMapper.CompletedMedia receipt = media.findCompleted(id);
+        // MySQL is authoritative. Only remove temporary data after the durable write.
+        if (count > 0) objects.cleanupParts(id, count);
+        try {
+            redis.delete(stateKeys(id));
+        } catch (RuntimeException e) {
+            log.warn("Temporary upload metadata cleanup failed for {}", id, e);
+        }
+        return UploadStatus.completed(receipt.id());
     }
 
     private List<Integer> parts(String id) {

@@ -138,6 +138,22 @@ python3 scripts/make-parse-fixtures.py /tmp/videotrace-fixtures
 
 上下文升级先做观测，不先改行为。`TokenEstimator` 用保守估算把现有 prompt 折算为 token，`ContextStats` 和调试 trace 新增 `contextTokens`；60 题 one-shot 基线为字符平均 2739.7、p95 3223，估算 token 平均 1840.6、p95 2081。只统计单次模型调用且无原帧的 57 题，实际 prompt 平均 1579.3，估算平均误差 17.85%；视觉题和二次调用题单独排除，避免把图片 token 或多调用总量混入误差。以 16k 试点预算计算，平均利用率 11.5%，说明当前 8k 字符预算远低于上限，不能直接把预算放大到 128k。30 轮合成会话仍受 8k 字符上限约束。D1 用 D0 的 57 个单调用无帧样本校准为 `estimatedPromptTokens = 260 + 0.72 × estimatedContextTokens`，在 D0 样本上平均误差降到 0.99%；同时新增 `ContextManifest` 记录 context/prompt token、利用率和 section 字符，默认 16k shadow 预算，但不改变拼装或答案。D2 增加 L1：利用率进入 50%–70% 时只把当前证据行文本从 400 收紧到 200 字符，保留全部 seq/证据行；压缩前后校验可见 seq 与证据行，不一致就回滚。D3 增加 L2：70%–83% 时复用最近两轮窗口，摘要 500→250、历史 1200→600，最近两轮和所有引用证据不变。D4 增加 L3：≥85% 时进一步收紧当前证据/摘要/历史/大纲/上一轮文本，83%–85% 作为死区；仍超预算再做一层 hard pass，所有级别都保留证据 seq/行，异常回滚。50 轮 3000 token 压力测试压缩后低于 100%。D5 在 2500 token 试点预算下完成 60Q on/off 和 20/30/50 轮 live：正确率 47→45（-3.3pp）、Faithful 50→49、token -7.6%；长会话 token -6.3%/-6.6%/-6.9%，只触发 L1/L2，未进入 L3。未达到 ≥30% token 降幅和 ≤2pp 质量损失目标，因此默认保持 `VT_QA_CONTEXT_L1=false`、预算 16000，压缩只作 opt-in；L3 保留在单测和合成压力场景，等更长上下文再验证。校准只来自 task 155，D5 需要用长会话和新视频重校。[升级计划](../context-memory-upgrade.md) · [D1 校准](../evidence/qa-benchmark-60/context-d1-calibration-2026-12-04.json) · [基线 JSON](../evidence/qa-benchmark-60/context-baseline-d0-2026-12-04.json) · [估算器](../../server/src/main/java/com/videotrace/parse/TokenEstimator.java)
 
+## 面试复习包（2026-12）
+
+按简历六条拆成「链路 → 数据流转 → 选型 → 边界 → 追问」的独立文档，并附一页纸架构图。本笔记保留按专题的技术事实，复习包负责面试叙事和数字核对；新增结论仍先写进本笔记，再同步到对应专题。[总览与简历核对](README.md) · [架构图](architecture.md) · [上传与幂等](01-upload-idempotency.md) · [异步与限流](02-async-and-rate-limit.md) · [并行解析](03-parallel-parsing.md) · [混合检索](04-hybrid-retrieval.md) · [有界 ReAct](05-bounded-react-agent.md) · [上下文与记忆](06-context-memory.md)
+
+## B 站播放页和视频直链怎样复用本地上传的媒体 ID
+
+B 站播放页只保留 BV 或 av 编号和分 P 参数。`b23.tv` 短链跳转可能丢失 `p`，目标页缺少这个参数时从原短链补回。服务端通过 `ProcessBuilder` 传入规范化后的单视频 URL，限定 yt-dlp 使用 B 站提取器并禁用播放列表。下载器在独立临时目录中调用 FFmpeg 合并音视频，服务端对最终 MP4 计算 MD5，并复用 ffprobe 探测。每个实例同一时间处理一个链接，B 站下载和合并限时 15 分钟。[B 站下载器](../../server/src/main/java/com/videotrace/upload/BilibiliDownloader.java)
+
+同一段视频可以有多个临时签名链接，链接里的文件也可能更新。服务端把下载内容写入临时文件，边写边计算整文件 MD5，按实际字节数限制到 2,050 MiB。OkHttp 只连接通过公网地址检查的目标，每次跳转重新校验，最多跟随三次。下载后复用解析器的 ffprobe 探测容器、视频轨道和时长，避免把播放页当作视频入库。[直链入口](../../server/src/main/java/com/videotrace/upload/VideoLinkImporter.java) · [媒体探测](../../server/src/main/java/com/videotrace/parse/MediaExtractor.java)
+
+拿到摘要后，直链导入与分片合并使用同一把 Redisson 写锁。在锁内复查原片状态，已有可用原片就返回原媒体 ID。否则将文件写入 MinIO，回读校验 MD5 后才登记到 MySQL。原片过期时沿用补传的对象键规则。重复导入仍会下载文件，去重节省的是重复存储与后续解析。[媒体登记](../../server/src/main/java/com/videotrace/upload/UploadService.java) · [对象校验](../../server/src/main/java/com/videotrace/upload/UploadObjects.java)
+
+设置 `VT_PARSE_FIXTURES` 和 `VT_FFPROBE` 后，[后端测试](../../server/src/test/java/com/videotrace/upload/VideoLinkImporterTest.java)用受控 HTTP 响应和真实 MP4 验证探测、签名参数剔除与临时目录清理，并用存储替身检查去重和发布顺序。[Chromium 测试](../../client/test/browser.cjs)在 375 像素宽度下纠正错误链接后进入原解析面板，确认没有自动提交解析。
+
+2026-12-14 在本机 19090 工作台用 yt-dlp 2026.12.12 导入[授权课程第 13 分 P](https://www.bilibili.com/video/BV1JA411c7VT/?p=13)，再用 [b23.tv 短链](https://b23.tv/BV1JA411c7VT?p=13)复测。两次均返回媒体 ID 659，文件大小 55,752,181 字节。独立下载的 MP4 经 ffprobe 检测为 960×720 H.264、AAC、1967.751610 秒，作为本地文件上传也命中 ID 659。这个结果依赖合并后的字节相同，切换清晰度或编码后需重新计算摘要。
+
 ## 后续怎样维护这份笔记
 
 后续有值得面试展开的功能，就在本文件追加同级专题。每个专题保留一段可口述的回答，写清关键输入输出、取舍、一个失败或边界场景，并链接实现和可复现的验证。实测指标附样例、环境和比较口径，待验证事项继续由开发清单跟踪。[开发清单与验收记录](../development-backlog.md)

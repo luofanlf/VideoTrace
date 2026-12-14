@@ -25,6 +25,14 @@ async function request(path, body, signal) {
   if (path !== 'chunk') return response.json()
 }
 
+export async function importVideoLink(url, signal) {
+  const result = await request('import', { url }, signal)
+  if (result.status !== 'COMPLETED' || result.mediaId == null) {
+    throw new Error('未收到导入结果，请刷新最近上传列表。')
+  }
+  return result.mediaId
+}
+
 function waitForRetry(ms, signal) {
   signal.throwIfAborted()
   return new Promise((resolve, reject) => {

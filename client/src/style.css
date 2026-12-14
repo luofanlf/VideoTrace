@@ -35,6 +35,11 @@ a { color: var(--blue); text-underline-offset: 3px; }
 .intake-grid { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(250px,1fr); gap:18px; }
 .intake, .workflow, .library, .transfer, .parse-panel, .chat-empty { background:white; border:1px solid var(--line); border-radius:12px; }
 .intake, .workflow { padding:22px 24px; }
+.intake-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.source-switch { display:flex; border:1px solid var(--line); border-radius:7px; padding:3px; background:#f8f9fb; }
+.source-switch button { border:0; border-radius:4px; padding:5px 11px; font-size:13px; background:transparent; color:var(--muted); }
+.source-switch button[aria-pressed=true] { background:white; color:var(--blue); font-weight:600; box-shadow:0 1px 4px #2021261a; }
+.link-import input { width:min(100%, 480px); min-width:0; font:inherit; padding:10px 12px; color:var(--ink); border:1px solid #cdd1da; border-radius:7px; }
 .dropzone { margin-top:18px; padding:24px 16px 22px; border:1px dashed #b8c1d3; border-radius:8px; background:#fafbfe; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; }
 .dropzone.dragging { border-color:var(--blue); background:#edf2ff; }
 .upload-sign { position:relative; width:60px; height:47px; margin-bottom:2px; }
