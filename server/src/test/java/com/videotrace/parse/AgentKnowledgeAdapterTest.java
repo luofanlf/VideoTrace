@@ -115,6 +115,6 @@ class AgentKnowledgeAdapterTest {
     }
 
     private static VideoChapter chapter(int index, double start, double end) {
-        return new VideoChapter(index, start, end, "第" + (index + 1) + "章", "摘要", List.of(), List.of());
+        return new VideoChapter(index, start, end, "第" + (index + 1) + "章", "摘要", List.of());
     }
 }

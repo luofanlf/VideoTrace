@@ -1,3 +1,5 @@
+> 2026-12-16：legacy 报告已移除，本文中“legacy 完全不动”“默认 pipeline=legacy”等约束已失效；当前只运行 timeline 链路。
+
 # VideoTrace ReAct Agent MVP 方案
 
 > 状态：方案已确认。目标是把现有 timeline 问答从“固定三步 RAG”演进为“可演示的有界 ReAct Agent”，同时保留当前检索、引用校验和降级能力。

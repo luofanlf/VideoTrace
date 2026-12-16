@@ -5,22 +5,96 @@ per window and the local model endpoints described in the architecture review.
 The scripted transcript and unit vectors verify contracts, not model quality.
 """
 import argparse
+import base64
 from contextlib import ExitStack
+import hashlib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib
 import json
+import math
 from pathlib import Path
 import re
+import struct
 import threading
 import time
 from urllib.request import Request, urlopen
 import uuid
 
-legacy = importlib.import_module('verify-deepseek')
-require = legacy.require
+upload = importlib.import_module('verify-upload')
+require = upload.require
 TRANSCRIPT = ['本节介绍公司成立。', '向日葵计划在第三季度启动。', '客户第二年没有续费。']
 
 
-class Provider(legacy.Stub):
+def completion(content):
+    return {'id': 'contract', 'object': 'chat.completion', 'created': 1, 'model': 'deepseek-flash',
+            'choices': [{'index': 0, 'message': {'role': 'assistant', 'content': json.dumps(content, ensure_ascii=False)},
+                         'finish_reason': 'stop'}]}
+
+
+def jpeg_digest(part):
+    require(part['type'] == 'image_url', 'expected image block')
+    prefix, encoded = part['image_url']['url'].split(',', 1)
+    require(prefix == 'data:image/jpeg;base64', 'expected inline JPEG')
+    jpeg = base64.b64decode(encoded, validate=True)
+    require(jpeg.startswith(b'\xff\xd8\xff') and jpeg.endswith(b'\xff\xd9'), 'invalid JPEG')
+    return hashlib.sha256(jpeg).digest()
+
+
+class SampleVideo:
+    def __init__(self, filename):
+        self.path = filename
+        self.size = filename.stat().st_size
+        self.digest = hashlib.md5()
+        with filename.open('rb') as stream:
+            if stream.read(8)[4:] != b'ftyp':
+                raise ValueError(f'{filename} must be an MP4 with an ftyp header')
+            stream.seek(0)
+            for part in iter(lambda: stream.read(upload.CHUNK_SIZE), b''):
+                self.digest.update(part)
+
+    def upload_new(self, api, token):
+        suffix = struct.pack('>I4s16s', 24, b'free', token.bytes)
+        digest = self.digest.copy()
+        digest.update(suffix)
+        identifier = digest.hexdigest()
+        size = self.size + len(suffix)
+        count = math.ceil(size / upload.CHUNK_SIZE)
+        check = upload.success(api.json('check', dict(identifier=identifier,
+            filename=f'benchmark-{token}.mp4', totalSize=size, totalChunks=count)), 'upload check')
+        if check['status'] != 'NEW':
+            raise ValueError(f'benchmark input unexpectedly reused {identifier}')
+        with self.path.open('rb') as stream:
+            for index in range(count):
+                data = stream.read(upload.CHUNK_SIZE)
+                room = upload.CHUNK_SIZE - len(data)
+                data += suffix[:room]
+                suffix = suffix[room:]
+                upload.success(api.chunk(identifier, index, data), f'upload chunk {index}')
+        media_id = upload.completed(upload.success(api.merge(identifier), 'upload merge'))
+        return dict(mediaId=media_id, md5=identifier, video=self.path.name)
+
+
+class Stub(BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        pass
+
+    def request_body(self):
+        limit = 48 * 1024**2
+        if self.headers.get('Transfer-Encoding', '').lower() == 'chunked':
+            data = bytearray()
+            while True:
+                size = int(self.rfile.readline(128).split(b';', 1)[0].strip(), 16)
+                if not size:
+                    return bytes(data)
+                require(size > 0 and len(data) + size <= limit, 'invalid chunk length')
+                data.extend(self.rfile.read(size))
+                require(self.rfile.read(2) == b'\r\n', 'incomplete HTTP chunk')
+        length = int(self.headers.get('Content-Length', '0'))
+        require(0 < length <= limit, 'invalid request size')
+        return self.rfile.read(length)
+
+
+class Provider(Stub):
     def do_POST(self):
         try:
             payload = self.request_body()
@@ -47,7 +121,7 @@ class Provider(legacy.Stub):
                         text, images = user, []
                     else:
                         text = '\n'.join(part['text'] for part in user if part['type'] == 'text')
-                        images = [legacy.jpeg_digest(part) for part in user if part['type'] == 'image_url']
+                        images = [jpeg_digest(part) for part in user if part['type'] == 'image_url']
                     # The material sent to the model, not the user's question, must carry the cited row.
                     evidence, _, question = text.partition('[本轮证据·可引用]\n')[2].partition('\n[问题]\n')
                     ids = re.findall(r'^\[#(\d+)\] ', evidence, re.MULTILINE)
@@ -61,7 +135,7 @@ class Provider(legacy.Stub):
                     self.server.counts['qa'] += 1
                 else:
                     raise ValueError('unexpected chat stage')
-                response = legacy.completion(result)
+                response = completion(result)
             else:
                 raise ValueError('unexpected route')
             status = 200
@@ -107,13 +181,13 @@ def wait_for(read, valid, timeout, errors):
 
 def verify(args, counts, errors):
     base = args.base_url.rstrip('/')
-    require(request(base, 'GET', '/api/parse-config').get('pipeline') == 'timeline', 'enable timeline pipeline')
-    media = legacy.bench.SampleVideo(args.fixtures / 'cuts-audio.mp4').upload_new(legacy.bench.upload.API(base), uuid.uuid4())
+    require(request(base, 'GET', '/api/parse-config').get('configured') is True, 'configure the model')
+    media = SampleVideo(args.fixtures / 'cuts-audio.mp4').upload_new(upload.API(base), uuid.uuid4())
     submit = f"/api/media/{media['mediaId']}/parse"
     task_id = request(base, 'POST', submit)['taskId']
     task = f'/api/parse-tasks/{task_id}'
     done = wait_for(lambda: request(base, 'GET', task), lambda r: r['status']=='SUCCEEDED', args.timeout, errors)
-    require(done['timeline']['chapterCount'] == 1 and done['timeline']['report'] is None, 'outline and report contract')
+    require(done['timeline']['chapterCount'] == 1, 'outline contract')
     require(request(base,'GET',task+'/chapters/0')['title'] == '公司经营', 'outline unexpectedly degraded')
     rows = request(base, 'GET', task + '/timeline')
     require([r['text'] for r in rows] == TRANSCRIPT, 'unexpected source text or order')
@@ -163,7 +237,7 @@ if __name__ == '__main__':
     errors = []
     with ExitStack() as stack:
         for port in [args.chat_port,args.embedding_port]:
-            server = stack.enter_context(legacy.ThreadingHTTPServer(('127.0.0.1',port),Provider))
+            server = stack.enter_context(ThreadingHTTPServer(('127.0.0.1',port),Provider))
             server.counts, server.errors, server.dimension = counts, errors, args.dimension
             threading.Thread(target=server.serve_forever,daemon=True).start()
             stack.callback(server.shutdown)

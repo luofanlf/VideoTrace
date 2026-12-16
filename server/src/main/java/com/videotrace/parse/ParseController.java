@@ -17,7 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class ParseController {
     record Frame(double timeSeconds, String url) {}
     record Timeline(double durationSeconds, boolean hasAudio, String transcriptSource,
-                    List<Frame> frames, List<VideoParser.Segment> segments, VideoReport report, VideoContext context, int chapterCount) {}
+                    List<Frame> frames, List<VideoParser.Segment> segments, VideoContext context, int chapterCount) {}
     record TaskView(long taskId, String status, String error, Timeline timeline,
                     long generation, int attempts, Long queueMs, Long elapsedMs, boolean retryable, String pipeline,
                     String indexStatus, String indexError, boolean sourceAvailable, Instant sourceExpiresAt, Instant resultsExpireAt) {}
@@ -56,10 +56,10 @@ public class ParseController {
         this.chapters = chapters;
     }
 
-    record ParseConfig(String provider, boolean configured, String pipeline) {}
+    record ParseConfig(boolean configured) {}
 
     @GetMapping("/parse-config")
-    ParseConfig config() { return new ParseConfig(settings.provider(), settings.configured(), settings.pipeline()); }
+    ParseConfig config() { return new ParseConfig(settings.configured()); }
 
     @PostMapping("/media/{mediaId}/parse")
     ResponseEntity<TaskStore.Receipt> submit(@PathVariable long mediaId) {
@@ -69,7 +69,7 @@ public class ParseController {
             tasks.requireSourceIfKnown(mediaId);
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "请在服务端配置 DEEPSEEK_API_KEY 并重启");
         }
-        return ResponseEntity.accepted().body(tasks.submit(mediaId, settings.version(), true, settings.pipeline()));
+        return ResponseEntity.accepted().body(tasks.submit(mediaId, settings.version(), true));
     }
 
     @GetMapping("/media/{mediaId}/parse")
@@ -82,7 +82,7 @@ public class ParseController {
 
     @PostMapping("/parse-tasks/{taskId}/resume")
     ResponseEntity<TaskStore.Receipt> resume(@PathVariable long taskId) {
-        return ResponseEntity.accepted().body(tasks.resumeOcr(taskId, settings.version(), settings.deepSeek() && settings.configured()));
+        return ResponseEntity.accepted().body(tasks.resume(taskId, settings.version(), settings.configured()));
     }
 
     @GetMapping("/parse-tasks/{taskId}")
@@ -101,9 +101,9 @@ public class ParseController {
                         .map(item -> new VideoParser.Segment(item.startSeconds(), item.endSeconds(), item.text())).toList();
             }
             timeline = new Timeline(result.durationSeconds(), result.hasAudio(), result.transcriptSource(),
-                    frames, segments, result.report(), context, task.chapterCount());
+                    frames, segments, context, task.chapterCount());
         }
-        boolean retryable = task.sourceAvailable() && "FAILED".equals(task.status()) && settings.deepSeek() && settings.configured()
+        boolean retryable = task.sourceAvailable() && "FAILED".equals(task.status()) && settings.configured()
                 && tasks.canResume(taskId, settings.version());
         IndexService.State state = "timeline".equals(task.pipeline()) && "SUCCEEDED".equals(task.status())
                 ? indexes.status(taskId, task.generation()) : null;
@@ -135,7 +135,7 @@ public class ParseController {
 
     private TaskStore.Task qaTask(long id) {
         var task = publishedTimeline(id);
-        if (!settings.deepSeek() || !settings.configured())
+        if (!settings.configured())
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "请在服务端配置问答模型");
         return task;
     }

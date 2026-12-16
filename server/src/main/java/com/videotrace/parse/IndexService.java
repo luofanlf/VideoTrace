@@ -30,14 +30,13 @@ class IndexService {
     private final ChapterStore chapters;
     private final StringRedisTemplate redis;
     private final ObjectMapper json;
-    private final boolean discoverHistorical;
     private final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor(
             Thread.ofPlatform().daemon().name("timeline-index").factory());
     private long nextDiscovery;
 
     IndexService(IndexJobs jobs, IndexSettings settings, EmbeddingClient embeddings, QdrantIndex qdrant,
                  Bm25IndexCache lexical, TimelineStore timeline, ChapterStore chapters,
-                 StringRedisTemplate redis, ObjectMapper json, DeepSeekSettings parser) {
+                 StringRedisTemplate redis, ObjectMapper json) {
         this.jobs = jobs;
         this.settings = settings;
         this.embeddings = embeddings;
@@ -47,7 +46,6 @@ class IndexService {
         this.chapters = chapters;
         this.redis = redis;
         this.json = json;
-        discoverHistorical = "timeline".equals(parser.pipeline());
     }
 
     @PostConstruct void start() {
@@ -64,7 +62,7 @@ class IndexService {
 
     void poll() {
         try {
-            if (discoverHistorical && (nextDiscovery == 0 || System.nanoTime() - nextDiscovery >= 0)) {
+            if (nextDiscovery == 0 || System.nanoTime() - nextDiscovery >= 0) {
                 jobs.discover();
                 nextDiscovery = System.nanoTime() + Duration.ofMinutes(1).toNanos();
             }

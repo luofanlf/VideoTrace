@@ -3,31 +3,31 @@ package com.videotrace.parse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class TimelinePublicationTest {
-    private static DeepSeekSettings settings(String pipeline) {
-        return new DeepSeekSettings("deepseek","fake",URI.create("https://api.deepseek.com"),"",120,12,0.4,2,
-                pipeline,10,300,6000);
+    private static DeepSeekSettings settings() {
+        return new DeepSeekSettings("fake",URI.create("https://api.deepseek.com"),"",120,12,0.4,2);
     }
 
     @Test void preservesThirtySecondSpeechAndAssignsBoundaryFramesOnlyOnce() {
         var frames = List.of(new VideoParser.Frame(2,"f0"),new VideoParser.Frame(9,"f1"),
                 new VideoParser.Frame(30,"f2"),new VideoParser.Frame(65,"f3"));
         var context = VideoContext.from(frames,List.of(new VideoParser.Segment(0,30,"第一段"),
-                new VideoParser.Segment(30,60,"第二段")),List.of(new VideoContext.ScreenText(9,"屏幕文字")));
-        var rows = TimelineAssembler.assemble(70,context,Map.of(2,"右侧出现图表"),10);
+                new VideoParser.Segment(30,60,"第二段")));
+        var rows = TimelineAssembler.assemble(70,context,10);
         assertEquals(3,rows.size());
-        assertEquals("第一段\n屏幕文字",rows.get(0).text());
-        assertEquals(List.of("T0","F0","F1","O1"),rows.get(0).src().stream().map(TimelineSource::id).toList());
-        assertEquals("第二段\n右侧出现图表",rows.get(1).text());
+        assertEquals("第一段",rows.get(0).text());
+        assertEquals(List.of("T0","F0","F1"),rows.get(0).src().stream().map(TimelineSource::id).toList());
+        assertEquals("第二段",rows.get(1).text());
+        assertEquals(List.of("T1","F2"),rows.get(1).src().stream().map(TimelineSource::id).toList());
         assertEquals(30,rows.get(1).startSeconds());
         assertEquals(60,rows.get(2).startSeconds());
         assertEquals(70,rows.get(2).endSeconds());
         assertEquals("",rows.get(2).text());
+        assertEquals(List.of("F3"),rows.get(2).src().stream().map(TimelineSource::id).toList());
     }
 
     @Test void batchesPreserveFullDurationAndBoundThePrompt() {
@@ -43,8 +43,8 @@ class TimelinePublicationTest {
 
     @Test void silentVideoNeedsNoModelAndRepairsUseIndependentCheckpoints() throws Exception {
         var json = new ObjectMapper();
-        var chat = mock(ReportChat.class);
-        var outline = new OutlineGenerator(chat,json,settings("timeline"));
+        var chat = mock(DeepSeekChat.class);
+        var outline = new OutlineGenerator(chat,json,settings());
         assertEquals(9,outline.generate(1,1,9,List.of()).getFirst().endSeconds());
         verifyNoInteractions(chat);
         var row = new TimelineEntry(0,0,9,"讲解图表",List.of(new TimelineSource(VideoContext.Source.ASR,"T0",null)));
@@ -58,7 +58,7 @@ class TimelinePublicationTest {
 
     @Test void usableModelOutlineHasValidatedCoverageAndKeywords() throws Exception {
         var json = new ObjectMapper();
-        var chat = mock(ReportChat.class);
+        var chat = mock(DeepSeekChat.class);
         var map = json.readTree("""
                 {"summary":"比较两年增长","keywords":["收入","季度","增长"]}
                 """);
@@ -68,18 +68,16 @@ class TimelinePublicationTest {
         when(chat.ask(eq(3L),eq(2L),eq("outline-b-0"),anyString(),anyString(),anyList())).thenReturn(map);
         when(chat.ask(eq(3L),eq(2L),eq("outline-r-0"),anyString(),anyString(),anyList())).thenReturn(reduce);
         var row = new TimelineEntry(0,3,8,"比较两年增长",List.of(new TimelineSource(VideoContext.Source.ASR,"T0",null)));
-        var chapter = new OutlineGenerator(chat,json,settings("timeline")).generate(3,2,10,List.of(row)).getFirst();
+        var chapter = new OutlineGenerator(chat,json,settings()).generate(3,2,10,List.of(row)).getFirst();
         assertEquals("季度增长",chapter.title());
         assertEquals(0,chapter.startSeconds());
         assertEquals(10,chapter.endSeconds());
         assertEquals(List.of("收入","季度","增长"),chapter.keywords());
     }
 
-    @Test void pipelineVersionsSeparateTasksAndRejectMockTimeline() {
-        assertEquals("ds-scene-v1-chap3",settings("legacy").version());
-        assertTrue(settings("timeline").version().startsWith("tl-v1-"));
-        assertNotEquals(settings("timeline").version(),settings("legacy").version());
-        assertThrows(IllegalArgumentException.class,() -> new DeepSeekSettings("mock","",URI.create("https://api.deepseek.com"),
-                "",120,12,0.4,2,"timeline",10,300,6000));
+    @Test void versionsSeparateSamplingPlans() {
+        assertTrue(settings().version().startsWith("tl-v1-"));
+        var changed = new DeepSeekSettings("fake",URI.create("https://api.deepseek.com"),"",3,1,0.4,2);
+        assertNotEquals(settings().version(), changed.version());
     }
 }

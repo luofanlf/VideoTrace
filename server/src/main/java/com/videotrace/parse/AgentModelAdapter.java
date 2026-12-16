@@ -11,10 +11,10 @@ import org.springframework.util.MimeTypeUtils;
 /** Connects the agent's Plan calls to the existing chat client and admission token. */
 @Component
 class AgentModelAdapter implements AgentModel {
-    private final ReportChat chat;
+    private final DeepSeekChat chat;
     private final ParseLimits limits;
 
-    AgentModelAdapter(ReportChat chat, ParseLimits limits) {
+    AgentModelAdapter(DeepSeekChat chat, ParseLimits limits) {
         this.chat = chat;
         this.limits = limits;
     }

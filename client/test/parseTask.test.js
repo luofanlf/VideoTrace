@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { askTask, readConversation, readIndexStatus, displayTime, evidenceAt, observeParse, readParseConfig, readReportChapters, resumeParse, timelineEvents } from '../src/parseTask.js'
+import { askTask, readConversation, readIndexStatus, displayTime, evidenceAt, observeParse, readParseConfig, readOutlineChapters, resumeParse, timelineEvents } from '../src/parseTask.js'
 
 const timeline = {
-  durationSeconds: 5, hasAudio: true, transcriptSource: '模拟',
+  durationSeconds: 5, hasAudio: true, transcriptSource: 'DeepSeek ASR',
   frames: [{ timeSeconds: 0, url: '/frames/0' }, { timeSeconds: 2.5, url: '/frames/1' }],
   segments: [{ startSeconds: 0, endSeconds: 5, text: '测试片段' }],
 }
@@ -21,10 +21,10 @@ test('chapter detail keeps zero-based indices distinct from the directory and ca
     paths.push(path)
     return replies.shift()
   })
-  assert.deepEqual(await readReportChapters(17, null, signal), headings)
-  assert.deepEqual(await readReportChapters(17, 0, signal), headings[0])
-  await assert.rejects(readReportChapters(17, 1, signal), /503/)
-  assert.deepEqual(await readReportChapters(17, 1, signal), detail)
+  assert.deepEqual(await readOutlineChapters(17, null, signal), headings)
+  assert.deepEqual(await readOutlineChapters(17, 0, signal), headings[0])
+  await assert.rejects(readOutlineChapters(17, 1, signal), /503/)
+  assert.deepEqual(await readOutlineChapters(17, 1, signal), detail)
   assert.deepEqual(paths, ['', '/0', '/1', '/1'].map(suffix => '/api/parse-tasks/17/chapters' + suffix))
 })
 
@@ -66,7 +66,7 @@ test('a failed task stops polling and preserves the processing error', async t =
 })
 
 test('a recoverable failure stays terminal on lookup and resumes the same task only on request', async t => {
-  const failed = { taskId: 17, status: 'FAILED', retryable: true, error: '旧 OCR 响应格式' }
+  const failed = { taskId: 17, status: 'FAILED', retryable: true, error: '临时故障' }
   const calls = mockRequests(t, [ok(failed), ok({ taskId: 17, status: 'QUEUED' }), ok(done)])
   const observed = []
   const signal = new AbortController().signal
@@ -109,29 +109,28 @@ test('a late response for a previous file never publishes to the new timeline', 
   assert.deepEqual(observed, [])
 })
 
-test('timeline interleaves scene frames and mock speech by timestamp, with millisecond labels', () => {
+test('timeline interleaves scene frames and speech by timestamp, with millisecond labels', () => {
   assert.deepEqual(timelineEvents(timeline).map(entry => entry.key), ['frame-0', 'segment-0', 'frame-1'])
   assert.equal(displayTime(2.5), '00:02.500')
   assert.equal(displayTime(3599.9996), '1:00:00.000')
   assert.equal(timelineEvents({ frames: timeline.frames, segments: [] }).length, 2)
 })
 
-test('reports link to the exact OCR text when a frame and speech share its timestamp', () => {
+test('timeline context exposes only frame and speech evidence', () => {
   const context = { evidence: [
     { id: 'F0', source: 'FRAME', startSeconds: 0, endSeconds: 0, frameIndex: 0 },
-    { id: 'O0', source: 'OCR', startSeconds: 0, endSeconds: 0, frameIndex: 0, text: '+56K' },
     { id: 'T0', source: 'ASR', startSeconds: 0, endSeconds: 5, text: '测试片段' },
   ] }
   const events = timelineEvents({ ...timeline, context })
-  assert.deepEqual(events.map(item => item.type), ['frame', 'ocr', 'segment'])
+  assert.deepEqual(events.map(item => item.type), ['frame', 'segment'])
   assert.equal(events[0].url, '/frames/0')
-  assert.equal(evidenceAt(events, { evidenceId: 'O0', startSeconds: 0, endSeconds: 0 }).text, '+56K')
+  assert.equal(evidenceAt(events, { evidenceId: 'T0', startSeconds: 0, endSeconds: 5 }).text, '测试片段')
 })
 
-test('parse configuration exposes readiness and rejects unknown providers', async t => {
-  const ready = { provider: 'deepseek', configured: true }
-  const missing = { provider: 'deepseek', configured: false }
-  const calls = mockRequests(t, [ok(ready), ok(missing), ok({ provider: 'other', configured: true }), new Response(null, { status: 503 })])
+test('parse configuration exposes boolean readiness', async t => {
+  const ready = { configured: true }
+  const missing = { configured: false }
+  const calls = mockRequests(t, [ok(ready), ok(missing), ok({ configured: 'yes' }), new Response(null, { status: 503 })])
   const signal = new AbortController().signal
   assert.deepEqual(await readParseConfig(signal), ready)
   assert.deepEqual(await readParseConfig(signal), missing)
@@ -140,7 +139,7 @@ test('parse configuration exposes readiness and rejects unknown providers', asyn
   assert.deepEqual(calls, Array(4).fill('GET /api/parse-config'))
 })
 
-test('report citations distinguish a speech interval from a still captured at its start', () => {
+test('citations distinguish a speech interval from a still captured at its start', () => {
   const events = timelineEvents(timeline)
   const target = (startSeconds, endSeconds) => evidenceAt(events, {startSeconds, endSeconds})?.key
   assert.equal(target(0, 0), 'frame-0')

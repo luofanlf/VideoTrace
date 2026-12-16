@@ -73,7 +73,7 @@ export async function readParseConfig(signal) {
   if (!response.ok) throw new Error('暂时无法查询解析服务的配置，请重新查询。')
   const config = await response.json()
   signal.throwIfAborted()
-  if (!['deepseek', 'mock'].includes(config?.provider) || typeof config.configured !== 'boolean') {
+  if (typeof config?.configured !== 'boolean') {
     throw new Error('解析服务配置无效，请重新查询。')
   }
   return config
@@ -89,7 +89,7 @@ export function displayTime(seconds) {
   return clock.join(':') + '.' + String(milliseconds % 1000).padStart(3, '0')
 }
 
-export async function readReportChapters(taskId, index, signal) {
+export async function readOutlineChapters(taskId, index, signal) {
   const path = '/api/parse-tasks/' + taskId + '/chapters' + (index === null ? '' : '/' + index)
   const res = await fetch(path, { signal })
   if (!res.ok) throw new Error('章节读取失败（HTTP ' + res.status + '）')
@@ -103,7 +103,6 @@ export function timelineEvents(timeline) {
       if (item.source === 'FRAME') {
         return { ...common, type: 'frame', url: timeline.frames[item.frameIndex].url }
       }
-      if (item.source === 'OCR') return { ...common, type: 'ocr', text: item.text }
       return { ...common, type: 'segment', end: item.endSeconds, text: item.text }
     })
   }

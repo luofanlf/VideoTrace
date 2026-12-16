@@ -53,7 +53,7 @@ def build_sql(source):
         f"('{media_id}',{text(source['title'])},0,'benchmark-metadata/{media_id}');",
         "SET @media=LAST_INSERT_ID();",
     ]
-    snapshot = dict(durationSeconds=DURATION, frames=[], hasAudio=True, segments=[], report=None,
+    snapshot = dict(durationSeconds=DURATION, frames=[], hasAudio=True, segments=[],
                     transcriptSource=source["transcriptSource"], context=None)
     statements += [
         "INSERT INTO parse_task(media_id,identifier,parse_version,pipeline,status,generation,timeline,"

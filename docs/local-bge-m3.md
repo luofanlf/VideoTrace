@@ -17,7 +17,6 @@ python3.11 -m venv .local/bge-venv
 在 VideoTrace 的 `.env` 设置以下变量，然后启动 Qdrant 和应用。已在运行的应用需要重启以载入配置。向量索引和查询使用同一个模型版本。
 
 ```dotenv
-VT_PARSE_PIPELINE=timeline
 VT_EMBEDDING_BASE_URL=http://127.0.0.1:19434/v1
 VT_EMBEDDING_MODEL=bge-m3
 VT_EMBEDDING_DIM=1024

@@ -43,7 +43,6 @@ class TimelineQaControllerTest {
         var published = task("SUCCEEDED","timeline");
         when(tasks.taskMetadata(4)).thenReturn(published);
         when(settings.configured()).thenReturn(true);
-        when(settings.deepSeek()).thenReturn(true);
         var api = api(false);
         var expected = new IndexService.State("FAILED","索引服务暂不可用");
         when(indexes.status(4,3)).thenReturn(expected);
@@ -68,7 +67,6 @@ class TimelineQaControllerTest {
         var published = task("SUCCEEDED","timeline");
         when(tasks.taskMetadata(4)).thenReturn(published);
         when(settings.configured()).thenReturn(true);
-        when(settings.deepSeek()).thenReturn(true);
         var api = api(false);
         var json = new ObjectMapper();
         assertEquals(204,api.conversation(4).getStatusCode().value());
@@ -85,7 +83,6 @@ class TimelineQaControllerTest {
         var published = task("SUCCEEDED","timeline");
         when(tasks.taskMetadata(4)).thenReturn(published);
         when(settings.configured()).thenReturn(true);
-        when(settings.deepSeek()).thenReturn(true);
         var trace = new AgentTrace(AgentStatus.SUCCEEDED, 2, 1, 1800,
                 List.of(AgentStep.plan(0,"先检索",1,10,2), AgentStep.completed(1,"回答完成",0,null,null)));
         var answer = new ConversationService.Answer(7,123,"答案 [#7]。",List.of(),null,trace);
@@ -113,7 +110,6 @@ class TimelineQaControllerTest {
         assertEquals(409,assertThrows(ResponseStatusException.class,() -> api(true).askSingle(4,input)).getStatusCode().value());
         assertEquals(503,assertThrows(ResponseStatusException.class,() -> api(true).askSingle(4,input)).getStatusCode().value());
         when(settings.configured()).thenReturn(true);
-        when(settings.deepSeek()).thenReturn(true);
         api(true).askSingle(4,input);
         verify(conversations).single(task("SUCCEEDED","timeline"),"追问");
         verifyNoMoreInteractions(conversations);

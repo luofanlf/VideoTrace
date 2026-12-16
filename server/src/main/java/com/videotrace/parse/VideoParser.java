@@ -25,29 +25,11 @@ public class VideoParser {
     public record Frame(double timeSeconds, String objectKey) {}
     public record Segment(double startSeconds, double endSeconds, String text) {}
     public record Timeline(double durationSeconds, boolean hasAudio, List<Frame> frames,
-                           List<Segment> segments, String transcriptSource, VideoReport report, VideoContext context) {
-        public Timeline(double durationSeconds, boolean hasAudio, List<Frame> frames, List<Segment> segments,
-                        String transcriptSource, VideoReport report) {
-            this(durationSeconds, hasAudio, frames, segments, transcriptSource, report, null);
-        }
-        public Timeline(double durationSeconds, boolean hasAudio, List<Frame> frames, List<Segment> segments, String transcriptSource) {
-            this(durationSeconds, hasAudio, frames, segments, transcriptSource, null);
-        }
-    }
-
-    @FunctionalInterface
-    public interface Transcriber {
-        List<Segment> transcribe(Path wav, double durationSeconds) throws Exception;
-    }
+                           List<Segment> segments, String transcriptSource, VideoContext context) {}
 
     @FunctionalInterface
     interface WindowTranscriber {
         List<Segment> transcribe(Path wav, double durationSeconds, int windowIndex) throws Exception;
-    }
-
-    @FunctionalInterface
-    interface Ocr {
-        List<VideoContext.ScreenText> recognize(List<MediaExtractor.Still> frames) throws Exception;
     }
 
     public static class InvalidMediaException extends IOException {
@@ -100,21 +82,7 @@ public class VideoParser {
 
     List<VideoWindow> windows(double duration) { return VideoWindow.plan(duration, windowSeconds); }
 
-    public Timeline parse(long taskId, long generation, String objectKey, Transcriber transcriber) throws Exception {
-        return parse(taskId, generation, objectKey, (wav, duration, index) -> transcriber.transcribe(wav, duration),
-                stills -> List.of(), false);
-    }
-
-    Timeline parse(long taskId, long generation, String objectKey, Transcriber transcriber, Ocr ocr) throws Exception {
-        return parse(taskId, generation, objectKey, (wav, duration, index) -> transcriber.transcribe(wav, duration), ocr);
-    }
-
-    Timeline parse(long taskId, long generation, String objectKey, WindowTranscriber transcriber, Ocr ocr) throws Exception {
-        return parse(taskId, generation, objectKey, transcriber, ocr, true);
-    }
-
-    private Timeline parse(long taskId, long generation, String objectKey, WindowTranscriber transcriber,
-                           Ocr ocr, boolean useWindows) throws Exception {
+    Timeline parse(long taskId, long generation, String objectKey, WindowTranscriber transcriber) throws Exception {
         Path directory = Files.createTempDirectory("videotrace-parse-");
         List<Frame> frames = new ArrayList<>();
         try {
@@ -126,26 +94,18 @@ public class VideoParser {
                 throw error;
             }
             var tracks = extractor.probe(directory);
-            var plan = useWindows ? windows(tracks.durationSeconds()) : List.of(new VideoWindow(0, 0, tracks.durationSeconds()));
-            String transcriptSource = useWindows ? "DeepSeek ASR" : "模拟";
+            var plan = windows(tracks.durationSeconds());
             return branches.combine(
                     () -> recognizeAudio(directory, tracks, plan, transcriber),
                     () -> {
-                        List<MediaExtractor.Still> stills;
-                        if (useWindows) {
-                            stills = new ArrayList<>();
-                            for (var window : plan) stills.addAll(extractor.extractFrames(directory, tracks, window, framesPerWindow));
-                        } else {
-                            stills = extractor.extractFrames(directory, tracks);
-                        }
+                        List<MediaExtractor.Still> stills = new ArrayList<>();
+                        for (var window : plan) stills.addAll(extractor.extractFrames(directory, tracks, window, framesPerWindow));
                         if (stills.isEmpty()) throw new InvalidMediaException("没有可解码的视频画面");
-                        var screenText = ocr.recognize(stills);
                         uploadFrames(taskId, generation, stills, frames);
-                        return screenText;
+                        return Boolean.TRUE;
                     },
-                    (segments, screenText) -> new Timeline(tracks.durationSeconds(), tracks.hasAudio(), frames, segments,
-                            tracks.hasAudio() ? transcriptSource : "无音轨", null,
-                            VideoContext.from(frames, segments, screenText)));
+                    (segments, ignored) -> new Timeline(tracks.durationSeconds(), tracks.hasAudio(), frames, segments,
+                            tracks.hasAudio() ? "DeepSeek ASR" : "无音轨", VideoContext.from(frames, segments)));
         } catch (Exception e) {
             removeFrames(frames);
             throw e;

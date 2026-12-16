@@ -39,35 +39,6 @@ async function uploadAndResume(page, api) {
   assert.equal(api.count('POST', '/api/media/1/parse'), 0)
 }
 
-async function verifyLegacyReport(page, api) {
-  await page.getByRole('button', { name: '开始解析' }).click()
-  await expect(page.getByText('旧报告概览')).toBeVisible()
-  const last = page.locator('details').filter({ hasText: '尾章' })
-  await expect(last.locator('summary')).toBeVisible()
-  assert.equal(api.count('GET', '/api/parse-tasks/101/chapters/1'), 0)
-  await last.locator('summary').click()
-  await expect(last.getByRole('alert')).toContainText('503')
-  await last.getByRole('button', { name: '重试' }).click()
-  await expect(last.getByText('尾章说明')).toBeVisible()
-  await last.locator('summary').click()
-  await expect(last.getByText('尾章说明')).toBeHidden()
-  await last.locator('summary').click()
-  await expect(last.getByText('尾章说明')).toBeVisible()
-  await last.getByRole('link').click()
-  await expect(page.locator(':target')).toContainText('同秒屏幕原文')
-  assert.equal(api.count('GET', '/api/parse-tasks/101/chapters/0'), 0)
-  assert.equal(api.count('GET', '/api/parse-tasks/101/chapters/1'), 2)
-
-  await page.reload()
-  await page.locator('input[type=file]').setInputFiles(legacy)
-  await expect(page.getByText('内容已存在，秒传完成')).toBeVisible()
-  await expect(page.getByText('旧报告概览')).toBeVisible()
-  assert.equal(api.count('GET', '/api/parse-tasks/101/chapters/1'), 2)
-  assert.equal(api.chunkNumbers.length, 3)
-  assert.equal(api.count('POST', '/api/upload/merge'), 1)
-  assert.equal(api.count('POST', '/api/media/1/parse'), 1)
-}
-
 async function verifyTimeline(page, api) {
   const picker = page.locator('input[type=file]')
   await picker.setInputFiles(waiting)
@@ -77,6 +48,10 @@ async function verifyTimeline(page, api) {
   await expect.poll(api.cancelledPoll).toBe(true)
   const ask = page.getByRole('region', { name: '视频问答' })
   await expect(page.getByRole('heading', { name: '视频大纲' })).toBeVisible()
+  const outline = page.getByRole('region', { name: '视频大纲' })
+  const lastChapter = outline.locator('details').filter({ hasText: '尾章' })
+  await lastChapter.locator('summary').click()
+  await expect(lastChapter.getByText('尾章说明')).toBeVisible()
   await expect(ask).toContainText('仍可按时间或关键词提问')
   await ask.getByRole('textbox').fill('00:07 讲了什么？')
   await ask.getByRole('button', { name: '提问', exact: true }).click()
@@ -157,10 +132,9 @@ test('direct links can be corrected and open the same parse panel on mobile', as
   await expect(page.getByRole('button', { name: '选择文件' })).toBeEnabled()
 })
 
-test('upload recovery, legacy report and timeline Q&A in Chromium', { timeout: 60000 }, async t => {
+test('upload recovery and timeline Q&A in Chromium', { timeout: 60000 }, async t => {
   const { page, api } = await openApp(t)
   await uploadAndResume(page, api)
-  await verifyLegacyReport(page, api)
   await verifyTimeline(page, api)
 })
 

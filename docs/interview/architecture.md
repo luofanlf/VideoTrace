@@ -2,7 +2,7 @@
 
 > 一句话：把「长视频」拆成**可检索、可引用、可回查**的时间轴证据，再用**有界**的检索与 Agent 在上面回答多跳问题。
 >
-> 面试时的定位：这不是一个「调大模型 API」的 Demo，而是一个把**不可靠的长耗时外部调用**（FFmpeg、ASR、OCR、Chat）装进**可恢复、可去重、可计费、可评测**的工程骨架里的视频 Agent 平台。
+> 面试时的定位：这不是一个「调大模型 API」的 Demo，而是一个把**不可靠的长耗时外部调用**（FFmpeg、ASR、Chat）装进**可恢复、可去重、可计费、可评测**的工程骨架里的视频 Agent 平台。
 
 ---
 
@@ -10,12 +10,12 @@
 
 **要解决的问题**：课程、访谈、会议这类长视频信息密度低。纯字幕 RAG 只能检索文字，回答「老师在第 17 分钟指着图说了什么」时无能为力；纯视频大模型能给概述，但给不出「第几秒、哪句话、哪一帧」的可核对位置。
 
-**产品目标**：把视频拆成**带原片时间的证据**，让报告和问答的每个结论都能回到具体的时间区间与原帧。
+**产品目标**：把视频拆成**带原片时间的证据**，让问答的每个结论都能回到具体的时间区间与原帧。
 
 | 用户路径 | 用户做什么 | 系统给什么 |
 | --- | --- | --- |
 | 上传 | 选文件，可暂停/刷新/换网络后继续 | 断点续传、秒传、稳定的 `mediaId` |
-| 解析 | 点「开始解析」，可关页面 | 章节报告、时间轴、可回看的原帧 |
+| 解析 | 点「开始解析」，可关页面 | 时间轴、大纲、可回看的原帧 |
 | 提问 | 问事实、时间、总结、跨章、画面 | 带 `[#n]` 引用的答案、时间跳转、可选的「调查过程」 |
 
 **功能地图**
@@ -24,8 +24,8 @@
 | --- | --- | --- |
 | 大文件上传 | 5 MiB 分片 + Redis 进度 + MinIO compose + 整文件 MD5 | 内容寻址，传一半能续，传完能秒传 |
 | 异步解析 | outbox + RocketMQ + Redisson 锁 + generation | 至少一次投递，效果上只解析一次 |
-| 双模态证据 | ASR + 抽帧 OCR，统一原片时间 | 语音是区间，画面是瞬间，都编号可引用 |
-| 章节 / 大纲 | legacy 每窗一章 Writer + 程序校验 + Critic；timeline 批次摘要合并 3–15 章 | 引用编号程序说了算，语义支持模型说了算 |
+| 双模态证据 | ASR + 关键帧，统一原片时间 | 语音是区间，画面是瞬间，都编号可引用；画面按需读取原帧 |
+| 大纲 | 时间轴按批次摘要合并 3–15 章 | 模型决定摘要和章节边界，引用时间由数据库证据决定 |
 | 混合检索 | BGE-M3 dense + Lucene BM25 + RRF | 语义和字面各管一半，谁挂都能降级 |
 | 问答 | 路由 + 三层记忆 + JSON 契约 + 引用校验 | 没有出处的句子过不了校验 |
 | Agent | 四个只读工具 + 硬预算 + 回退 | 模型决定查什么，系统决定能花多少 |
@@ -33,7 +33,7 @@
 
 **四个真正的难点**（也是面试的主线）
 
-1. **长耗时 + 不可靠的外部调用**：FFmpeg、ASR、OCR、Chat 都可能超时/限流/返回脏数据，要能重试、能续跑、不重复计费。
+1. **长耗时 + 不可靠的外部调用**：FFmpeg、ASR、Chat 都可能超时/限流/返回脏数据，要能重试、能续跑、不重复计费。
 2. **成本**：一次解析几十次模型调用；重复提交、重复消息、Agent 多轮都会放大账单，必须有幂等和预算。
 3. **证据对齐**：30 秒的语音、瞬间的画面、10 秒的时间轴行、120 秒的章节，四套时间粒度要能互相映射且不造假精度。
 4. **可评测**：没有固定题单和 holdout，「检索变好了」只是感觉；有评测才敢说 0.914 和 +13.3pp。
@@ -46,8 +46,8 @@
 | --- | --- | --- |
 | 部署 | 单机 Docker Compose + 一个 Spring Boot 进程 + 一个 React 前端 | 不是多租户 SaaS；限流、鉴权、配额按单用户设计 |
 | 输入 | 本地视频 ≤ 2,050 MiB（410 × 5 MiB），mp4/mkv/webm 等常见容器 | 超限直接 400；格式由 ffprobe 判定 |
-| 输出 | 章节报告、时间轴行（`seq`+时间+来源）、带 `[#n]` 引用的问答、可跳转原帧 | 引用不是装饰，服务端会校验 |
-| 外部依赖 | DeepSeek（ASR / OCR / Chat）、BGE-M3（Ollama）、Qdrant、RocketMQ、MySQL、Redis、MinIO | 每个依赖都有降级或恢复路径，见 §8 |
+| 输出 | 时间轴行（`seq`+时间+来源）、大纲、带 `[#n]` 引用的问答、可跳转原帧 | 引用不是装饰，服务端会校验 |
+| 外部依赖 | DeepSeek（ASR / Chat）、BGE-M3（Ollama）、Qdrant、RocketMQ、MySQL、Redis、MinIO | 每个依赖都有降级或恢复路径，见 §8 |
 | 规模假设 | 单实例 2 个视频并发解析；单视频几十到几百章 | 可水平扩展到多实例，见 §9 追问 |
 
 ---
@@ -58,7 +58,7 @@
 flowchart TB
   subgraph client["浏览器 · React 19 + Vite"]
     C1["上传组件<br/>5 MiB 分片 · 3 并发 · MD5 Web Worker"]
-    C2["解析 / 报告页<br/>章节 · 证据行 · 原帧"]
+    C2["解析 / 时间轴页<br/>大纲 · 证据行 · 原帧"]
     C3["问答面板<br/>引用跳转 · 调查过程"]
   end
 
@@ -74,8 +74,8 @@ flowchart TB
     W4["ParseWorker<br/>Redisson 锁 · generation 栅栏"]
     W5["ParseBranches<br/>CompletableFuture 双路"]
     W6["ASR 支路<br/>30 s WAV 分段 · step 检查点"]
-    W7["视觉支路<br/>抽帧 12/窗 · OCR 4 张/批"]
-    W8["章节 / 大纲<br/>timeline: 批次摘要 → 3–15 章<br/>legacy: Writer → Critic"]
+    W7["视觉支路<br/>抽帧 12/窗"]
+    W8["大纲<br/>批次摘要 → 3–15 章"]
     W9["发布事务<br/>timeline + chapters + evidence + index job"]
     W10["IndexService<br/>Qdrant dense · Lucene BM25"]
   end
@@ -99,7 +99,7 @@ flowchart TB
   end
 
   subgraph ext["外部服务"]
-    D["DeepSeek<br/>ASR · OCR · Chat"]
+    D["DeepSeek<br/>ASR · Chat"]
     E["BGE-M3 / Ollama<br/>1024 维向量"]
   end
 
@@ -151,7 +151,7 @@ flowchart TB
 | 交互层 | `client/src/upload.js`、`hash.js`、`prepare.js`、`ParseTimeline.jsx`、`AskPanel.jsx`、`AgentTrace.jsx` | 分片、续传、渲染、引用跳转 | 不判业务对错，不拼提示词 |
 | 接入层 | `UploadController`、`ParseController` | 参数校验、HTTP 语义（202/409/422/423/429/503） | 不做编排 |
 | 写入编排 | `UploadService`、`TaskStore`、`ParseQueue`、`ParseWorker` | 幂等、排队、锁、代次栅栏 | 不解析媒体 |
-| 解析流水线 | `VideoParser`、`ParseBranches`、`MediaExtractor`、`DeepSeekAsr`、`DeepSeekOcr`、`DeepSeekReports` | 产出带原视频时间的证据 | 不决定问答怎么用 |
+| 解析流水线 | `VideoParser`、`ParseBranches`、`MediaExtractor`、`DeepSeekAsr`、`OutlineGenerator` | 产出带原视频时间的证据与大纲 | 不决定问答怎么用 |
 | 检索 | `RetrievalService`、`IndexService`、`QdrantIndex`、`LuceneBm25Index`、`Bm25IndexCache` | 召回、排序、路由、降级 | 不生成答案 |
 | 生成 | `QaService`（one-shot）、`AgentOrchestrator`（ReAct） | 在证据约束下作答 | 不能引用未返回的行 |
 | 记忆 | `ConversationStore`、`ConversationService`、`ConversationSummary`、`ContextBuilder` | 会话隔离、三层记忆、预算 | 不把摘要当可引用事实 |
@@ -303,11 +303,10 @@ sequenceDiagram
     W->>D: ASR（≤30 s/段；step=asr-wN-i）
   and 视觉支路
     W->>F: 抽帧（首帧 + 切镜；12/窗）
-    W->>D: OCR（4 张/批；step=ocr-N）
     W->>O: 上传 JPEG
   end
   W->>W: thenCombine 汇合 → TimelineAssembler
-  W->>D: timeline：批次摘要 → 合并 3–15 章（legacy：每窗 Writer/Critic）
+  W->>D: 批次摘要 → 合并 3–15 章大纲
   W->>DB: 单事务发布（WHERE generation=? AND status='RUNNING'）
   P-->>B: GET /api/parse-tasks/{id} → SUCCEEDED
 ```
@@ -646,6 +645,52 @@ while (true) {
 
 final校验：1.正文里的 [#n] 和 citations 数组完全一致（不能只写数组不写正文）；2. 每个行号必须在本轮实际返回过的证据里出现过； 3.答案长度在预算内
 
+agent runtrace：Agent 每次运行都会落一行 `qa_agent_run`：开始前插入 `RUNNING`，结束后更新成 `SUCCEEDED / FALLBACK / FAILED`，带上轮数、工具次数、token、耗时和完整步骤 `trace_json`。回答消息落库后再把 `message_id` 回填到这一行，所以历史接口能按消息把调查过程读回来。前端默认折叠成“调查过程 · 3 轮 · 2 次工具 · 4.2s”，展开能看到每一步的计划、工具和观察，回退的会标出来。
+
+
+
+#### 工具调用
+
+每轮提示词里给它三样东西：
+
+**① 工具描述**，写清了每个工具的职责边界：
+
+| 工具           | 描述里的关键句                                         | 什么时候用                   |
+| -------------- | ------------------------------------------------------ | ---------------------------- |
+| `search`       | “按主题做混合检索……不接受时间范围”                     | 只知道“讲什么”，不知道“在哪” |
+| `read_range`   | “按时间精读一个区间”                                   | 已经知道大概在几分钟         |
+| `read_chapter` | “读取一章的标题、时段、摘要”                           | 先看目录、判断该去哪章       |
+| `read_frames`  | “查看命中行的原始画面……确认图表、颜色、动作或屏幕文字” | 文字不够，要亲眼看           |
+
+**② 调查策略**（系统提示里的固定规则）：
+
+- 单跳事实先 `search` 一次；命中行只有半句话、缺数字/名称/分工，**必须** `read_range` 读前后 1–2 分钟；
+- 多部分问题先拆点，逐点确认；
+- 不要因为“材料不足”提前收尾；
+- 剩余轮数为 0 时不准调工具，直接给 `final`。
+
+**③ 当前状态**：已有哪些证据行、覆盖了哪些时间段、还剩几轮几次工具。模型据此决定“继续查”还是“收尾”。
+
+
+
+#### rag怎么做的，rrf融合？
+
+解析时把时间轴行做成两套索引：BGE-M3 向量进 Qdrant，正文进 Lucene 做 BM25。提问时先路由：显式时间直接查时间轴；概览类用大纲加跨章抽样；其余先选 1–2 章。然后在范围内**并行**跑向量和关键词两路检索，各取 12 条，用 RRF 融合，再补上命中行前后的邻居，拼成带时间戳和行号的上下文交给模型。模型只能引用这些行，服务端校验引用后才返回。
+
+RRF 就是把“第几名”换成 `1/(60+名次)` 加起来，两路都靠前的赢；不需要对齐分数，也不需要调权重。
+
+
+
+#### 上下文，记忆
+
+最近两轮回答+上一轮引用证据+滚动摘要
+
+**挑 5 轮（首、中、倒数二、末、话题起点）→ 每轮约 99 字按问答长度分配 → 删引用标记 → 覆盖写 500 字；纯字符串处理，不调模型。**
+
+
+
+
+
 
 
 
@@ -661,7 +706,7 @@ final校验：1.正文里的 [#n] 和 citations 数组完全一致（不能只�
 | `parse_outbox` | 待投递消息 | 主键 `task_id`；`sent_at` 为空或 15 min 未确认则重投 |
 | `parse_provider_call` | 每个外部调用步骤的检查点 | 主键 `(task_id, step_name)`；`attempts` / `attempt_base` / `response_json` |
 | `parse_chapter` / `parse_chapter_section` | 章节与要点 | 主键含 `task_id`，与证据外键关联 |
-| `parse_evidence` | 证据行（FRAME/OCR/ASR） | `(task_id, evidence_id)`；`entry_order` 唯一；按时间索引 |
+| `parse_evidence` | 证据行（FRAME/ASR；历史数据可能含 OCR） | `(task_id, evidence_id)`；`entry_order` 唯一；按时间索引 |
 | `parse_timeline` | 发布的时间轴行 | `(task_id, generation, seq)`；`src` JSON 记录来源 |
 | `parse_index_job` | 索引作业与租约 | `(task_id, generation, index_version)`；`lease_until` |
 | `qa_conversation` / `qa_message` | 会话与消息 | 绑定 `task_id + generation`；`turn_no` / `video_turn_no` / `topic_start_turn` |
@@ -687,7 +732,7 @@ final校验：1.正文里的 [#n] 和 citations 数组完全一致（不能只�
 | 向量库 | Qdrant | pgvector、Milvus、ES kNN | payload filter（task/generation/kind/chapter）、部署简单、HTTP 接口够用 | 单机 Qdrant 无副本；上量要集群与快照 |
 | 关键词检索 | Lucene `ByteBuffersDirectory` + `CJKAnalyzer` + `BM25Similarity` | Elasticsearch、MySQL FULLTEXT | 每任务一个内存索引，零外部依赖、可精确控制 k1/b | 索引在堆内，进程重启要重建；多实例要各建一份 |
 | 中文向量 | BGE-M3（1024 维） | OpenAI embedding、bge-large-zh | 中文效果好、可本地跑、无按量费用 | 本机推理占内存/CPU；模型版本变更必须隔离索引 |
-| 大模型接入 | Spring AI `ChatClient` + 原生 `HttpClient` | LangChain4j、纯 HTTP | 报告/问答用 Spring AI 统一消息与多模态；ASR/OCR 需要精确控制 multipart/JSON，直接 HTTP 更透明 | Spring AI 的自动重试会和自研重试打架，已显式设为 1 次 |
+| 大模型接入 | Spring AI `ChatClient` + 原生 `HttpClient` | LangChain4j、纯 HTTP | 大纲/问答用 Spring AI 统一消息与多模态；ASR 需要精确控制 multipart/JSON，直接 HTTP 更透明 | Spring AI 的自动重试会和自研重试打架，已显式设为 1 次 |
 | Agent 编排 | 自研有界 ReAct | Spring AI Tool Calling、LangChain4j Agent | 预算、白名单、引用校验、trace 都要自己控；不接受框架黑盒循环 | 工具变多后要抽 schema 注册与并行工具调用 |
 
 **一条选型方法论（面试可讲）：**
@@ -699,7 +744,7 @@ final校验：1.正文里的 [#n] 和 citations 数组完全一致（不能只�
 
 1. **事实与派生分离**：MySQL 存发布结果；Qdrant/Lucene/Redis 都能重建。索引失败只影响「语义召回」，不影响「能不能问」。
 2. **幂等优先**：内容 MD5 去重、`(identifier, version)` 唯一键、`(task_id, step)` 检查点、`generation` 栅栏。任何一层重复都不会造成二次计费或脏写。
-3. **一切有界**：分片数 ≤410、每窗 ≤12 帧、OCR ≤4 张/批、上下文 8k 字符、Agent 3 轮/3 工具/2 帧/4 次模型/20 s、入口 10 QPS、出站 2 QPS。
+3. **一切有界**：分片数 ≤410、每窗 ≤12 帧、上下文字符预算、Agent 3 轮/3 工具/2 帧/4 次模型/20 s、入口 10 QPS、出站 2 QPS。
 4. **降级不失败**：向量通道挂了还能 BM25/时间直查；Agent 失败回退 one-shot；索引失败仍可问答；摘要失败下一轮重试。
 5. **可验证**：每个结论都有证据行号、每次问答有 trace、每次优化有固定题单和 holdout。没有数字的优化不上简历。
 
@@ -773,7 +818,7 @@ Qdrant 负责「语义相近」：问「正则化的作用」能召回「BatchNo
 
 ## 10. 一页纸背下来（口述版，约 90 秒）
 
-> VideoTrace 是一个长视频理解 Agent 平台。用户上传视频后，系统把它拆成两条证据流：语音按 30 秒分段做 ASR，画面按镜头变化抽帧做 OCR，所有证据都保留原视频时间。解析是异步的：提交时在同一个事务里写任务和 outbox，由 RocketMQ 投递，消费端用 Redisson 锁和 generation 栅栏保证同一视频只跑一次、旧执行写不进新结果。时间轴按 300 秒批次摘要合并成 3–15 章大纲；legacy 报告则每 120 秒窗一章、Writer 写、服务端校验证据编号、Critic 审、最多修订一次，最后原子发布。
+> VideoTrace 是一个长视频理解 Agent 平台。用户上传视频后，系统把它拆成两条证据流：语音按 30 秒分段做 ASR，画面按镜头变化抽帧，所有证据都保留原视频时间；画面在问答需要时按需读取原帧。解析是异步的：提交时在同一个事务里写任务和 outbox，由 RocketMQ 投递，消费端用 Redisson 锁和 generation 栅栏保证同一视频只跑一次、旧执行写不进新结果。时间轴按 300 秒批次摘要合并成 3–15 章大纲，证据、时间轴、大纲和索引作业最后原子发布。
 >
 > 问答侧先把问题路由到「显式时间 / 单章 / 全片」，用 BGE-M3 dense 和 Lucene BM25 双路召回，RRF 融合后扩邻行，再拼三层记忆（最近两轮、上一轮引用按 seq 回表、滚动摘要）交给模型。模型必须输出 `[#n]` 和 citations 数组，服务端双向校验，所以每个结论都能跳回原片。
 >

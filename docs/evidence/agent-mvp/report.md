@@ -67,7 +67,6 @@ Q14 要求三块证据：乡土剧训练输入/目标、编码器/解码器分�
 
 ```sh
 VT_QA_AGENT=true VT_QA_DEBUG=true \
-VT_PARSE_PIPELINE=timeline \
 VT_EMBEDDING_BASE_URL=http://127.0.0.1:19434/v1 \
 VT_QDRANT_URL=http://127.0.0.1:16333 \
 VT_QDRANT_COLLECTION=videotrace_agent_eval \

@@ -2,6 +2,8 @@
 
 交付日期 2026-12-01。对照依据为 DS《长视频理解 Agent — 架构规格》`ARCHITECTURE.md`（文件 SHA-256 前 12 位 `cf71321da91e`）及 VideoTrace 项目实施单。DS 使用 M0–M3 描述产品能力，项目使用 Phase 0–3 安排改造，两组阶段的验收条件不同。
 
+> 2026-12-16：legacy 报告（窗口章节、Writer/Critic、OCR 与全片概览）已移除；当前只保留 timeline 解析和问答链路，历史验收记录中的 legacy 数据仅作对照。
+
 **当前交付到哪里。** 用户可以上传视频、等待解析完成、浏览时间轴和大纲、提问并按引用回看片段。工程上已接通实施单 Phase 0–1 的时间轴问答链路。检索层的实测最充分：在一段 32 分 48 秒的中文课上，现版路由为 16 道可排名题找齐了全部 23 处标注证据。真实长视频从原片转写、自动分章到最终答案的正确率和费用，仍是开放的验收项。[基线验收记录](development-backlog.md) · [现版逐题复测](evidence/bge-m3-transformer-zh/routing-v2/report.md)
 
 **本地记忆版本。** 时间轴问答已接入任务和解析代次隔离的会话、React 刷新恢复和滚动摘要。冻结课程单轮答对 18/20，38 条引用全部有效且有原文支撑；10 组短对话最终答对 8/10；有摘要组在第 13 轮找回首轮数字。最新一次已推送的 React 迁移提交为 `4f209b7`，本轮记忆实现与实测记录在本地工作区。[单轮评测](evidence/qa-context-transformer-zh/report.md) · [多轮与长会话](evidence/qa-memory-transformer-zh/report.md)
@@ -17,7 +19,7 @@
 
 ## 现版如何落实架构
 
-- **离线证据。** 每行保存起止秒数、原文和来源编号。语音行沿用 ASR 的实际分段，默认音频块最长约 30 秒；没有语音覆盖的帧按默认 10 秒窗口归入时间轴。原始证据和帧仍可追溯。新 timeline 流程保留帧引用，当前没有调用离线 OCR 或逐帧画面描述；已有批量 OCR 用在 legacy 流程。[时间轴装配](../server/src/main/java/com/videotrace/parse/TimelineAssembler.java) · [两种解析流程](../server/src/main/java/com/videotrace/parse/ParseWorker.java)
+- **离线证据。** 每行保存起止秒数、原文和来源编号。语音行沿用 ASR 的实际分段，默认音频块最长约 30 秒；没有语音覆盖的帧按默认 10 秒窗口归入时间轴。原始证据和帧仍可追溯。当前只保留语音证据和帧引用，不调用离线 OCR 或逐帧画面描述。[时间轴装配](../server/src/main/java/com/videotrace/parse/TimelineAssembler.java) · [解析流程](../server/src/main/java/com/videotrace/parse/ParseWorker.java)
 - **索引与恢复。** MySQL 保存时间轴、章节和待建索引作业。Qdrant 保存 BGE-M3 的 1024 维向量，Lucene BM25 负责关键词召回。每行向量使用裁剪后的时间轴原文；作答按行号回读 MySQL。DS 设计里的实体、同义词等检索专用文本，以及供报告工作流顺读的连续 70 秒投影，本阶段均未单独实现。索引可重建，向量通道故障时已有 BM25 降级验证。[索引构建](../server/src/main/java/com/videotrace/parse/IndexService.java) · [故障与重建记录](development-backlog.md)
 - **在线检索与作答。** 明确时刻直接定位覆盖行；普通问题按章检索，选章未命中时回全片。新版按提问范围和大纲主题识别全片总结、跨章综合，无需另加模型调用。关键词和向量各取前 12 行，经 RRF 排名取前 8 行，再补邻居至最多 12 行。作答使用行号引用，后端校验引用编号、从数据库填入时间。本次逐题审核了冻结课程的模型引文。[检索实现](../server/src/main/java/com/videotrace/parse/RetrievalService.java) · [作答与引用](../server/src/main/java/com/videotrace/parse/QaService.java)
 
@@ -42,7 +44,7 @@
 
 ## 接手与决策
 
-项目默认运行 legacy。启用 `VT_PARSE_PIPELINE=timeline` 并配置解析和作答服务后，任务完成页提供视频大纲、问答和时间引用。接口入口为 `POST /api/parse-tasks/{id}/ask`，当前会话可通过 `GET /api/parse-tasks/{id}/conversation` 恢复。开启 `VT_QA_DEBUG=true` 后可用 `POST /api/parse-tasks/{id}/retrieve` 单独核对检索。模型权重和密钥留在本地忽略目录或环境文件中。[项目启动说明](../README.md) · [本机 BGE-M3 配置](local-bge-m3.md)
+解析和问答统一运行 timeline。配置 `DEEPSEEK_API_KEY` 后，任务完成页提供视频大纲、问答和时间引用。接口入口为 `POST /api/parse-tasks/{id}/ask`，当前会话可通过 `GET /api/parse-tasks/{id}/conversation` 恢复。开启 `VT_QA_DEBUG=true` 后可用 `POST /api/parse-tasks/{id}/retrieve` 单独核对检索。模型权重和密钥留在本地忽略目录或环境文件中。[项目启动说明](../README.md) · [本机 BGE-M3 配置](local-bge-m3.md)
 
 | 待决定的问题 | 能支持该决定的下一份证据 |
 | --- | --- |

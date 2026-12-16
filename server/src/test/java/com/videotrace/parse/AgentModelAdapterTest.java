@@ -9,7 +9,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 class AgentModelAdapterTest {
-    private final ReportChat chat = mock(ReportChat.class);
+    private final DeepSeekChat chat = mock(DeepSeekChat.class);
     private final ParseLimits limits = mock(ParseLimits.class);
     private final AgentModelAdapter adapter = new AgentModelAdapter(chat, limits);
 

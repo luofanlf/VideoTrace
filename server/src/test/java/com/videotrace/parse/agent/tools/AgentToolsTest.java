@@ -78,7 +78,7 @@ class AgentToolsTest {
     }
 
     @Test void readChapterReturnsOnlyTheOutline() {
-        knowledge.chapter = new VideoChapter(1, 60, 120, "收入拆解", "讨论收入结构", List.of(),
+        knowledge.chapter = new VideoChapter(1, 60, 120, "收入拆解", "讨论收入结构",
                 List.of("收入", "结构"));
         var result = new ReadChapterTool(knowledge).execute(call(Map.of("chapterIndex", 1)));
 
@@ -88,7 +88,6 @@ class AgentToolsTest {
         assertTrue(result.evidence().isEmpty());
         assertTrue(result.coverage().isEmpty());
         assertEquals(List.of("收入", "结构"), result.data().get("keywords"));
-        assertEquals(0, result.data().get("sections"));
 
         assertThrows(IllegalArgumentException.class, () -> new ReadChapterTool(knowledge).execute(call(Map.of(
                 "chapterIndex", 1, "startSeconds", 10))));
@@ -161,8 +160,8 @@ class AgentToolsTest {
 
         @Override
         public List<VideoChapter> outline(long taskId) {
-            return List.of(new VideoChapter(0, 0, 60, "开头", "开场", List.of(), List.of()),
-                    new VideoChapter(1, 60, 120, "结尾", "收尾", List.of(), List.of()));
+            return List.of(new VideoChapter(0, 0, 60, "开头", "开场", List.of()),
+                    new VideoChapter(1, 60, 120, "结尾", "收尾", List.of()));
         }
 
         @Override

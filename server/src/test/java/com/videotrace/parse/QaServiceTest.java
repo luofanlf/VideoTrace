@@ -10,7 +10,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 class QaServiceTest {
-    private final ReportChat chat = mock(ReportChat.class);
+    private final DeepSeekChat chat = mock(DeepSeekChat.class);
     private final RetrievalService retrieval = mock(RetrievalService.class);
     private final ChapterStore chapters = mock(ChapterStore.class);
     private final TaskStore tasks = mock(TaskStore.class);

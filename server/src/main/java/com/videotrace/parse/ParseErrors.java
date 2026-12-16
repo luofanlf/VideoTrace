@@ -5,7 +5,7 @@ import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-@RestControllerAdvice(assignableTypes = {ParseController.class, ParseBenchmarkController.class})
+@RestControllerAdvice(assignableTypes = ParseController.class)
 class ParseErrors {
     @ExceptionHandler(TaskStore.AdmissionLimited.class)
     ResponseEntity<Map<String, String>> limited(TaskStore.AdmissionLimited error) {

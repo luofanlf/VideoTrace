@@ -27,7 +27,7 @@ public class SearchTool implements AgentTool {
     @Override
     public String description() {
         return "按主题做混合检索。参数：query（必填）、chapters（0 起章节号数组，最多 2 章）、"
-                + "scope（省略或 \"all\"，与 chapters 二选一）、sources（ASR/OCR/FRAME）、topK（1–8，默认 8）。"
+                + "scope（省略或 \"all\"，与 chapters 二选一）、sources（ASR/FRAME）、topK（1–8，默认 8）。"
                 + "不接受时间范围；按时间精读请用 read_range。";
     }
 

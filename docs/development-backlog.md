@@ -1,6 +1,16 @@
+> 2026-12-16：legacy 报告链路（窗口章节、Writer/Critic、OCR、全片概览和报告页面）已移除，项目只保留 timeline 解析与问答。以下历史条目中的报告、OCR 与 mock 验收只作历史记录，链接的已删除代码不再存在。
+
 # VideoTrace 开发清单与验收记录
 
-legacy 报告与 timeline 问答均可按配置运行。timeline 已接入 BGE-M3 兼容 embedding、Qdrant 和 Lucene BM25；真实 BGE-M3 已在一段 32 分 48 秒中文课上完成四组检索对照；冻结字幕上的真实作答与多轮恢复已验收；长视频自动转写质量和供应商费用仍待核对。[实施单](timeline-architecture-review.md)
+项目只运行 timeline 解析与问答。timeline 已接入 BGE-M3 兼容 embedding、Qdrant 和 Lucene BM25；真实 BGE-M3 已在一段 32 分 48 秒中文课上完成四组检索对照；冻结字幕上的真实作答与多轮恢复已验收；长视频自动转写质量和供应商费用仍待核对。[实施单](timeline-architecture-review.md)
+
+## 2026-12-16 legacy 报告移除
+
+移除窗口章节、Writer/Critic、离线 OCR、全片概览、报告页面和 mock 解析链路；解析只保留 ASR + 抽帧 + 时间轴 + 批次大纲，问答、索引、会话、工具回查和保留期逻辑不变。
+
+- 后端 261 项全部通过且 0 跳过，覆盖真实 MySQL、Redis、FFmpeg 夹具和轨迹中涉及的发布、恢复、限流与并行检查。
+- 前端 27 项单测和 9 个 Chromium 场景通过；Python 评测与评分脚本 14 项通过。
+- JAR 以临时端口启动，`GET /api/parse-config` 返回 `{"configured":true}`；历史 timeline 任务仍可按 ID 读取。
 
 ## 里程碑
 

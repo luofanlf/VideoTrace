@@ -255,14 +255,14 @@ def main():
          WRITE_ACCENT, "RocketMQ · Redis")
     arrow_v(c, wx + ww / 2, 648, 680)
     card(c, wx, 680, ww, 150, 4, "双路并行解析",
-         ["CompletableFuture：ASR（30 s 段）｜抽帧 12/窗 + OCR 4 张/批，thenCombine 等两路都结束",
-          "信号量限 2 个视频、4 个专用线程；证据统一编号 F/O/T，全部使用原片时间",
+         ["CompletableFuture：ASR（30 s 段）｜抽帧 12/窗，thenCombine 等两路都结束",
+          "信号量限 2 个视频、4 个专用线程；证据统一编号 F/T，全部使用原片时间",
           "FFmpeg 900 s 超时强制 kill；临时目录在两路结束后才清理"],
          WRITE_ACCENT, "DeepSeek · FFmpeg")
     arrow_v(c, wx + ww / 2, 830, 862)
-    card(c, wx, 862, ww, 140, 5, "章节 / 大纲与发布",
-         ["legacy：每 120 s 一章，Writer → 证据校验 → Critic → 最多 1 次修订",
-          "timeline：300 s/批摘要 → 合并 3–15 章；单事务发布 timeline + chapters + index job",
+    card(c, wx, 862, ww, 140, 5, "时间轴 / 大纲与发布",
+         ["不做离线 OCR 或逐章报告：原始帧保留给问答按需读取",
+          "时间轴按 300 s/批摘要 → 合并 3–15 章；单事务发布 timeline + chapters + evidence + index job",
           "generation 不匹配则整体回滚，不留下半成品"],
          WRITE_ACCENT, "DeepSeek · MySQL")
     arrow_v(c, wx + ww / 2, 1002, 1034)
@@ -315,9 +315,9 @@ def main():
         ("Redis", ["上传会话与分片 · 令牌桶", "解析锁 · 查询向量缓存"]),
         ("MinIO", ["chunks/ · videos/", "parse-frames/{task}/{gen}/"]),
         ("RocketMQ", ["版本化 topic / group", "至少一次 · 失败重投"]),
-        ("Qdrant", ["章节 / 时间轴向量", "task + generation 过滤"]),
+        ("Qdrant", ["大纲 / 时间轴向量", "task + generation 过滤"]),
         ("Lucene", ["堆内 BM25 索引", "LRU 32 · 重启 warm"]),
-        ("DeepSeek", ["ASR · OCR · Chat", "解析调用每步 3 次 · 退避"]),
+        ("DeepSeek", ["ASR · Chat · 大纲", "外部调用每步 3 次 · 退避"]),
         ("BGE-M3 / Ollama", ["1024 维 dense", "换模型 = 换集合"]),
     ]
     cw, gap, cy, ch = 245, 15, 1310, 116

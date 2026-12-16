@@ -31,10 +31,6 @@ class DeepSeekAsr {
         this.settings = settings;
     }
 
-    public List<VideoParser.Segment> transcribe(long taskId, long generation, Path wav) throws Exception {
-        return transcribe(taskId, generation, "asr-", wav);
-    }
-
     List<VideoParser.Segment> transcribe(long taskId, long generation, int window, Path wav) throws Exception {
         return transcribe(taskId, generation, "asr-w" + window + "-", wav);
     }
@@ -54,7 +50,7 @@ class DeepSeekAsr {
                 byte[] payload = encodeWav(format, pcm, samples);
                 JsonNode reply = calls.request(taskId, generation, stepPrefix + index, () -> multipart(payload));
                 if (reply == null || !reply.path("text").isTextual()) {
-                    throw new TranscriptionClient.Rejected("DeepSeek 语音识别响应缺少 text 字段");
+                    throw new DeepSeekCalls.Rejected("DeepSeek 语音识别响应缺少 text 字段");
                 }
                 String text = reply.get("text").textValue().strip();
                 // ASR returns one text per request. These times identify the source chunk.

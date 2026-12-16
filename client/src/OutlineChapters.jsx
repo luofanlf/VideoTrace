@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { displayTime, readReportChapters } from './parseTask.js'
-import ReportSections from './ReportSections.jsx'
+import { displayTime, readOutlineChapters } from './parseTask.js'
 
-export default function ReportChapters({ taskId, events, title = '章节' }) {
+export default function OutlineChapters({ taskId, title = '视频大纲' }) {
   const [chapters, setChapters] = useState([])
   const [entries, setEntries] = useState({})
   const [listError, setListError] = useState('')
@@ -13,7 +12,7 @@ export default function ReportChapters({ taskId, events, title = '章节' }) {
     const { signal } = controller.current
     setListError('')
     try {
-      const headings = await readReportChapters(taskId, null, signal)
+      const headings = await readOutlineChapters(taskId, null, signal)
       if (!signal.aborted) setChapters(headings)
     } catch (error) {
       if (!signal.aborted) setListError(error.message)
@@ -34,7 +33,7 @@ export default function ReportChapters({ taskId, events, title = '章节' }) {
     const { signal } = controller.current
     setEntries(previous => ({ ...previous, [index]: null }))
     try {
-      const detail = await readReportChapters(taskId, index, signal)
+      const detail = await readOutlineChapters(taskId, index, signal)
       if (!signal.aborted) setEntries(previous => ({ ...previous, [index]: { detail } }))
     } catch (error) {
       if (signal.aborted) return
@@ -44,7 +43,7 @@ export default function ReportChapters({ taskId, events, title = '章节' }) {
   }
 
   return (
-    <section className="report-chapters" aria-label={title}>
+    <section className="outline-chapters" aria-label={title}>
       <h4>{title}</h4>
       {listError ? (
         <p role="alert">{listError} <button className="secondary" onClick={loadList}>重新读取</button></p>
@@ -57,10 +56,7 @@ export default function ReportChapters({ taskId, events, title = '章节' }) {
           }}>
             <summary><span>{displayTime(chapter.startSeconds)} – {displayTime(chapter.endSeconds)}</span> {chapter.title}</summary>
             {entry?.detail ? (
-              <>
-                <p>{entry.detail.summary}</p>
-                <ReportSections sections={entry.detail.sections} events={events} taskId={taskId} />
-              </>
+              <p>{entry.detail.summary}</p>
             ) : entry?.error ? (
               <p role="alert">{entry.error} <button className="secondary" onClick={() => loadChapter(chapter.index)}>重试</button></p>
             ) : <p role="status">正在读取本章…</p>}

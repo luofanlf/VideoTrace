@@ -64,8 +64,8 @@ class DeepSeekCallsTest {
 
     @Test void exhaustedStepCannotReachProvider() throws Exception {
         var request = provider(200, "{}", null);
-        when(store.reserveCall(2, 4, "report")).thenReturn(0);
-        assertThrows(TranscriptionClient.Rejected.class, () -> client.request(2, 4, "report", request));
+        when(store.reserveCall(2, 4, "outline")).thenReturn(0);
+        assertThrows(DeepSeekCalls.Rejected.class, () -> client.request(2, 4, "outline", request));
         assertEquals(0, received.get());
         verify(store, never()).completeCall(anyLong(), anyLong(), anyString(), anyString());
     }
@@ -74,15 +74,15 @@ class DeepSeekCallsTest {
         var request = provider(200, "{}", null);
         when(store.retryNotBefore(1)).thenReturn(null, Instant.now().plusSeconds(60));
         when(limits.asrWaitMillis()).thenReturn(2L);
-        assertThrows(TranscriptionClient.RetryLater.class, () -> client.request(1, 1, "ocr-0", request));
+        assertThrows(DeepSeekCalls.RetryLater.class, () -> client.request(1, 1, "call-0", request));
         assertEquals(0, received.get());
         verify(store, never()).reserveCall(anyLong(), anyLong(), anyString());
     }
 
     @Test void unauthorizedResponseReportsStatusWithoutEchoingBodyOrRetrying() throws Exception {
         var request = provider(401, "{\"error\":\"user-private-source-material\"}", null);
-        when(store.reserveCall(2, 1, "report")).thenReturn(1);
-        var error = assertThrows(TranscriptionClient.Rejected.class, () -> client.request(2, 1, "report", request));
+        when(store.reserveCall(2, 1, "outline")).thenReturn(1);
+        var error = assertThrows(DeepSeekCalls.Rejected.class, () -> client.request(2, 1, "outline", request));
         assertTrue(error.getMessage().contains("401"));
         assertFalse(error.getMessage().contains("user-private-source-material"));
         assertEquals(1, received.get());
@@ -101,17 +101,23 @@ class DeepSeekCallsTest {
         when(store.reserveCall(3, 2, "asr-0")).thenReturn(3);
 
         Instant before = Instant.now();
-        assertThrows(TranscriptionClient.RetryLater.class, () -> client.request(3, 1, "asr-0", request));
+        assertThrows(DeepSeekCalls.RetryLater.class, () -> client.request(3, 1, "asr-0", request));
         assertFalse(deadline.get().isBefore(before.plusSeconds(60)));
-        assertThrows(TranscriptionClient.RetryLater.class, () -> client.request(3, 2, "asr-0", request));
+        assertThrows(DeepSeekCalls.RetryLater.class, () -> client.request(3, 2, "asr-0", request));
         assertEquals(1, received.get());
         verify(store, never()).reserveCall(3, 2, "asr-0");
         verify(limits).asrWaitMillis();
 
         deadline.set(Instant.EPOCH);
-        var error = assertThrows(TranscriptionClient.Rejected.class, () -> client.request(3, 2, "asr-0", request));
+        var error = assertThrows(DeepSeekCalls.Rejected.class, () -> client.request(3, 2, "asr-0", request));
         assertTrue(error.getMessage().contains("429"));
         assertEquals(2, received.get());
         verify(limits, times(2)).asrWaitMillis();
+    }
+
+    @Test void parsesRetryAfterSecondsAndHttpDates() {
+        assertEquals(java.time.Duration.ofSeconds(10), DeepSeekCalls.parseRetryAfter(
+                "Mon, 30 Nov 2026 12:00:10 GMT", Instant.parse("2026-11-30T12:00:00Z")));
+        assertEquals(java.time.Duration.ofSeconds(5), DeepSeekCalls.parseRetryAfter("5", Instant.now()));
     }
 }

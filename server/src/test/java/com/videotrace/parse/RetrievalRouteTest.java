@@ -63,8 +63,8 @@ class RetrievalRouteTest {
 
     @Test void comparesNamedTopicsOnlyWhenNoChapterContainsAllOfThem() {
         var outline = List.of(
-                new VideoChapter(0, 0, 60, "播种", "", List.of(), List.of("冬小麦", "土壤")),
-                new VideoChapter(1, 60, 120, "采样", "", List.of(), List.of("土壤", "PH值")));
+                new VideoChapter(0, 0, 60, "播种", "", List.of("冬小麦", "土壤")),
+                new VideoChapter(1, 60, 120, "采样", "", List.of("土壤", "PH值")));
         assertTrue(namedComparison("冬小麦和ＰＨ值有什么联系？", outline));
         assertFalse(namedComparison("土壤和PH值有什么联系？", outline));
         assertFalse(namedComparison("冬小麦和土壤有什么联系？", outline));

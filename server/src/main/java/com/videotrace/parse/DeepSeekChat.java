@@ -26,13 +26,13 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
 @Component
-class ReportChat {
+class DeepSeekChat {
     private final DeepSeekCalls calls;
     private final ChatClient client;
 
-    ReportChat(DeepSeekSettings settings, DeepSeekCalls calls) {
+    DeepSeekChat(DeepSeekSettings settings, DeepSeekCalls calls) {
         this.calls = calls;
-        if (!settings.deepSeek() || !settings.configured()) {
+        if (!settings.configured()) {
             this.client = null;
             return;
         }
@@ -54,24 +54,24 @@ class ReportChat {
     }
 
     JsonNode ask(long taskId, long generation, String step, String system, String text, List<Media> images) throws Exception {
-        if (client == null) throw new TranscriptionClient.Rejected("章节报告模型尚未配置");
+        if (client == null) throw new DeepSeekCalls.Rejected("DeepSeek 模型尚未配置");
         return calls.execute(taskId, generation, step, () -> askOnce(system, text, images));
     }
 
     DeepSeekCalls.Reply askOnce(String system, String text, List<Media> images) throws Exception {
-        if (client == null) throw new TranscriptionClient.Rejected("章节报告模型尚未配置");
+        if (client == null) throw new DeepSeekCalls.Rejected("DeepSeek 模型尚未配置");
         var user = UserMessage.builder().text(text).media(images).build();
         var prompt = new Prompt(List.of(new SystemMessage(system), user));
         try {
             var response = client.prompt(prompt).call().chatResponse();
             if (response == null || response.getResult() == null)
-                throw new TranscriptionClient.Rejected("章节模型返回空响应");
+                throw new DeepSeekCalls.Rejected("模型返回空响应");
             var result = response.getResult();
             if (!"stop".equalsIgnoreCase(result.getMetadata().getFinishReason()))
-                throw new TranscriptionClient.Rejected("章节模型响应未完整结束");
+                throw new DeepSeekCalls.Rejected("模型响应未完整结束");
             String content = result.getOutput().getText();
             if (content == null || content.length() > 32_000)
-                throw new TranscriptionClient.Rejected("章节模型响应无效或过长");
+                throw new DeepSeekCalls.Rejected("模型响应无效或过长");
             // EmptyUsage reports zeros even when the provider omitted usage entirely.
             var nativeUsage = response.getMetadata().getUsage().getNativeUsage();
             if (nativeUsage instanceof OpenAiApi.Usage usage)
@@ -82,9 +82,9 @@ class ReportChat {
             String after = headers == null ? null : headers.getFirst(HttpHeaders.RETRY_AFTER);
             return new DeepSeekCalls.Reply(e.getStatusCode().value(), "", after == null ? "" : after);
         } catch (ResourceAccessException e) {
-            throw new IOException("章节模型连接失败", e);
+            throw new IOException("模型连接失败", e);
         } catch (RestClientException e) {
-            throw new TranscriptionClient.Rejected("无法解析章节模型响应");
+            throw new DeepSeekCalls.Rejected("无法解析模型响应");
         }
     }
 }

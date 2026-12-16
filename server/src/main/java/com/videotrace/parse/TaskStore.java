@@ -1,6 +1,5 @@
 package com.videotrace.parse;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.videotrace.upload.MediaMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -18,7 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class TaskStore {
     public record Work(String identifier, String version, String objectKey, String status, int attempts, String pipeline) {
         public Work(String identifier, String version, String objectKey, String status, int attempts) {
-            this(identifier, version, objectKey, status, attempts, "legacy");
+            this(identifier, version, objectKey, status, attempts, "timeline");
         }
     }
     public record Task(long id, String status, String error, String timeline, long generation, int attempts,
@@ -30,31 +29,21 @@ public class TaskStore {
         }
     }
     record Receipt(long taskId, String status) {}
-    static final String LEGACY_OCR_ERROR = "DeepSeek OCR 返回的逐帧文字或画面编号无效";
 
     private final JdbcTemplate db;
     private final ParseLimits limits;
     private final ChapterStore chapters;
-    private final ObjectMapper json;
     private final TimelineStore timeline;
 
-    TaskStore(JdbcTemplate db, ParseLimits limits, ChapterStore chapters, ObjectMapper json, TimelineStore timeline) {
+    TaskStore(JdbcTemplate db, ParseLimits limits, ChapterStore chapters, TimelineStore timeline) {
         this.timeline = timeline;
         this.db = db;
         this.limits = limits;
         this.chapters = chapters;
-        this.json = json;
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Receipt submit(long mediaId, String version, boolean enqueue) {
-        return submit(mediaId, version, enqueue, "legacy");
-    }
-
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public Receipt submit(long mediaId, String version, boolean enqueue, String pipeline) {
-        if (!"legacy".equals(pipeline) && !"timeline".equals(pipeline))
-            throw new IllegalArgumentException("解析流水线无效");
         // Lock the existing canonical media row. Concurrent submissions then share one
         // token, one task and one outbox record, including submissions from another JVM.
         var source = source(mediaId, true);
@@ -67,7 +56,7 @@ public class TaskStore {
         var expired = db.queryForList("SELECT id FROM parse_task WHERE media_id=? AND parse_version=? AND results_expires_at<=NOW(6)",
                 Long.class, mediaId, version);
         for (long task : expired) ResultRetention.retireExpired(db, task);
-        db.update("INSERT INTO parse_task(media_id,identifier,parse_version,pipeline) VALUES(?,?,?,?)", mediaId, source.identifier(), version,pipeline);
+        db.update("INSERT INTO parse_task(media_id,identifier,parse_version,pipeline) VALUES(?,?,?,'timeline')", mediaId, source.identifier(), version);
         Receipt receipt = lookup(mediaId, version);
         if (enqueue) db.update("INSERT INTO parse_outbox(task_id) VALUES(?)", receipt.taskId());
         return receipt;
@@ -102,24 +91,11 @@ public class TaskStore {
     boolean canResume(long id, String version) {
         return Boolean.TRUE.equals(db.queryForObject("""
                 SELECT EXISTS(SELECT 1 FROM parse_task WHERE id=? AND parse_version=? AND pipeline='timeline' AND status='FAILED')
-                """, Boolean.class, id, version)) || canResumeOcr(id, version);
-    }
-
-    boolean canResumeOcr(long id, String version) {
-        // OCR batches run in order. Only the last batch can have caused the terminal failure.
-        return Boolean.TRUE.equals(db.query("""
-                SELECT CAST(SUBSTRING(c.step_name,5) AS UNSIGNED) AS first_frame,c.response_json
-                FROM parse_provider_call c JOIN parse_task t ON t.id=c.task_id
-                WHERE t.id=? AND t.parse_version=? AND t.status='FAILED' AND t.error_message=?
-                    AND c.step_name REGEXP '^ocr-(0|[1-9][0-9]{0,8})$'
-                ORDER BY first_frame DESC LIMIT 1
-                """, rs -> rs.next() && rs.getString(2) != null
-                        && DeepSeekOcr.isLegacySingleFrameCheckpoint(json, rs.getString(2), rs.getInt(1)),
-                id, version, LEGACY_OCR_ERROR));
+                """, Boolean.class, id, version));
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public Receipt resumeOcr(long id, String version, boolean configured) {
+    public Receipt resume(long id, String version, boolean configured) {
         record State(String version, String status, String pipeline, boolean expired) {}
         var source = lockTaskSource(id);
         var state = db.query("SELECT parse_version,status,pipeline,results_expires_at<=NOW(6) FROM parse_task WHERE id=? FOR UPDATE",
@@ -130,15 +106,15 @@ public class TaskStore {
         if (!"FAILED".equals(state.status())) return new Receipt(id, state.status());
         if (source == null || !source.available()) throw sourceGone();
         if (!configured) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "请先配置 DeepSeek 解析服务");
-        if ("timeline".equals(state.pipeline())) {
-            // Preserve paid success responses and lifetime counters. Explicit resume grants fresh attempts for failed calls.
-            // DeepSeekCalls checkpoints syntactically valid JSON before ASR validates its text field.
-            db.update("""
-                    UPDATE parse_provider_call SET response_json=NULL WHERE task_id=? AND step_name LIKE 'asr-%'
-                    AND response_json IS NOT NULL AND COALESCE(JSON_TYPE(JSON_EXTRACT(response_json,'$.text')),'') <> 'STRING'
-                    """, id);
-            db.update("UPDATE parse_provider_call SET attempt_base=attempts WHERE task_id=? AND response_json IS NULL", id);
-        } else if (!canResumeOcr(id, version)) throw new ResponseStatusException(HttpStatus.CONFLICT, "该任务没有可恢复的 OCR 结果");
+        if (!"timeline".equals(state.pipeline()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "旧版报告任务已不可继续解析，请重新解析");
+        // Preserve paid success responses and lifetime counters. Explicit resume grants fresh attempts for failed calls.
+        // DeepSeekCalls checkpoints syntactically valid JSON before ASR validates its text field.
+        db.update("""
+                UPDATE parse_provider_call SET response_json=NULL WHERE task_id=? AND step_name LIKE 'asr-%'
+                AND response_json IS NOT NULL AND COALESCE(JSON_TYPE(JSON_EXTRACT(response_json,'$.text')),'') <> 'STRING'
+                """, id);
+        db.update("UPDATE parse_provider_call SET attempt_base=attempts WHERE task_id=? AND response_json IS NULL", id);
         db.update("UPDATE parse_task SET status='QUEUED',error_message=NULL,finished_at=NULL WHERE id=?", id);
         db.update("INSERT INTO parse_outbox(task_id) VALUES(?) ON DUPLICATE KEY UPDATE sent_at=NULL", id);
         return new Receipt(id, "QUEUED");
@@ -204,14 +180,6 @@ public class TaskStore {
         return changed == 0 ? 0 : db.queryForObject("SELECT generation FROM parse_task WHERE id=?", Long.class, id);
     }
 
-    @Transactional
-    public int reserveAttempt(long id, long generation) {
-        int changed = db.update("""
-                UPDATE parse_task SET attempts=attempts+1 WHERE id=? AND generation=? AND status='RUNNING' AND attempts<3
-                """, id, generation);
-        return changed == 0 ? 0 : db.queryForObject("SELECT attempts FROM parse_task WHERE id=?", Integer.class, id);
-    }
-
     public Instant retryNotBefore(long id) {
         return db.query("SELECT retry_not_before FROM parse_task WHERE id=?", rs -> {
             Timestamp date = rs.next() ? rs.getTimestamp(1) : null;
@@ -264,30 +232,21 @@ public class TaskStore {
     }
 
     @Transactional
-    public boolean succeed(long id, long generation, String timelineJson) {
-        lockTaskSource(id);
-        int changed = db.update("UPDATE parse_task SET status='SUCCEEDED',timeline=?,finished_at=NOW(6),results_expires_at=NOW(6)+INTERVAL 30 DAY WHERE id=? AND generation=? AND status='RUNNING'",
-                timelineJson, id, generation);
-        if (changed == 1) startSourceRetention(id);
-        return changed == 1;
-    }
-
-    @Transactional
-    public boolean succeedWithChapters(long id, long generation, String timelineJson, VideoContext context,
-                                       List<VideoChapter> approved) {
-        if (approved.isEmpty()) throw new IllegalArgumentException("缺少已审核章节");
+    public boolean publish(long id, long generation, String timelineJson, VideoContext context,
+                           List<VideoChapter> outline) {
+        if (outline.isEmpty()) throw new IllegalArgumentException("缺少章节大纲");
         // This update locks the task row. A takeover or terminal result prevents all subsequent inserts.
         lockTaskSource(id);
         int changed = db.update("""
                 UPDATE parse_task SET status='SUCCEEDED',timeline=JSON_REMOVE(?, '$.context', '$.segments'),
                     chapter_count=?,finished_at=NOW(6),results_expires_at=NOW(6)+INTERVAL 30 DAY
                     WHERE id=? AND generation=? AND status='RUNNING'
-                """, timelineJson, approved.size(), id, generation);
+                """, timelineJson, outline.size(), id, generation);
         if (changed == 0) return false;
         startSourceRetention(id);
         double covered = 0;
-        for (int i = 0; i < approved.size(); i++) {
-            var chapter = approved.get(i);
+        for (int i = 0; i < outline.size(); i++) {
+            var chapter = outline.get(i);
             if (chapter.index() != i || chapter.startSeconds() != covered
                     || !Double.isFinite(chapter.endSeconds()) || chapter.endSeconds() <= covered)
                 throw new IllegalArgumentException("章节时间窗不连续");
@@ -296,14 +255,14 @@ public class TaskStore {
         var duration = db.queryForObject("SELECT timeline->>'$.durationSeconds' FROM parse_task WHERE id=?", Double.class, id);
         if (duration == null || Double.compare(duration, covered) != 0)
             throw new IllegalArgumentException("章节未覆盖完整视频时长");
-        chapters.save(id, context, approved);
+        chapters.save(id, context, outline);
         return true;
     }
 
     @Transactional
-    public boolean succeedWithTimeline(long id, long generation, String snapshot, VideoContext context,
-                                       List<VideoChapter> outline, List<TimelineEntry> rows, String indexVersion) {
-        if (!succeedWithChapters(id, generation, snapshot, context, outline)) return false;
+    public boolean publishTimeline(long id, long generation, String snapshot, VideoContext context,
+                                   List<VideoChapter> outline, List<TimelineEntry> rows, String indexVersion) {
+        if (!publish(id, generation, snapshot, context, outline)) return false;
         timeline.save(id, generation, rows);
         db.update("INSERT INTO parse_index_job(task_id,generation,index_version) VALUES(?,?,?)", id,generation,indexVersion);
         return true;

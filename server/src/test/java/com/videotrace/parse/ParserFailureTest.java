@@ -36,7 +36,7 @@ class ParserFailureTest {
         var missing = new ErrorResponse("NoSuchKey", "missing", "test-bucket", "videos/source", "", "", "");
         when(storage.getObject(any(GetObjectArgs.class))).thenThrow(new ErrorResponseException(missing, null, ""));
         var error = assertThrows(VideoParser.InvalidMediaException.class,
-                () -> parser(storage).parse(1, 1, "videos/source", (wav, duration) -> fail()));
+                () -> parser(storage).parse(1, 1, "videos/source", (wav, duration, window) -> fail()));
         assertTrue(error.getMessage().contains("源视频"));
     }
 
@@ -45,7 +45,7 @@ class ParserFailureTest {
         var temporary = new IOException("connection reset");
         when(storage.getObject(any(GetObjectArgs.class))).thenThrow(temporary);
         var error = assertThrows(IOException.class,
-                () -> parser(storage).parse(1, 1, "videos/source", (wav, duration) -> fail()));
+                () -> parser(storage).parse(1, 1, "videos/source", (wav, duration, window) -> fail()));
         assertSame(temporary, error);
     }
 }

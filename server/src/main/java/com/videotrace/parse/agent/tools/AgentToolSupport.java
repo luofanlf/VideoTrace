@@ -22,9 +22,8 @@ final class AgentToolSupport {
         for (String value : values) {
             switch (value.toUpperCase(Locale.ROOT)) {
                 case "ASR" -> sources.add(VideoContext.Source.ASR);
-                case "OCR" -> sources.add(VideoContext.Source.OCR);
                 case "FRAME" -> sources.add(VideoContext.Source.FRAME);
-                default -> throw new IllegalArgumentException("sources 只支持 ASR、OCR、FRAME");
+                default -> throw new IllegalArgumentException("sources 只支持 ASR、FRAME");
             }
         }
         return sources;

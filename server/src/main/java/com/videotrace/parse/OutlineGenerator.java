@@ -12,11 +12,11 @@ import org.springframework.stereotype.Component;
 class OutlineGenerator {
     record Batch(int batchId, double start, double end, String text) {}
     record Summary(int batchId, double start, double end, String summary, List<String> keywords) {}
-    private final ReportChat chat;
+    private final DeepSeekChat chat;
     private final ObjectMapper json;
     private final DeepSeekSettings settings;
 
-    OutlineGenerator(ReportChat chat, ObjectMapper json, DeepSeekSettings settings) {
+    OutlineGenerator(DeepSeekChat chat, ObjectMapper json, DeepSeekSettings settings) {
         this.chat = chat;
         this.json = json;
         this.settings = settings;
@@ -73,7 +73,7 @@ class OutlineGenerator {
             }
             String title = terms.isEmpty() ? "片段 " + (i+1) : terms.iterator().next();
             fallback.add(new VideoChapter(i,group.getFirst().start(),group.getLast().end(),title + "（自动分段）",
-                    clip(text.toString().strip(),600),List.of(),terms.stream().limit(6).toList()));
+                    clip(text.toString().strip(),600),terms.stream().limit(6).toList()));
         }
         return List.copyOf(fallback);
     }
@@ -84,7 +84,7 @@ class OutlineGenerator {
             try {
                 var node = chat.ask(task,generation,step + (i == 0 ? "" : "-repair"),instruction,text,List.of());
                 return validate.apply(node);
-            } catch (IllegalArgumentException | TranscriptionClient.Rejected invalid) {
+            } catch (IllegalArgumentException | DeepSeekCalls.Rejected invalid) {
                 // The repair has a separate checkpoint so a schema-invalid response cannot replay forever.
             }
         }
@@ -102,7 +102,7 @@ class OutlineGenerator {
             if (!first.isIntegralNumber() || !first.canConvertToInt() || !last.isIntegralNumber() || !last.canConvertToInt()
                     || first.asInt()!=next || last.asInt()<next || last.asInt()>=batches.size()) throw new IllegalArgumentException();
             result.add(new VideoChapter(result.size(),batches.get(next).start(),batches.get(last.asInt()).end(),
-                    field(part,"title",80),field(part,"summary",600),List.of(),keywords(part)));
+                    field(part,"title",80),field(part,"summary",600),keywords(part)));
             next = last.asInt() + 1;
         }
         if (next!=batches.size()) throw new IllegalArgumentException();

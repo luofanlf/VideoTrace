@@ -41,7 +41,7 @@ ParseQueue.consume(taskId)
        ├─ 再查一次终态
        ├─ awaitRetryWindow(retry_not_before)  ← 大于 5 s 抛 RetryLater，让 MQ 稍后重投
        ├─ begin() → generation+1, status=RUNNING
-       ├─ 解析（ASR / 抽帧 / OCR / 章节）
+       ├─ 解析（ASR / 抽帧 / 大纲）
        └─ 发布（带 generation 条件）或 fail()
 ```
 
@@ -127,7 +127,7 @@ return delay
 | 桶 | 容量 | 速率 | 保护对象 | 超限行为 |
 | --- | ---: | ---: | --- | --- |
 | `submit` | 20 | 10/s | 新解析任务入口 | 429 + `Retry-After`（秒，向上取整） |
-| `asr`（实际是**出站总桶**） | 4 | 2/s | 所有 DeepSeek 调用（ASR/OCR/报告） | 线程 sleep 等待，最多等 10 s 再重试取令牌 |
+| `asr`（实际是**出站总桶**） | 4 | 2/s | 所有 DeepSeek 调用（ASR、大纲、问答、Agent） | 线程 sleep 等待，最多等 10 s 再重试取令牌 |
 | `qa` | 4 | 1/s | 问答与 Agent 的模型调用 | 3 s 内等到就继续，否则 429 |
 | `embedding` | 8 | 2/s | 向量化（建索引 + 查询） | 在线 1 s、离线 10 s 超时 |
 
@@ -162,7 +162,7 @@ long wait = limits.submissionWaitMillis();  // 只有真的要建新任务才扣
 
 `parse_provider_call(task_id, step_name)` 是检查点表：
 
-- `step_name` 例：`asr-w0-0`（第 0 窗第 0 段）、`ocr-0`（第 0 批）、`chapter-2-draft`、`chapter-2-critic`、`overview-0`。
+- `step_name` 例：`asr-w0-0`（第 0 窗第 0 段）、`outline-b-0`（第 0 个大纲批次）、`outline-r-0`（大纲合并），以及问答和 Agent 的步骤名。
 - 每次真实调用前 `reserveCall`：`attempts+1`，超过 3 次返回 0 → 抛 `Rejected`，任务失败。
 - 成功后 `completeCall` 把响应 JSON 写进去；重投时 `cachedCall` 直接复用，不再调用。
 
@@ -184,7 +184,7 @@ long delay = (1000L << (attempt - 1)) + ThreadLocalRandom.current().nextLong(251
 ```
 
 - **为什么指数**：第一次抖动可能只是瞬时网络问题，快速重试；连续失败通常是对端过载，拉长间隔。
-- **为什么加 0–250 ms 抖动**：双路并行时 ASR 和 OCR 可能同时收到 429，固定间隔会让它们同步重试，形成二次尖峰。
+- **为什么加 0–250 ms 抖动**：并行任务或不同模型步骤可能同时收到 429，固定间隔会让它们同步重试，形成二次尖峰。
 - **为什么最多 3 次**：成本上限。一次解析可能有几十个 step，单 step 无限重试会把一次任务拖成不可控的账单。
 
 ### 4.3 第三层：`Retry-After` 优先，且落库
@@ -200,13 +200,13 @@ store.deferAttempt(taskId, generation, now.plus(wait));   // 只延长，不缩�
 
 ```java
 // ParseWorker：如果距可重试时间还很久，直接让 MQ 稍后重投，别占着解码线程
-TranscriptionClient.awaitRetryWindow(store.retryNotBefore(taskId));
+DeepSeekCalls.awaitRetryWindow(store.retryNotBefore(taskId));
 // remaining > 5 s → throw RetryLater → 消费返回 RECONSUME_LATER
 ```
 
-这是一个很值得讲的取舍：**等待也占资源**。ASR/OCR 线程池只有 4 个线程，如果一个 `Retry-After: 60` 的调用让线程睡 60 秒，两个视频就能把池占满。把「等待」转成「消息重投」，线程立刻释放。
+这是一个很值得讲的取舍：**等待也占资源**。解析工作线程只有 4 个，如果一个 `Retry-After: 60` 的调用让线程睡 60 秒，两个视频就能把池占满。把「等待」转成「消息重投」，线程立刻释放。
 
-两个分支还会互相保护：`deferAttempt` 只在更晚时更新（`retry_not_before IS NULL OR < ?`），所以 ASR 拿到 60 s、OCR 拿到 5 s 时，不会被 OCR 缩短成 5 s。
+不同步骤还会互相保护：`deferAttempt` 只在更晚时更新（`retry_not_before IS NULL OR < ?`），所以 ASR 拿到 60 s、后续调用拿到 5 s 时，不会被缩短成 5 s。
 
 ### 4.4 消费端为什么能安全重复
 
@@ -241,7 +241,7 @@ try {
 | 调用检查点 | `parse_provider_call` | `step_name/attempts/attempt_base/response_json` | 成功响应即缓存 |
 | 退避 | `parse_task.retry_not_before` | 绝对时间 | 跨重投有效 |
 
-**为什么消息体只放 taskId**：消息越小越不容易丢/重复消费出问题；解析所需的一切（objectKey、version、pipeline）都能从 MySQL 查到，避免消息与 DB 不一致。
+**为什么消息体只放 taskId**：消息越小越不容易丢/重复消费出问题；解析所需的一切（objectKey、version 等）都能从 MySQL 查到，避免消息与 DB 不一致。
 
 ---
 
@@ -309,7 +309,7 @@ static String versionedName(String prefix, String version) {
 ### 8.1 基础
 
 **Q1：为什么要异步？同步解析不行吗？**
-一个 30 分钟视频要抽帧、ASR、OCR、写章节、审阅，几分钟到几十分钟。HTTP 连接撑不住，用户也不能关页面。异步后提交只做「建任务 + 入队」，202 返回 taskId，前端轮询状态。
+一个 30 分钟视频要抽帧、ASR、大纲批次和发布，几分钟到几十分钟。HTTP 连接撑不住，用户也不能关页面。异步后提交只做「建任务 + 入队」，202 返回 taskId，前端轮询状态。
 
 **Q2：outbox 表会不会很大？**
 每个任务一行，任务成功后保留，直到结果过期清理时随任务删除。按单用户规模可忽略；生产可以按「终态 + 7 天」归档。它同时是「投递审计」记录。
@@ -321,7 +321,7 @@ static String versionedName(String prefix, String version) {
 解析器行为由版本决定（窗口、帧数、提示词）。如果共用 topic，滚动升级时旧消息会被新代码消费，产生「用新参数跑旧任务」的脏结果。版本化 topic/group 让新旧并行、互不干扰。
 
 **Q5：`generation` 和 `attempts` 有什么区别？**
-`generation` 是「第几次执行」，每次 `begin()` +1，用于写入栅栏；`attempts` 是「外部调用总次数」，用于可观测和 legacy 路径的 3 次上限。DeepSeek 路径的预算在 `parse_provider_call` 的 step 级。
+`generation` 是「第几次执行」，每次 `begin()` +1，用于写入栅栏；`attempts` 是「外部调用总次数」，用于可观测。每个步骤的重试预算在 `parse_provider_call` 的 step 级。
 
 ### 8.2 深挖
 
@@ -384,7 +384,7 @@ Spring AI 自带 `RetryTemplate`，但它不知道「这个步骤之前是否已
 | 投递与消费 | `ParseQueue.java` |
 | 消费执行与锁 | `ParseWorker.java` |
 | 限流 Lua | `ParseLimits.java` |
-| 重试与检查点 | `DeepSeekCalls.java`、`TranscriptionClient.java` |
+| 重试与检查点 | `DeepSeekCalls.java` |
 | 429 响应头 | `ParseErrors.java` |
 | 版本派生 | `DeepSeekSettings.java` |
-| 退避验收 | `docs/interview/technical-notes.md` §CompletableFuture、`README.md` §解析服务配置 |
+| 退避验收 | `docs/interview/technical-notes.md` §CompletableFuture、`DeepSeekCallsTest.java` |

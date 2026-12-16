@@ -35,15 +35,7 @@ function snapshot(id) {
     frames: [{ timeSeconds: 6, url: frameUrl }],
     segments: [{ startSeconds: 6, endSeconds: 9, text: '讲者原话' }],
   }
-  if (id === 101) {
-    content.report = { summary: '旧报告概览', sections: [] }
-    content.context = { evidence: [
-      { id: 'F0', source: 'FRAME', startSeconds: 6, endSeconds: 6, frameIndex: 0 },
-      { id: 'O0', source: 'OCR', startSeconds: 6, endSeconds: 6, text: '同秒屏幕原文' },
-      { id: 'T0', source: 'ASR', startSeconds: 6, endSeconds: 9, text: '讲者原话' },
-    ] }
-  }
-  return { taskId: id, status: 'SUCCEEDED', pipeline: id === 101 ? 'legacy' : 'timeline',
+  return { taskId: id, status: 'SUCCEEDED', pipeline: 'timeline',
     indexStatus: 'FAILED', timeline: content }
 }
 
@@ -131,7 +123,7 @@ async function startFixture(dist) {
       merged = true
       return send(200, { status: 'COMPLETED', mediaId: 1 })
     }
-    if (key === 'GET /api/parse-config') return send(200, { provider: 'deepseek', configured: true, pipeline: 'legacy' })
+    if (key === 'GET /api/parse-config') return send(200, { configured: true })
     if (key === 'GET /api/media/1/parse') return submitted ? send(200, snapshot(101)) : send(204)
     if (key === 'POST /api/media/1/parse') {
       submitted = true
@@ -145,11 +137,8 @@ async function startFixture(dist) {
     }
     if (key === 'GET /api/media/3/parse') return send(200, snapshot(103))
     if (['GET /api/parse-tasks/101/chapters', 'GET /api/parse-tasks/103/chapters'].includes(key)) return send(200, chapters)
-    if (key === 'GET /api/parse-tasks/101/chapters/1') {
-      if (count(req.method, url) === 1) return send(503)
-      return send(200, { ...chapters[1], summary: '尾章说明', sections: [
-        { text: '屏幕依据', startSeconds: 6, endSeconds: 6, evidenceId: 'O0' },
-      ] })
+    if (key === 'GET /api/parse-tasks/103/chapters/1') {
+      return send(200, { ...chapters[1], summary: '尾章说明', keywords: ['尾段'] })
     }
     if (key === 'GET /api/parse-tasks/103/conversations') {
       const summaries = [...conversations.values()].map(({ conversation }) => conversation)

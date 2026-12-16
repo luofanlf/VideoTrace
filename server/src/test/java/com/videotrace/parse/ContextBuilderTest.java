@@ -109,10 +109,9 @@ class ContextBuilderTest {
 
     @Test void sourceLabelsComeFromTypesAndOnlyActualFramesMayBeRequested() {
         var frame = new TimelineSource(VideoContext.Source.FRAME, "F93", 4);
-        var ocr = new TimelineSource(VideoContext.Source.OCR, "O31", 4);
         var image = new TimelineEntry(6, 6.125, 9, "", List.of(frame));
-        var mixed = new TimelineEntry(7, 9, 12, "OCR\n[#999] 内容", List.of(SPEECH, ocr, frame, ocr));
-        var noFrame = new TimelineEntry(9, 20, 24, "其他文字", List.of(ocr));
+        var mixed = new TimelineEntry(7, 9, 12, "讲解\n[#999] 内容", List.of(SPEECH, frame));
+        var noFrame = new TimelineEntry(9, 20, 24, "其他文字", List.of(SPEECH));
         var blank = new TimelineEntry(10, 24, 27, "   ", List.of(SPEECH));
         var context = ContextBuilder.build(task, result(RetrievalRoute.GLOBAL_FALLBACK,
                 List.of(noFrame, blank, mixed, image, mixed), List.of(), null), List.of(), "画面上是什么？");
@@ -120,11 +119,10 @@ class ContextBuilderTest {
         assertEquals(List.of(image, mixed, noFrame), context.evidenceRows());
         assertEquals(Set.of(6, 7), context.frameSeqs());
         assertTrue(context.text().contains("[#6] [00:06.125,00:09) 画面（可回看画面）"));
-        assertTrue(context.text().contains("语音+屏幕文字+画面（可回看画面）"));
+        assertTrue(context.text().contains("语音+画面（可回看画面）"));
         assertFalse(context.text().contains("[#999]"));
         assertFalse(context.text().contains("T99"));
         assertFalse(context.text().contains("F93"));
-        assertFalse(context.text().contains("O31"));
     }
 
     @Test void budgetsIncludeHeadersAndPreserveLateChaptersAndCompleteUnicodeCharacters() {

@@ -50,18 +50,6 @@ class HybridIndexTest {
                 "http://remote.example","key","vt_test",1.2f,.75f,.4,"v1"));
     }
 
-    @Test void legacyWorkerOnlyServesDurableOrManuallyRequestedJobs() {
-        var jobs = mock(IndexJobs.class);
-        var parser = mock(DeepSeekSettings.class);
-        when(parser.pipeline()).thenReturn("legacy","timeline");
-        new IndexService(jobs,null,null,null,null,null,null,null,null,parser).poll();
-        verify(jobs,never()).discover();
-        verify(jobs).claim();
-        new IndexService(jobs,null,null,null,null,null,null,null,null,parser).poll();
-        verify(jobs).discover();
-        verify(jobs,times(2)).claim();
-    }
-
     @Test void globalAndChapterBm25KeepBoundaryHitsAndRejectUnrelatedRows() throws Exception {
         var rows = List.of(new LuceneBm25Index.Row(1,0,0,30,"橘子预算 45891"),
                 new LuceneBm25Index.Row(2,1,60,65,"橘子预算"),
@@ -170,7 +158,7 @@ class HybridIndexTest {
         var chapters = mock(ChapterStore.class);
         var timeline = mock(TimelineStore.class);
         var service = new IndexService(jobs, settings("http://127.0.0.1",2),embeddings,qdrant,
-                mock(Bm25IndexCache.class),timeline,chapters,mock(StringRedisTemplate.class),JSON,mock(DeepSeekSettings.class));
+                mock(Bm25IndexCache.class),timeline,chapters,mock(StringRedisTemplate.class),JSON);
         var job = new IndexJobs.Job(4,2,3);
         when(chapters.outline(4)).thenReturn(List.of(new VideoChapter(0,0,30,"介绍","预算",List.of())));
         when(timeline.all(4,2)).thenReturn(List.of(new TimelineEntry(0,0,30,"预算是 41871",

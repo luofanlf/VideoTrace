@@ -48,7 +48,6 @@ public class ReadChapterTool implements AgentTool {
         data.put("endSeconds", chapter.endSeconds());
         data.put("summary", chapter.summary());
         data.put("keywords", chapter.keywords());
-        data.put("sections", chapter.sections().size());
         return new AgentToolResult(summary, List.of(), List.of(), data);
     }
 

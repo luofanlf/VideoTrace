@@ -1,6 +1,6 @@
 # 复现字幕时间轴导入
 
-使用 Python 3.9+、Docker Compose 和已完成 VideoTrace V1–V5 迁移的独立 MySQL 8.0.16+ 实例。Compose 项目的服务名为 `mysql`，服务容器内通过 `MYSQL_PASSWORD` 提供数据库用户 `videotrace` 的密码。为临时 MySQL、Redis、MinIO 和 Qdrant 配置独立卷及本机端口。评测 API 绑定回环地址，开启 `VT_PARSE_PIPELINE=timeline` 和 `VT_QA_DEBUG=true`。检索评测可以使用空的聊天密钥。
+使用 Python 3.9+、Docker Compose 和已完成 VideoTrace V1–V5 迁移的独立 MySQL 8.0.16+ 实例。Compose 项目的服务名为 `mysql`，服务容器内通过 `MYSQL_PASSWORD` 提供数据库用户 `videotrace` 的密码。为临时 MySQL、Redis、MinIO 和 Qdrant 配置独立卷及本机端口。评测 API 绑定回环地址，开启 `VT_QA_DEBUG=true`。检索评测可以使用空的聊天密钥。
 
 ## 检查语料
 

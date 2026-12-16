@@ -29,25 +29,4 @@ if [[ -z "${JAVA_HOME:-}" && -x /usr/libexec/java_home ]]; then
   export JAVA_HOME="$(/usr/libexec/java_home -v 21)"
 fi
 echo "VideoTrace → http://127.0.0.1:${VT_PORT:-19090}"
-if [[ "${VT_PARSE_PROVIDER:-deepseek}" != mock || -n "${VT_ASR_URL:-}" ]]; then
-  exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" -jar server/target/videotrace.jar
-fi
-python3 scripts/mock-transcription.py --port "${VT_MOCK_PORT:-19092}" &
-mock_pid=$!
-app_pid=''
-cleanup() {
-  kill "$mock_pid" 2>/dev/null || true
-  if [[ -n "$app_pid" ]]; then kill "$app_pid" 2>/dev/null || true; fi
-}
-trap cleanup EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
-for attempt in {1..30}; do
-  if ! kill -0 "$mock_pid" 2>/dev/null; then echo '模拟转写服务启动失败，请检查端口配置。' >&2; exit 1; fi
-  if curl --silent --fail --max-time 1 "http://127.0.0.1:${VT_MOCK_PORT:-19092}/metrics" >/dev/null; then break; fi
-  if [[ "$attempt" = 30 ]]; then echo '模拟转写服务未就绪。' >&2; exit 1; fi
-  sleep 0.2
-done
-"${JAVA_HOME:+$JAVA_HOME/bin/}java" -jar server/target/videotrace.jar &
-app_pid=$!
-wait "$app_pid"
+exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" -jar server/target/videotrace.jar

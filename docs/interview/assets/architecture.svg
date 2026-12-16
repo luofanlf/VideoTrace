@@ -46,8 +46,8 @@
 <text x="108.8" y="714.0" font-size="17" fill="#FFFFFF" font-weight="600">4</text>
 <text x="140.0" y="715.0" font-size="22" fill="#1F2933" font-weight="600">双路并行解析</text>
 <text x="892.1" y="713.5" font-size="15" fill="#2F5D9E" font-weight="600">DeepSeek · FFmpeg</text>
-<text x="140.0" y="752.5" font-size="16" fill="#5B6773" font-weight="400">CompletableFuture：ASR（30 s 段）｜抽帧 12/窗 + OCR 4 张/批，thenCombine 等两路都结束</text>
-<text x="140.0" y="777.5" font-size="16" fill="#5B6773" font-weight="400">信号量限 2 个视频、4 个专用线程；证据统一编号 F/O/T，全部使用原片时间</text>
+<text x="140.0" y="752.5" font-size="16" fill="#5B6773" font-weight="400">CompletableFuture：ASR（30 s 段）｜抽帧 12/窗，thenCombine 等两路都结束</text>
+<text x="140.0" y="777.5" font-size="16" fill="#5B6773" font-weight="400">信号量限 2 个视频、4 个专用线程；证据统一编号 F/T，全部使用原片时间</text>
 <text x="140.0" y="802.5" font-size="16" fill="#5B6773" font-weight="400">FFmpeg 900 s 超时强制 kill；临时目录在两路结束后才清理</text>
 <line x1="570.0" y1="830" x2="570.0" y2="862" stroke="#B7C2CE" stroke-width="2" stroke-linecap="round"/>
 <polygon points="573.9,853.9 566.1,853.9 570.0,862" fill="#B7C2CE"/>
@@ -55,10 +55,10 @@
 <rect x="80" y="862" width="6" height="140" rx="3" fill="#2F5D9E"/>
 <circle cx="114" cy="892" r="15" fill="#2F5D9E"/>
 <text x="108.8" y="896.0" font-size="17" fill="#FFFFFF" font-weight="600">5</text>
-<text x="140.0" y="897.0" font-size="22" fill="#1F2933" font-weight="600">章节 / 大纲与发布</text>
+<text x="140.0" y="897.0" font-size="22" fill="#1F2933" font-weight="600">时间轴 / 大纲与发布</text>
 <text x="898.3" y="895.5" font-size="15" fill="#2F5D9E" font-weight="600">DeepSeek · MySQL</text>
-<text x="140.0" y="934.5" font-size="16" fill="#5B6773" font-weight="400">legacy：每 120 s 一章，Writer → 证据校验 → Critic → 最多 1 次修订</text>
-<text x="140.0" y="959.5" font-size="16" fill="#5B6773" font-weight="400">timeline：300 s/批摘要 → 合并 3–15 章；单事务发布 timeline + chapters + index job</text>
+<text x="140.0" y="934.5" font-size="16" fill="#5B6773" font-weight="400">不做离线 OCR 或逐章报告：原始帧保留给问答按需读取</text>
+<text x="140.0" y="959.5" font-size="16" fill="#5B6773" font-weight="400">时间轴按 300 s/批摘要 → 合并 3–15 章；单事务发布 timeline + chapters + evidence + index job</text>
 <text x="140.0" y="984.5" font-size="16" fill="#5B6773" font-weight="400">generation 不匹配则整体回滚，不留下半成品</text>
 <line x1="570.0" y1="1002" x2="570.0" y2="1034" stroke="#B7C2CE" stroke-width="2" stroke-linecap="round"/>
 <polygon points="573.9,1025.9 566.1,1025.9 570.0,1034" fill="#B7C2CE"/>
@@ -151,7 +151,7 @@
 <text x="859.0" y="1384.5" font-size="14" fill="#5B6773" font-weight="400">至少一次 · 失败重投</text>
 <rect x="1105" y="1310" width="245" height="116" rx="10" fill="#FFFFFF" stroke="#E7CB93" stroke-width="1"/>
 <text x="1119.0" y="1336.0" font-size="17" fill="#1F2933" font-weight="600">Qdrant</text>
-<text x="1119.0" y="1362.5" font-size="14" fill="#5B6773" font-weight="400">章节 / 时间轴向量</text>
+<text x="1119.0" y="1362.5" font-size="14" fill="#5B6773" font-weight="400">大纲 / 时间轴向量</text>
 <text x="1119.0" y="1384.5" font-size="14" fill="#5B6773" font-weight="400">task + generation 过滤</text>
 <rect x="1365" y="1310" width="245" height="116" rx="10" fill="#FFFFFF" stroke="#E7CB93" stroke-width="1"/>
 <text x="1379.0" y="1336.0" font-size="17" fill="#1F2933" font-weight="600">Lucene</text>
@@ -159,8 +159,8 @@
 <text x="1379.0" y="1384.5" font-size="14" fill="#5B6773" font-weight="400">LRU 32 · 重启 warm</text>
 <rect x="1625" y="1310" width="245" height="116" rx="10" fill="#FFFFFF" stroke="#E7CB93" stroke-width="1"/>
 <text x="1639.0" y="1336.0" font-size="17" fill="#1F2933" font-weight="600">DeepSeek</text>
-<text x="1639.0" y="1362.5" font-size="14" fill="#5B6773" font-weight="400">ASR · OCR · Chat</text>
-<text x="1639.0" y="1384.5" font-size="14" fill="#5B6773" font-weight="400">解析调用每步 3 次 · 退避</text>
+<text x="1639.0" y="1362.5" font-size="14" fill="#5B6773" font-weight="400">ASR · Chat · 大纲</text>
+<text x="1639.0" y="1384.5" font-size="14" fill="#5B6773" font-weight="400">外部调用每步 3 次 · 退避</text>
 <rect x="1885" y="1310" width="245" height="116" rx="10" fill="#FFFFFF" stroke="#E7CB93" stroke-width="1"/>
 <text x="1899.0" y="1336.0" font-size="17" fill="#1F2933" font-weight="600">BGE-M3 / Ollama</text>
 <text x="1899.0" y="1362.5" font-size="14" fill="#5B6773" font-weight="400">1024 维 dense</text>

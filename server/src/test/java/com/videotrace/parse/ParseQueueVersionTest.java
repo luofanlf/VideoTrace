@@ -25,10 +25,10 @@ class ParseQueueVersionTest {
     @Test void wrongVersionMessageLeavesTaskForItsOwningWorker() throws Exception {
         var store = mock(TaskStore.class);
         var worker = mock(ParseWorker.class);
-        var queue = new ParseQueue(store, worker, "127.0.0.1:29876", "testTopic", "testGroup", 1,
-                new DeepSeekSettings("mock", "", java.net.URI.create("https://api.deepseek.com"), "v2", 120, 12, 0.4, 2));
+        var settings = new DeepSeekSettings("", java.net.URI.create("https://api.deepseek.com"), "v2", 120, 12, 0.4, 2);
+        var queue = new ParseQueue(store, worker, "127.0.0.1:29876", "testTopic", "testGroup", 1, settings);
         when(store.work(5)).thenReturn(new TaskStore.Work("abc", "v1", "videos/abc", "QUEUED", 0));
-        when(store.work(6)).thenReturn(new TaskStore.Work("abc", "v2", "videos/abc", "QUEUED", 0));
+        when(store.work(6)).thenReturn(new TaskStore.Work("abc", settings.version(), "videos/abc", "QUEUED", 0));
         try {
             queue.consume(5);
             queue.consume(6);
@@ -41,10 +41,10 @@ class ParseQueueVersionTest {
 
     @Test void differentWindowPlansCannotReplayEachOthersStoredCheckpoints() {
         var base = java.net.URI.create("https://api.deepseek.com");
-        var normal = new DeepSeekSettings("deepseek", "", base, "", 120, 12, 0.4, 2);
-        var threeSeconds = new DeepSeekSettings("deepseek", "", base, "", 3, 12, 0.4, 2);
-        var oneFrame = new DeepSeekSettings("deepseek", "", base, "", 3, 1, 0.4, 2);
-        assertEquals("ds-scene-v1-chap3", normal.version());
+        var normal = new DeepSeekSettings("", base, "", 120, 12, 0.4, 2);
+        var threeSeconds = new DeepSeekSettings("", base, "", 3, 12, 0.4, 2);
+        var oneFrame = new DeepSeekSettings("", base, "", 3, 1, 0.4, 2);
+        assertTrue(normal.version().startsWith("tl-v1-"));
         assertNotEquals(normal.version(), threeSeconds.version());
         assertNotEquals(threeSeconds.version(), oneFrame.version());
     }

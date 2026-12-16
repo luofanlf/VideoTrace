@@ -46,7 +46,7 @@ class DeepSeekAsrTest {
         List<Integer> lengths = new ArrayList<>();
         when(calls.request(eq(7L), eq(2L), anyString(), any())).thenAnswer(invocation -> {
             int index = lengths.size();
-            assertEquals("asr-" + index, invocation.getArgument(2));
+            assertEquals("asr-w0-" + index, invocation.getArgument(2));
             Supplier<HttpRequest> supplier = invocation.getArgument(3);
             HttpRequest req = supplier.get();
             assertEquals(endpoint, req.uri());
@@ -70,7 +70,7 @@ class DeepSeekAsrTest {
             }
             return json.createObjectNode().put("text", index == 1 ? " " : "片段" + index);
         });
-        var segments = client.transcribe(7, 2, wav);
+        var segments = client.transcribe(7, 2, 0, wav);
         assertEquals(List.of(480000, 480000, 480000, 480000, 64001), lengths);
         assertEquals(List.of(new VideoParser.Segment(0, 30, "片段0"),
                 new VideoParser.Segment(60, 90, "片段2"), new VideoParser.Segment(90, 120, "片段3"),
@@ -79,7 +79,7 @@ class DeepSeekAsrTest {
 
     @Test void rejectsUnexpectedFormatBeforeSendingAudio() throws Exception {
         Path wav = writeWav(new byte[1600], 8000);
-        assertThrows(VideoParser.InvalidMediaException.class, () -> client.transcribe(1, 1, wav));
+        assertThrows(VideoParser.InvalidMediaException.class, () -> client.transcribe(1, 1, 0, wav));
         verifyNoInteractions(calls);
     }
 
@@ -93,9 +93,9 @@ class DeepSeekAsrTest {
     }
 
     @Test void rejectsMissingTranscriptField() throws Exception {
-        when(calls.request(eq(1L), eq(1L), eq("asr-0"), any())).thenReturn(json.createObjectNode());
+        when(calls.request(eq(1L), eq(1L), eq("asr-w0-0"), any())).thenReturn(json.createObjectNode());
         Path wav = writeWav(new byte[3200], 16000);
-        assertThrows(TranscriptionClient.Rejected.class, () -> client.transcribe(1, 1, wav));
+        assertThrows(DeepSeekCalls.Rejected.class, () -> client.transcribe(1, 1, 0, wav));
     }
 
     private Path writeWav(byte[] source, int rate) throws Exception {

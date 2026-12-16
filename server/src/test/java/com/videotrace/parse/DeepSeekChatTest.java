@@ -17,7 +17,7 @@ import org.springframework.ai.content.Media;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.util.MimeTypeUtils;
 
-class ReportChatTest {
+class DeepSeekChatTest {
     @Test void springAiSendsMultimodalJsonAndEachHttpAttemptIsChargedExactlyOnce() throws Exception {
         var json = new ObjectMapper();
         var store = mock(TaskStore.class);
@@ -44,7 +44,7 @@ class ReportChatTest {
         server.start();
         try {
             var uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
-            var gateway = new ReportChat(new DeepSeekSettings("deepseek", "local-contract", uri, "test", 120, 12, 0.4, 2),
+            var gateway = new DeepSeekChat(new DeepSeekSettings("local-contract", uri, "test", 120, 12, 0.4, 2),
                     new DeepSeekCalls(store, limits, json));
             when(store.reserveCall(4, 1, "step")).thenReturn(1, 2);
             when(store.completeCall(eq(4L), eq(1L), eq("step"), anyString())).thenReturn(true);

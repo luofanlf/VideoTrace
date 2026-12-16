@@ -28,7 +28,7 @@ public class ReadRangeTool implements AgentTool {
     @Override
     public String description() {
         return "按时间精读一个区间。参数：startSeconds、endSeconds（必填，秒）、"
-                + "maxRows（1–6，默认 6）、sources（ASR/OCR/FRAME）。越界时由服务端裁剪；"
+                + "maxRows（1–6，默认 6）、sources（ASR/FRAME）。越界时由服务端裁剪；"
                 + "单次跨度超过 10 分钟会截断。不接受章节参数。";
     }
 

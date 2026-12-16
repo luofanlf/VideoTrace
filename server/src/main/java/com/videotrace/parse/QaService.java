@@ -81,7 +81,7 @@ class QaService {
 
     private final RetrievalService retrieval;
     private final ChapterStore chapters;
-    private final ReportChat chat;
+    private final DeepSeekChat chat;
     private final TaskStore tasks;
     private final VideoParser parser;
     private final ParseLimits limits;
@@ -91,14 +91,14 @@ class QaService {
     private final ContextCompressionPolicy compressionPolicy;
     private final ContextBudget contextBudget;
 
-    QaService(RetrievalService retrieval, ChapterStore chapters, ReportChat chat, TaskStore tasks, VideoParser parser,
+    QaService(RetrievalService retrieval, ChapterStore chapters, DeepSeekChat chat, TaskStore tasks, VideoParser parser,
               ParseLimits limits, ObjectMapper json, boolean debug, boolean includeOutline) {
         this(retrieval, chapters, chat, tasks, parser, limits, json, debug, includeOutline, false,
                 ContextBudget.DEFAULT_MAX_INPUT_TOKENS);
     }
 
     @Autowired
-    QaService(RetrievalService retrieval, ChapterStore chapters, ReportChat chat, TaskStore tasks, VideoParser parser,
+    QaService(RetrievalService retrieval, ChapterStore chapters, DeepSeekChat chat, TaskStore tasks, VideoParser parser,
               ParseLimits limits, ObjectMapper json,
               @Value("${videotrace.qa.debug:${VT_QA_DEBUG:false}}") boolean debug,
               @Value("${videotrace.qa.include-outline:${VT_QA_INCLUDE_OUTLINE:true}}") boolean includeOutline,

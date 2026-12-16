@@ -149,7 +149,6 @@ final class AgentPrompt {
     private static String sources(EvidenceRef row) {
         return row.sources().stream().map(source -> switch (source) {
             case FRAME -> "画面";
-            case OCR -> "屏幕文字";
             case ASR -> "语音";
         }).collect(Collectors.joining("+"));
     }

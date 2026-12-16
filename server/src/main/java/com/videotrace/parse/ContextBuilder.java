@@ -185,7 +185,6 @@ final class ContextBuilder {
             String labels = row.src().stream().map(TimelineSource::type).distinct().map(source -> switch (source) {
                 case FRAME -> "画面";
                 case ASR -> "语音";
-                case OCR -> "屏幕文字";
             }).collect(Collectors.joining("+"));
             String prefix = "[#" + row.seq() + "] [" + clock(row.startSeconds()) + "," + clock(row.endSeconds()) + ") "
                     + labels + (hasFrame(row) ? "（可回看画面）" : "") + "：";

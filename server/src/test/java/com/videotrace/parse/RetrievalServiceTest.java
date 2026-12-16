@@ -56,8 +56,8 @@ class RetrievalServiceTest {
         when(indexes.status(0,0)).thenReturn(new IndexService.State("READY", null));
         when(indexes.embedQuery(q)).thenReturn(vector);
         when(chapters.outline(0)).thenReturn(List.of(
-                new VideoChapter(0,0,30,"团队规模","组织",List.of(),List.of("团队")),
-                new VideoChapter(1,30,90,"季度营收","用户留存改善",List.of(),List.of("营收"))));
+                new VideoChapter(0,0,30,"团队规模","组织",List.of("团队")),
+                new VideoChapter(1,30,90,"季度营收","用户留存改善",List.of("营收"))));
         when(indexes.dense(0,0,vector,"chapter",List.of(),3)).thenReturn(List.of(1));
         when(indexes.dense(0,0,vector,"timeline",List.of(1),12)).thenReturn(List.of(2));
         when(indexes.bm25(0,0,q,List.of(1),12)).thenReturn(List.of(2));
